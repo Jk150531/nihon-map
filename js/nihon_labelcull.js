@@ -7,7 +7,8 @@
   window.__NIHON_LABELCULL__ = true;
 
   var NS = "http://www.w3.org/2000/svg";
-  var MIN_DIST = 34;      // px，中心点最小间距
+  var MIN_DIST = 38;      // px，中心点最小间距（密集帧见 denseDist）
+  var DENSE_DIST = 44;    // 47 府县这类密集帧用更大的间距
   var lastSig = "";
 
   function sig(labels) {
@@ -43,7 +44,8 @@
     var cy = rect.top + rect.height / 2;
     var stepPx = rect.width / 2 + 10;   // 沿水平方向外移到海上，避免文字压在陆地上
 
-    for (var step = 1; step <= 4; step++) {
+    var maxStep = 3;
+    for (var step = 1; step <= maxStep; step++) {
       for (var dir = 1; dir >= -1; dir -= 2) {   // 先向右（太平洋一侧），再向左（日本海一侧）
         var nx = cx + dir * step * stepPx;
         var free = true;
@@ -78,6 +80,9 @@
 
     var lg = ensureLeaderLayer(grp);
     var dense = grp.querySelectorAll("path.polity-shape").length >= 40;  // 47 府县这类密集帧才启用引线
+    var md = dense ? DENSE_DIST : MIN_DIST;
+    var MEIJI_BLACK = ["埼玉","千葉","神奈川","群馬","栃木","茨城","山梨","奈良","和歌山","三重","滋賀","大阪","香川"];
+    var elite = labels.length >= 44 && labels.length <= 52 && !(svg && svg.classList.contains("is-zoomed-cities"));
     var svg = document.getElementById("atlas-svg");
     var ctm = svg && svg.getScreenCTM ? svg.getScreenCTM() : null;
 
@@ -91,10 +96,15 @@
       var r = el.getBoundingClientRect();
       if (!r.width || !r.height) { el.style.visibility = "hidden"; continue; }
       var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      if (elite) {
+        var txt = (el.textContent || "").trim(), ok = false;  // ok=命中黑名单→隐藏
+        for (var wi = 0; wi < MEIJI_BLACK.length; wi++) { if (txt.indexOf(MEIJI_BLACK[wi]) >= 0) { ok = true; break; } }
+        if (ok) { el.style.visibility = "hidden"; el.classList.add("is-label-culled"); continue; }
+      }
       var hit = false;
       for (var k = 0; k < kept.length; k++) {
         var dx = cx - kept[k][0], dy = cy - kept[k][1];
-        if (dx * dx + dy * dy < MIN_DIST * MIN_DIST) { hit = true; break; }
+        if (dx * dx + dy * dy < md * md) { hit = true; break; }
       }
       if (hit) {
         if (dense && ctm && shiftWithLeader(el, r, kept, ctm, lg)) continue;
