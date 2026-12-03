@@ -1154,7 +1154,7 @@ h2 {
 .polity-caption {
   font-family: var(--serif-stack);
   font-weight: 700;
-  font-size: 19px;
+  font-size: 16px;
   fill: #1c1612;
   fill-opacity: 0.92;
   letter-spacing: 0.18em;
@@ -6912,17 +6912,17 @@ html.is-tv ::-webkit-scrollbar-thumb {
 
 /* --- 日本分支：列岛幅窄，政权标签收小并加白晕 --- */
 #grp-polities .polity-caption {
-  font-size: 16px;
-  letter-spacing: 0.10em;
+  font-size: 11px;
+  letter-spacing: 0.08em;
   paint-order: stroke fill;
-  stroke-width: 2.6px;
+  stroke-width: 1.5px;
   stroke: rgba(245, 242, 233, 0.94);
   stroke-linejoin: round;
 }
-#grp-polities .polity-caption.rival { font-size: 13px; }
-#grp-polities .polity-caption.neighbor { font-size: 12px; }
-#grp-polities .polity-caption.protectorate { font-size: 11.5px; }
-#grp-polities .polity-caption.commandery { font-size: 13px; }
+#grp-polities .polity-caption.rival { font-size: 10.2px; }
+#grp-polities .polity-caption.neighbor { font-size: 10px; }
+#grp-polities .polity-caption.protectorate { font-size: 9.6px; }
+#grp-polities .polity-caption.commandery { font-size: 10px; }
 
 /* 日本站 · 学术纸面调校：底图降饱和提亮，疆域填充加实 */
 #terrain-relief-img{filter:none;}
@@ -7068,3 +7068,5 @@ html[data-locale="ja"] #phase-lower .pl-note { display: none !important; }
 #grp-settlements .cap-hint-stem,
 #grp-settlements .cap-hint-bg,
 #grp-settlements .cap-hint-text { display: none !important; }
+/* JA12-NO-CORRIDOR-LEGEND 日本站 corridors 图层无数据，隐藏空图例项 */
+#map-key .key-corridors-grid { display: none !important; }

@@ -96,14 +96,16 @@
     var svg = document.getElementById("atlas-svg");
     var zoomed = !!(svg && svg.classList.contains("is-zoomed-cities"));
     var lg = ensureLeaderLayer(grp);
-    var dense = grp.querySelectorAll("path.polity-shape").length >= 40;
+    var dense = grp.querySelectorAll("path.polity-shape").length >= 20;
     var md = elite ? DENSE_DIST : MIN_DIST;
     /* 英文罗马字标签更宽，需要更大间距；日文汉字更紧凑可略收 */
     var _lg = document.documentElement.lang || "";
     if (_lg === "en") { md = elite ? DENSE_DIST + 9 : MIN_DIST + 11; }
     /* 英文罗马字更宽：国府与国名的判交水平/垂直留白加倍，避免相邻词粘连 */
     var spX = _lg === "en" ? 7 : 3, spY = _lg === "en" ? 4 : 2;
-    var pad = elite ? 6 : 4;
+    /* 政治势力版：polity 数量少、标签大，国府判交留白加倍 */
+    if (labels.length <= 30) { spX = _lg === "en" ? 9 : 6; spY = _lg === "en" ? 6 : 4; }
+    var pad = elite ? 6 : (labels.length <= 30 ? 13 : 4);
     var elite = labels.length >= 44 && labels.length <= 52 && !zoomed;
     var ctm = svg && svg.getScreenCTM ? svg.getScreenCTM() : null;
 
@@ -154,7 +156,7 @@
         var oY = Math.abs(sy - qq[1]) < ((sr.height + qq[3]) / 2 + spY);
         if (oX && oY) { hit2 = true; break; }
       }
-      if (hit2) hide(st);
+      if (hit2 || labels.length <= 30) hide(st);
       else kept.push([sx, sy, sr.width, sr.height]);
     }
   }
