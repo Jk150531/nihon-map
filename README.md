@@ -107,12 +107,9 @@ python -m http.server 8080
 
 - **史事 127 条**：js/nihon_events_extra.js 在 app 初始化前并入 window.DYNASTY_DATA，每断代 11–16 条（原 5–6 条）。按年排序、同 year+headline 自动去重，与既有同一年份条目不重复。
 - **人物 230 位**：_tools/build_people_nihon.py 由数据表生成 js/nihon_people.js（原 168 位），覆盖 10 断代全员（倭/古墳 16、飛鳥 16、奈良 10、平安 35、鎌倉 16、南北朝 18、戦国 28、安土桃山 14、江戸 42、明治 34），写入 ATLAS_LORE_DATA.PERSON_PROFILES，搜索与侧栏可用。
-- **时间轴 34 段**：
-ihon_events_extra.js 同时细分阶段（原 26 段），新增「古坟前期」「天平文化／奈良末」「摄关极盛」「执权确立」「观应扰乱」「战国前期」「殖产兴业」等段，底部断代条更密。
-- **三语词条**：新增史事标题与站点写入 i18n_dict.js／i18n_ja.js 的 milestones 段（键为 断代:年份），阶段概述写入 dict 段；data-v-i18n 升到 
-ihonEN7。
-- **音乐随机起播**：
-ihon_gagaku.js 的 idx 在加载时随机取 TRACKS 下标，换曲也改为随机不重复，不再固定从越天楽开始。
+- **时间轴 34 段**：nihon_events_extra.js 同时细分阶段（原 26 段），新增「古坟前期」「天平文化／奈良末」「摄关极盛」「执权确立」「观应扰乱」「战国前期」「殖产兴业」等段，底部断代条更密。
+- **三语词条**：新增史事标题与站点写入 i18n_dict.js／i18n_ja.js 的 milestones 段（键为 断代:年份），阶段概述写入 dict 段；data-v-i18n 升到 nihonEN7。
+- **音乐随机起播**：nihon_gagaku.js 的 idx 在加载时随机取 TRACKS 下标，换曲也改为随机不重复，不再固定从越天楽开始。
 
 ## 搜索（ja20）
 
@@ -121,3 +118,11 @@ ihon_gagaku.js 的 idx 在加载时随机取 TRACKS 下标，换曲也改为随�
 - 令制国 85 + 明治 47 县由快照 prefectures 的几何质心生成地名表，可点击定位。
 - 人物 230 位补了轨迹点（由史事反推，最多 4 站），点击后打开人物年表与地图标注。
 - 空输入时给出日本专属示例（三人组、国府、人物），索引在页面启动后预热，不再停在「检索索引准备中」。
+
+## 地形 · 水系真实化（ja22）
+
+- **底图重制（v3）**：assets/nihon_relief_merc.webp（5000×5462）与 assets/nihon_relief.webp（5120×5593）由 _tools/gen_relief3.py 生成。使用含海底的合成 DEM（_data/nihon/dem_z8.npy），双光源晕渲（315°/38° 主光 + 70°/24° 补光），并按真实负高程做海底等深晕染与 120/400/1000/2500/5000 m 等深线，陆架、海沟、洋盆层次可辨。
+- **湖沼烙色**：Biwa、霞ヶ浦、猪苗代、支笏、洞爺、田沢、十和田、浜名、宍道、中海、摩周、阿寒、サロマ、網走、能取等湖沼的 OSM 岸线直接烙进底图，湖面有独立水色与岸线，不再是陆色。
+- **30 m 高清贴片**：_tools/build_srtm_tiles.py 从 SRTM 1″（30 m）生成三块贴片，按经纬度挂到 #grp-terrain-tiles（js/nihon_terrain_tiles.js）。贴片按墨卡托行距采样、与底图投影严格对齐，富士山锥体、放射状沟谷、山顶火口与雪帽均可见；另含日本アルプス、阿蘇カルデラ。
+- **真实河川**：js/nihon_hydro.js 由 _tools/build_hydro_data.py 生成，河川中线取 OpenStreetMap，缺者沿用旧示意并降为次级线；湖沼按名称精确取自身岸线（避免 bbox 把邻湖并进来）。
+- **样式**：湖面矢量叠加调淡至 0.30 透明（底图已烙水色），湖岸描边保留；河川分 trunk/major/med/minor 四级，带米色 casing，ector-effect: non-scaling-stroke 保证任意缩放线宽稳定。
