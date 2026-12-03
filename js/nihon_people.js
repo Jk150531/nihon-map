@@ -28,13 +28,10 @@
               courtesyEn:p.courtesyEn, dynastyKey:p.dynastyKey, span:p.span,
               aliases:p.aliases || [], evCount:p.evCount || 2};
     });
-    D.CHUNQIU_POLITY_PLACES = {};
-    D.CHINESE_ERA_SPANS = {};
-    D.REGIONAL_ERA_TRACKS = {};
+    D.CHUNQIU_POLITY_PLACES = {};  // 中国诸侯地名表，日本站无对应
     D.STRATEGIC_PASSES = [];
     D.PLACE_GAZETTEER = {};
     D.POLITY_PROFILES = {};
-    D.GUQIN_TRACKS = [];
     return true;
   }
 

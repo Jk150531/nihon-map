@@ -6962,3 +6962,43 @@ html[lang="en"] .settlement-caption {
 html[lang="en"] .polity-caption {
   letter-spacing: 0.10em;
 }
+
+
+/* --- n68: 阶段卡归位左下（主站位置），左上 #map-key 仍为色块图例 --- */
+#phase-lower {
+  position: absolute;
+  left: 20px;
+  bottom: 96px;
+  width: 306px;
+  padding: 10px 13px 11px;
+  background: rgba(252, 249, 241, 0.9);
+  border: 1px solid rgba(122, 96, 66, 0.32);
+  border-radius: 10px;
+  box-shadow: 0 8px 22px rgba(60, 44, 26, 0.12);
+  backdrop-filter: blur(3px);
+  z-index: 8;
+  pointer-events: none;
+  display: none;
+}
+#phase-lower .pl-bar {
+  font-family: var(--serif-stack);
+  font-size: 10.6px;
+  letter-spacing: 0.12em;
+  color: #8a7154;
+  margin-bottom: 4px;
+}
+#phase-lower .pl-head {
+  font-family: var(--calligraphy-stack);
+  font-size: 15.5px;
+  color: #4a3826;
+  margin-bottom: 5px;
+}
+#phase-lower .pl-note {
+  font-family: var(--serif-stack);
+  font-size: 11.8px;
+  line-height: 1.55;
+  color: #6a5945;
+  max-height: 84px;
+  overflow: hidden;
+}
+@media (max-width: 900px) { #phase-lower { display: none !important; } }
