@@ -2557,13 +2557,6 @@ h2 {
     top: 62px;
   }
 }
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13.0px;
-  margin-bottom: 6px;
-  flex-wrap: wrap;
-}
 
 .mode-pill {
   border: none;
@@ -6539,8 +6532,6 @@ button.story-inline-person:hover {
   }
 }
 /* 首屏骨架屏样式已内联到 index.html 的 <head>（id=boot-skeleton-style），此处不再重复定义 */
-
-}
 /* ---------- 安卓电视 / 遥控器方向键（TV D-pad） ---------- */
 /* 没有指针时也能看清焦点：朱红描边 + 外发光，避免在米色底上丢失 */
 html.is-tv :focus-visible,
