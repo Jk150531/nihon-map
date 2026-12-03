@@ -29,6 +29,10 @@
     if (idx < 0) return "";
     var name = LIST[idx][1];
     var n = year - LIST[idx][0] + 1;
+    var de = document.documentElement;
+    var lang = de.getAttribute("data-locale") || de.lang || "zh";
+    if (lang === "en") return "Era Year " + n;
+    if (lang === "ja") return name + (n === 1 ? "元年" : n + "年");
     return name + (n === 1 ? "元年" : n + "年");
   }
 

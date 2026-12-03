@@ -51,6 +51,24 @@
     }
     var btn = document.getElementById("act-locale");
     if (btn) { btn.textContent = LABEL[next]; btn.title = "简体 / English / 日本語"; }
+    var inp = document.getElementById("inp-map-search");
+    if (inp) {
+      if (next === "en") { inp.placeholder = "Search events / provinces / capitals / era"; inp.setAttribute("aria-label", "Search events, provinces, capitals and era names"); }
+      else if (next === "ja") { inp.placeholder = "事件・国名・国府・年号を検索"; inp.setAttribute("aria-label", "事件・国名・国府・年号を検索"); }
+      else { inp.placeholder = "搜事件 / 国名 / 国府 / 年号"; inp.setAttribute("aria-label", "搜索历史事件（如：关原之战）、令制国名、国府与年号"); }
+    }
+    var sup = document.querySelector("details.disclaimer-box summary");
+    var disc = document.getElementById("txt-disclaimer");
+    if (next === "en") {
+      if (sup) sup.textContent = "About this deployment & data licence";
+      if (disc) disc.textContent = "Provincial boundaries are derived from the Historic Province and District Boundaries dataset and are schematic historical divisions, not surveyed modern borders. Relief shading is generated from AWS Terrain Tiles (SRTM / GMTED / ETOPO public elevation data).";
+    } else if (next === "ja") {
+      if (sup) sup.textContent = "本配備の説明とデータ許諾";
+      if (disc) disc.textContent = "令制国の境界は『旧国・旧郡境界データセット』を加工した歴史行政区画の模式図であり、現代の測量境界ではありません。地形の陰影は AWS Terrain Tiles（SRTM／GMTED／ETOPO の公開標高データ）から生成しています。";
+    } else {
+      if (sup) sup.textContent = "本部署说明与数据许可";
+      if (disc) disc.textContent = "令制国界为『旧国・旧郡境界データセット』加工所得，属历史行政区分示意，非现代测绘边界。地形晕渲据 AWS Terrain Tiles（SRTM／GMTED／ETOPO 合成）公开高程数据。";
+    }
     try { a._syncUrlLangParam && a._syncUrlLangParam(); } catch (e) {}
     try { a.jumpToYear(a.year); } catch (e) {}
     setTimeout(fixHint, 300);
