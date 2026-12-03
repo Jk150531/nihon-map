@@ -1,0 +1,1 @@
+window.ATLAS_LORE_DATA = window.ATLAS_LORE_DATA || { PLACE_LANDMARK_EVENTS: [], PEOPLE: {} };

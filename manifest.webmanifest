@@ -1,0 +1,17 @@
+{
+  "name": "日本令制国 · 倭国至明治历史地图",
+  "short_name": "日本令制国",
+  "description": "交互式日本历史地图时间轴：公元250年倭国古坟时代至1912年明治，10个断代31帧、五畿七道85令制国、明治47都道府县、地形晕渲与国府水系。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3eee4",
+  "theme_color": "#f3eee4",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

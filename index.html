@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-build="nihon1">
+<head>
+  <script>
+  /* 版本哨兵：任何旧缓存页面打开时，比对云端 version.json，不一致就自跳转强刷到新版本 */
+  (function () {
+    try {
+      var loc = document.documentElement.getAttribute('data-build');
+      if (!loc) return;
+      var KEY = 'jsmap_rev_skip_' + loc;
+      if (sessionStorage.getItem(KEY)) return;
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (v) {
+          if (!v || !v.build || v.build === loc) return;
+          sessionStorage.setItem(KEY, '1');
+          var u = new URL(location.href);
+          u.searchParams.set('v', v.build);
+          location.replace(u.toString());
+        })
+        .catch(function () {});
+    } catch (e) {}
+  })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="atlas-lore-shard-ver" content="s1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日本 · 令制国 · 倭国至明治 · 五畿七道（历史地图）</title>
+  <meta name="description" id="meta-description" content="交互式日本历史地图时间轴（公元250年倭国古坟时代至1912年明治终结）：10个断代31帧，五畿七道85令制国、明治47都道府县、地形晕渲、国府与河流湖泊、俳句接句与雅乐，支持时间轴播放与古今地名对照。" />
+  <meta name="keywords" content="日本历史地图,令制国地图,五畿七道,幕末八十五国,明治都道府县,日本战国地图,江户幕府地图,邪马台国,平安京,日本地形图,历史地图时间轴" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="applicable-device" content="pc,mobile" />
+  <meta http-equiv="Cache-Control" content="no-transform" />
+  <meta http-equiv="Cache-Control" content="no-siteapp" />
+  <meta name="author" content="Jiangshan Atlas Contributors" />
+  <meta name="theme-color" content="#f3eee4" />
+  <link rel="canonical" id="lnk-canonical" href="https://jk150531.github.io/nihon-map/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/" />
+  <link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="日本令制国 · 历史地图时间轴" />
+  <meta property="og:title" id="og-title" content="日本令制国 · 倭国至明治历史地图（250—1912）" />
+  <meta property="og:description" id="og-description" content="从倭国古坟时代到明治：10个断代、31帧疆域与政区快照、五畿七道85令制国、明治47都道府县、地形晕渲与俳句雅乐。" />
+  <meta property="og:url" id="og-url" content="https://jk150531.github.io/nihon-map/" />
+  <meta property="og:image" content="https://jk150531.github.io/nihon-map/assets/nihon_relief_merc.webp" />
+  <meta property="og:image:alt" content="日本令制国 · 历史地图时间轴预览" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" id="tw-title" content="日本令制国 · 倭国至明治历史地图（250—1912）" />
+  <meta name="twitter:description" id="tw-description" content="交互式日本历史地图时间轴：十断代三十一帧、八十五令制国、四十七都道府县、河湖水系与俳句雅乐。" />
+  <meta name="twitter:image" content="https://jk150531.github.io/nihon-map/assets/nihon_relief_merc.webp" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://jk150531.github.io/nihon-map/#website",
+      "url": "https://jk150531.github.io/nihon-map/",
+      "name": "日本令制国 · 历史地图时间轴",
+      "alternateName": [
+        "Jiangshan Atlas",
+        "Interactive Historical Atlas of China (403 BCE – Present)",
+        "中国历代疆域与古今地名沿革交互地图"
+      ],
+      "inLanguage": [
+        "zh-CN",
+        "en"
+      ],
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://jk150531.github.io/nihon-map/?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": [
+        "WebApplication",
+        "EducationalApplication"
+      ],
+      "@id": "https://jk150531.github.io/nihon-map/#webapp",
+      "name": "日本令制国 · 历史地图时间轴",
+      "url": "https://jk150531.github.io/nihon-map/",
+      "applicationCategory": "EducationalApplication, ReferenceApplication",
+      "operatingSystem": "All",
+      "inLanguage": [
+        "zh-CN",
+        "en"
+      ],
+      "isAccessibleForFree": true,
+      "description": "交互式日本历史地图时间轴（公元250年倭国古坟时代至1912年明治），涵盖10个断代、31帧疆域与政区快照、五畿七道85令制国与47都道府县、地形晕渲、河湖水系与国府沿革。",
+      "temporalCoverage": "-0770/2026",
+      "spatialCoverage": {
+        "@type": "Place",
+        "name": "中国及东亚历史疆域 (China & Historical East Asia)"
+      },
+      "featureList": [
+        "春秋至现代19个朝代、多阶段历史疆域与州道政区地图",
+        "点地溯源：点击任意坐标或古城查阅两千四百年政区沿革与历代战史",
+        "点人溯事：秦始皇一统六国、张骞凿空西域、诸葛亮北伐、玄奘西行、李白壮游、苏轼贬谪、王阳明悟道生平行迹与诗词名篇",
+        "名关雄隘：函谷关、潼关、剑门关、雁门关、玉门关、山海关等20座历史关隘形胜与锁钥志",
+        "古今透视镜与古地名寻址挑战模式，支持中英双语切换"
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://jk150531.github.io/nihon-map/#dynasties-and-figures",
+      "name": "中国历代疆域政区与历史人物生平行迹目录",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "春秋（前770—前476）· Spring and Autumn",
+          "description": "都城：洛邑（周）· 绛（晋）· 郢（楚）· 临淄（齐）。公元前770年周平王东迁洛邑、秦襄公始列为诸侯，王畿缩小而共主衰微；齐桓公首霸、晋文公城濮败楚、楚庄王问鼎、晋楚争霸两百年，前506年吴师入郢，前473年越灭吴（本段止于前476年）。",
+          "url": "https://jk150531.github.io/nihon-map/?year=-770"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "战国（前475—前221）· Warring States",
+          "description": "都城：咸阳（秦）· 洛阳（周）· 七雄都城。公元前403年周威烈王册命韩、赵、魏为诸侯（《资治通鉴》开篇），前386年田氏代齐，战国七雄（秦、楚、齐、燕、赵、魏、韩）并立争雄。各国推行变法、修筑长城、兴修水利，百家争鸣；秦经商鞅变法与并巴蜀后崛起，秦王嬴政自前230年至前221年十年间次第攻灭韩、赵、魏、楚、燕、齐，终结列国纷争（拖动滑块可看九阶段版图演变与灭六国进程）。",
+          "url": "https://jk150531.github.io/nihon-map/?year=-475"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "秦（前221—前202）· Qin",
+          "description": "都城：咸阳。秦灭六国，首次建立大一统的中央集权帝国。推行郡县制、书同文、车同轨，北筑长城，南征百越。",
+          "url": "https://jk150531.github.io/nihon-map/?year=-214"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "西汉（前202—25）· Western Han",
+          "description": "都城：长安。汉初郡国并行、与匈奴和亲；武帝北击匈奴，开河西走廊与丝绸之路，南平南越，东置朝鲜四郡，宣帝时设西域都护府。8 年王莽代汉建新，23 年新亡。拖动底部时间轴可查看各阶段疆域演变。",
+          "url": "https://jk150531.github.io/nihon-map/?year=-100"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "东汉（25—220）· Eastern Han",
+          "description": "都城：洛阳。光武中兴后定都洛阳。班超经营西域，窦宪勒石燕然，北匈奴西迁；蔡伦改进造纸术。中后期外戚宦官交替专权，党锢之祸后黄巾起义，董卓入京，群雄割据。",
+          "url": "https://jk150531.github.io/nihon-map/?year=100"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "三国（220—280）· Three Kingdoms",
+          "description": "都城：洛阳 / 成都 / 建业。魏、蜀、吴三足鼎立。曹魏据中原与西北，蜀汉据巴蜀，孙吴据江东与岭南。",
+          "url": "https://jk150531.github.io/nihon-map/?year=250"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "西晋（280—316）· Western Jin",
+          "description": "都城：洛阳。司马炎代魏建晋，280 年灭吴重归一统。分封宗室引发八王之乱，内迁诸族起兵，311 年永嘉之乱洛阳陷落，316 年长安失守西晋亡。图示约公元 300 年，并标出 304 年起割据并州的匈奴汉赵。",
+          "url": "https://jk150531.github.io/nihon-map/?year=300"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "name": "东晋十六国（317—420）· Eastern Jin & Sixteen Kingdoms",
+          "description": "都城：建康（东晋）。衣冠南渡，司马睿在建康重建晋室；北方先后出现十六国。初期石勒建立后赵，329 年灭前赵统一北方大部；后赵崩溃后形成前秦与前燕东西对峙；376 年前秦苻坚统一整个北方，383 年南征在淝水之战被谢玄北府兵击败，北方再度分裂，鲜卑拓跋氏北魏随即在代北崛起。拖动底部时间轴可查看各阶段疆域演变。",
+          "url": "https://jk150531.github.io/nihon-map/?year=383"
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "name": "南北朝（420—581）· Northern & Southern Dynasties",
+          "description": "都城：平城→洛阳（北朝）/ 建康（南朝）。420 年刘裕代晋建宋，南朝历宋、齐、梁、陈；北方北魏太武帝拓跋焘先后灭胡夏（431）、北燕（436）、北凉（439），于 439 年正式统一北方，结束五胡十六国。534 年北魏分裂为东魏、西魏，又分别为北齐、北周所代。拖动底部时间轴可查看各阶段疆域演变。",
+          "url": "https://jk150531.github.io/nihon-map/?year=500"
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "name": "隋（581—618）· Sui",
+          "description": "都城：大兴（长安）。隋结束三百年分裂，重建统一。开凿大运河，创立科举制，营建东都洛阳。",
+          "url": "https://jk150531.github.io/nihon-map/?year=605"
+        },
+        {
+          "@type": "ListItem",
+          "position": 11,
+          "name": "唐（618—907）· Tang",
+          "description": "都城：长安。盛唐设安西、北庭、安北、安东、安南等都护府，长安是当时世界最大的都市。690 年武则天改唐为周（武周）定都神都洛阳，705 年神龙政变复唐。755 年安史之乱后，河西、陇右与西域先后陷于吐蕃，藩镇割据，直至 907 年朱温代唐。拖动底部时间轴可查看各阶段疆域演变。",
+          "url": "https://jk150531.github.io/nihon-map/?year=741"
+        },
+        {
+          "@type": "ListItem",
+          "position": 12,
+          "name": "五代十国（907—960）· Five Dynasties & Ten Kingdoms",
+          "description": "都城：开封。907 年朱温代唐，中原五十余年间后梁、后唐、后晋、后汉、后周五代更迭，南方及河东先后出现前蜀、后蜀、吴、南唐、吴越、闽、楚、南汉、荆南、北汉十国。936 年石敬瑭割燕云十六州予契丹，939 年安南脱离，为此后数百年边疆格局埋下伏笔。",
+          "url": "https://jk150531.github.io/nihon-map/?year=950"
+        },
+        {
+          "@type": "ListItem",
+          "position": 13,
+          "name": "北宋（960—1127）· Northern Song",
+          "description": "都城：东京开封府。陈桥兵变后用近二十年平定荆湖、后蜀、南汉、南唐、吴越、北汉，结束五代十国；两次北伐失利，燕云十六州终为辽有，与辽、西夏、大理长期并立。经济文化高度繁荣。拖动底部时间轴可查看各阶段疆域演变。",
+          "url": "https://jk150531.github.io/nihon-map/?year=1100"
+        },
+        {
+          "@type": "ListItem",
+          "position": 14,
+          "name": "南宋（1127—1279）· Southern Song",
+          "description": "都城：临安。宋室南渡，以临安为行在，与金以淮河—大散关为界。北方蒙古崛起，1234 年宋蒙联军灭金后，蒙古连灭大理、吐蕃归附，南宋独支四十余年，终于崖山。拖动底部时间轴可查看各阶段疆域演变。",
+          "url": "https://jk150531.github.io/nihon-map/?year=1200"
+        },
+        {
+          "@type": "ListItem",
+          "position": 15,
+          "name": "元（1279—1368）· Yuan",
+          "description": "都城：大都。元朝首次将西藏、云南、漠北、东北纳入同一中央政权，创立行省制度。大都是欧亚贸易与文化交流中心。",
+          "url": "https://jk150531.github.io/nihon-map/?year=1300"
+        },
+        {
+          "@type": "ListItem",
+          "position": 16,
+          "name": "明（1368—1644）· Ming",
+          "description": "都城：顺天府（北京）。洪武、永乐时设奴儿干都司、哈密卫、交趾布政司，郑和七下西洋；土木堡之变后收缩至长城、辽东，北御蒙古、东南抗倭；1616 年后金崛起，萨尔浒之战后辽东尽失。拖动底部时间轴可查看各阶段疆域演变。",
+          "url": "https://jk150531.github.io/nihon-map/?year=1450"
+        },
+        {
+          "@type": "ListItem",
+          "position": 17,
+          "name": "清（1644—1912）· Qing",
+          "description": "都城：京师（北京）。1644 年入关后，历康熙、雍正、乾隆三朝逐步奠定版图：收台湾、定漠北、平青海、设驻藏大臣、平定天山南北。1840 年后屡遭列强侵略，外东北与伊犁西境割让。拖动底部时间轴可查看各阶段疆域演变。",
+          "url": "https://jk150531.github.io/nihon-map/?year=1800"
+        },
+        {
+          "@type": "ListItem",
+          "position": 18,
+          "name": "中华民国（1912—1949）· Republic of China",
+          "description": "都城：南京。帝制终结，共和肇始。军阀混战、北伐、抗日战争与解放战争相继发生。图示 1936 年：东北为日本扶植的伪满洲国占据。",
+          "url": "https://jk150531.github.io/nihon-map/?year=1936"
+        },
+        {
+          "@type": "ListItem",
+          "position": 19,
+          "name": "中华人民共和国（1949—）· People's Republic of China",
+          "description": "都城：北京。1949 年成立。改革开放以来经济高速发展，香港、澳门回归，成为世界第二大经济体。",
+          "url": "https://jk150531.github.io/nihon-map/?year=2026"
+        },
+        {
+          "@type": "ListItem",
+          "position": 20,
+          "name": "秦始皇一统六国行迹 (Qin Shi Huang's Unification Campaigns) · 前238年 — 前221年（秦王政九年至二十六年）",
+          "description": "途经节点：咸阳（今陕西咸阳） → 邺城（今河北临漳西南） → 新郑（今河南新郑） → 邯郸（今河北邯郸） → 蓟城（今北京西南） → 大梁（今河南开封） → 寿春（今安徽寿县） → 襄平（今辽宁辽阳） → 临淄（今山东淄博临淄）",
+          "url": "https://jk150531.github.io/nihon-map/?person=qinshihuang"
+        },
+        {
+          "@type": "ListItem",
+          "position": 21,
+          "name": "张骞凿空西域行迹 (Zhang Qian's Mission to the Western Regions) · 前138年 — 前126年（西汉建元三年至元朔三年）",
+          "description": "途经节点：长安（今陕西西安） → 陇西（今甘肃临洮） → 姑臧（河西）（今甘肃武威） → 焉耆（今新疆焉耆） → 大宛贰师城（今费尔干纳盆地） → 康居（今锡尔河中游） → 大月氏蓝氏城（今阿富汗巴尔赫） → 于阗（今新疆和田） → 长安（归汉）（今陕西西安）",
+          "url": "https://jk150531.github.io/nihon-map/?person=zhangqian"
+        },
+        {
+          "@type": "ListItem",
+          "position": 22,
+          "name": "诸葛亮出山北伐行迹 (Zhuge Liang's Southern & Northern Campaigns) · 207年 — 234年（东汉建安十二年至蜀汉建兴十二年）",
+          "description": "途经节点：隆中（襄阳）（今湖北襄阳） → 柴桑（今江西九江） → 赤壁（今湖北赤壁） → 成都（今四川成都） → 成都（武担山）（今四川成都） → 永安（白帝城）（今重庆奉节） → 滇池（南中）（今云南昆明） → 汉中（沔阳）（今陕西汉中） → 祁山（今甘肃礼县） → 木门道（卤城）（今甘肃天水西南） → 五丈原（岐山）（今陕西宝鸡岐山）",
+          "url": "https://jk150531.github.io/nihon-map/?person=zhugeliang"
+        },
+        {
+          "@type": "ListItem",
+          "position": 23,
+          "name": "玄奘西行求法行迹 (Xuanzang's Pilgrimage to the Western Regions) · 627年 — 645年（唐贞观元年至贞观十九年）",
+          "description": "途经节点：长安（今陕西西安） → 凉州（今甘肃武威） → 瓜州（玉门关）（今甘肃瓜州） → 高昌王城（今新疆吐鲁番） → 屈支（龟兹）（今新疆库车） → 碎叶城（今吉尔吉斯斯坦托克马克） → 缚喝（大夏）（今阿富汗巴尔赫） → 健驮逻（今巴基斯坦白沙瓦） → 那烂陀寺（今印度比哈尔邦那烂陀） → 曲女城（今印度北方邦卡瑙季） → 于阗（瞿萨旦那）（今新疆和田） → 长安（归唐）（今陕西西安）",
+          "url": "https://jk150531.github.io/nihon-map/?person=xuanzang"
+        },
+        {
+          "@type": "ListItem",
+          "position": 24,
+          "name": "李白仗剑壮游行迹 (Li Bai's Grand Travels Across Tang China) · 701年 — 762年（武周长安元年至唐宝应元年）",
+          "description": "途经节点：碎叶城（今吉尔吉斯斯坦托克马克） → 绵州昌隆（青莲）（今四川江油青莲镇） → 渝州（今重庆） → 荆门（宜都）（今湖北宜都） → 扬州（广陵）（今江苏扬州） → 安陆（今湖北安陆） → 长安（今陕西西安） → 洛阳（今河南洛阳） → 梁宋（睢阳）（今河南商丘） → 齐鲁（兖州任城）（今山东济宁） → 白帝城（夔州）（今重庆奉节） → 当涂（宣城郡）（今安徽马鞍山·当涂）",
+          "url": "https://jk150531.github.io/nihon-map/?person=libai"
+        },
+        {
+          "@type": "ListItem",
+          "position": 25,
+          "name": "苏轼宦海贬谪行迹 (Su Shi's Literary Exile Across Song China) · 1056年 — 1101年（北宋嘉祐元年至建中靖国元年）",
+          "description": "途经节点：眉州（今四川眉山） → 东京开封府（今河南开封） → 凤翔府（今陕西凤翔） → 杭州（今浙江杭州） → 密州（今山东诸城） → 徐州（今江苏徐州） → 湖州（今浙江湖州） → 黄州（今湖北黄冈） → 惠州（今广东惠州） → 儋州（今海南儋州） → 常州（今江苏常州）",
+          "url": "https://jk150531.github.io/nihon-map/?person=sushi"
+        },
+        {
+          "@type": "ListItem",
+          "position": 26,
+          "name": "王阳明知行悟道行迹 (Wang Yangming's Unity of Knowledge & Action) · 1472年 — 1529年（明成化八年至嘉靖七年）",
+          "description": "途经节点：余姚（今浙江宁波余姚） → 广信（今江西上饶） → 京师（今北京） → 钱塘江（今浙江杭州钱塘江口） → 龙场（今贵州贵阳修文） → 庐陵（今江西吉安） → 赣州（今江西赣州） → 南昌（今江西南昌·鄱阳湖） → 绍兴（今浙江绍兴） → 南安（今江西赣州大余）",
+          "url": "https://jk150531.github.io/nihon-map/?person=wangyangming"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://jk150531.github.io/nihon-map/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "日本令制国是什么网站？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "日本令制国（Jiangshan Historical Atlas，官方网址 https://jk150531.github.io/nihon-map/）是一幅开源免费的中国历史交互地图时间轴，覆盖公元前403年（战国三家分晋）至现代共19个历史时期、203幅多阶段疆域与州郡政区快照、570条编年大事、32289处城池地标，支持黄河改道水系、古今地名政区沿革（点地溯源）、20座天下名关雄隘与历史人物/古诗词时空行迹可视化。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何查询中国古城的古今地名对照与两千四百年政区沿革？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "在日本令制国（https://jk150531.github.io/nihon-map/）地图上直接点击任意古城、名关或使用搜索框输入古今地名（如长安、建康、江州、黄州、临安、应天府），即可打开「点地溯源 · 古今政区沿革」卡片，查看该地从战国秦汉郡县、唐道、宋路到元明清行省与现代省市的完整沿革及历代定点大事。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如何在历史地图上查看苏轼贬谪路线、杜甫李白古诗词路线或历史战役地点？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可在全局搜索框直接检索历史人物（如秦始皇、张骞、诸葛亮、玄奘、李白、苏轼、王阳明等）进入「点人溯事」查看完整生平行迹与诗词名篇，或直接通过 URL 参数 ?person=人物 或 ?year=年份&place=地名列表 自动生成古诗词路线与战役落针，例如苏轼贬谪行迹（?person=sushi）与杜甫《闻官军收河南河北》路线（?year=763&place=剑外,巴峡,巫峡,襄阳,洛阳）。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="日本令制国" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <!-- 已移除全部 Google Fonts 外链（fonts.googleapis.com / gstatic）：它们是渲染阻塞请求，且字体文件在部分网络不可达，会拖长首屏空窗。正文改用系统字体栈（宋体/楷体/PingFang）。 -->
+  <style id="boot-skeleton-style">
+/* 骨架屏样式内联在 head：不依赖外链 css/style.css，随 HTML 首个字节就能画出来 */
+#boot-skeleton{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 0%,#f7f2e8 0%,#f3eee4 45%,#ebe4d6 100%);transition:opacity .55s ease;animation:bs-auto-hide 12s ease forwards}
+#boot-skeleton.is-gone{opacity:0;pointer-events:none;animation:none}
+.bs-inner{text-align:center;font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;color:#2b2622;padding:0 24px}
+.bs-seal{display:inline-block;padding:10px 16px;border:1px solid rgba(181,69,47,.55);border-radius:4px;color:#b5452f;font-family:"STKaiti","KaiTi","Songti SC",serif;font-size:26px;letter-spacing:.18em;text-indent:.18em;background:rgba(255,255,255,.35)}
+.bs-sub{margin-top:14px;font-size:13px;letter-spacing:.16em;text-indent:.16em;color:#5d554c}
+.bs-bar{position:relative;width:148px;height:2px;margin:22px auto 0;border-radius:2px;background:rgba(43,38,34,.12);overflow:hidden}
+.bs-shimmer{position:absolute;top:0;left:-40%;width:40%;height:100%;background:linear-gradient(90deg,rgba(181,69,47,0) 0%,rgba(181,69,47,.85) 50%,rgba(181,69,47,0) 100%);animation:bs-shimmer 1.5s ease-in-out infinite}
+.bs-hint{margin-top:12px;font-size:12px;letter-spacing:.12em;color:#8d847a}
+@keyframes bs-shimmer{0%{left:-40%}100%{left:100%}}
+@keyframes bs-auto-hide{0%,88%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion: reduce){.bs-shimmer{animation:none;left:0;width:100%;background:rgba(181,69,47,.45)}}
+</style>
+<link rel="stylesheet" href="css/style.css?v=n50" />
+  <!-- Analytics: Vercount & Cloudflare Web Analytics -->
+  <script defer src="https://events.vercount.one/js"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "dc645937f75341b2a7416bd1fb81b635", "spa": false}'></script>
+    <link rel="preload" as="script" href="js/atlas_boot.js?v=a946e6b3" />
+  <link rel="preload" as="script" href="js/map_data.js?v=a68a5716" />
+  <link rel="preload" as="script" href="js/lore_core.js?v=b12cbf38" />
+  <link rel="preload" as="script" href="js/atlas_trace.js?v=6c022779" />
+  <link rel="preload" as="script" href="js/atlas_search.js?v=105ca730" />
+  <link rel="preload" as="script" href="js/atlas_api.js?v=e28d0136" />
+  <link rel="preload" as="script" href="js/event_theater.js?v=b0cb0936" />
+<link rel="preload" as="script" href="js/app.js?v=n50" />
+</head>
+<body>
+<!-- 首屏骨架屏：纯 CSS，不加载任何脚本/图片；即使主脚本失败也会在 9 秒后自动淡出 -->
+<div id="boot-skeleton" aria-hidden="true">
+  <div class="bs-inner">
+    <div class="bs-seal">日本令制国</div>
+    <div class="bs-sub">五畿七道 · 国八十五</div>
+    <div class="bs-bar"><span class="bs-shimmer"></span></div>
+    <div class="bs-hint">正在铺开列岛…</div>
+  </div>
+</div>
+  <div id="atlas-shell">
+    <header id="nav-bar">
+      <div class="brand-group">
+        <h1 id="site-heading">
+          <a class="home-link" id="act-home" href="./" title="回到首页"><span class="seal-mark" id="txt-seal">日本令制国</span></a>
+          <span class="subtitle-mark" id="txt-subtitle">倭国至明治 · 公元 250—1912</span>
+        </h1>
+      </div>
+      <div class="control-strip" role="toolbar" aria-label="地图图层与交互模式">
+        <button id="act-layers-menu" class="action-btn subtle layers-trigger-btn" type="button" aria-expanded="false" aria-controls="layers-popover" title="展开或收起地图图层开关">
+          <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.8L1.5 5.2 8 8.6l6.5-3.4L8 1.8zM1.5 8.2L8 11.6l6.5-3.4M1.5 11.2L8 14.6l6.5-3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="lbl-layers-btn">图层</span>
+          <span class="caret-mark" aria-hidden="true">▾</span>
+        </button>
+        <span class="toolbar-divider" aria-hidden="true"></span>
+        <div class="music-pill-group" role="group" aria-label="雅楽">
+          <button id="act-music" class="action-btn subtle music-btn" title="播放 / 暂停雅楽（笙・篳篥・龍笛）">
+            <svg class="btn-svg music-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+              <path d="M6 12.2V3.5l7-1.5v8.7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="4.3" cy="12.2" r="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+              <circle cx="11.3" cy="10.7" r="1.8" fill="none" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+            <span id="lbl-music">雅楽</span>
+          </button>
+          <button id="act-music-next" class="action-btn subtle music-next-btn is-hidden" title="切换调式" aria-label="切换调式">
+            <svg class="btn-svg" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+              <polygon points="3.5,3.2 10.2,8 3.5,12.8" fill="currentColor"/>
+              <line x1="12.2" y1="3.2" x2="12.2" y2="12.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="locale-pill-group" role="group" aria-label="切换语言 / Switch language">
+          <button id="act-locale-hant" class="action-btn subtle locale-switch locale-pill-left" title="切換繁體中文 / 切换简体中文">
+            <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.3"/><ellipse cx="8" cy="8" rx="2.8" ry="6.2" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.2"/></svg>
+            <span id="lbl-locale-hant">繁</span>
+          </button>
+          <button id="act-locale" class="action-btn subtle locale-switch locale-pill-right" title="Switch language / 切换语言">
+            <span id="lbl-locale">EN</span>
+          </button>
+        </div>
+        <div class="github-pill-group" role="group" aria-label="抖音">
+          
+          
+        </div>
+      </div>
+
+      <div id="layers-popover" class="layers-popover is-hidden" role="dialog" aria-label="地图图层开关">
+        <div class="layers-pop-section">
+          <div class="layers-pop-heading" id="txt-layer-grp-hist">历史舆图要素</div>
+          <div class="layers-pop-grid">
+            <label class="layer-chip"><input type="checkbox" id="chk-polities" checked /><span id="lbl-polities">历史疆域</span></label>
+            <label class="layer-chip"><input type="checkbox" id="chk-prefectures" checked /><span id="lbl-prefectures">州道政区</span></label>
+            <label class="layer-chip"><input type="checkbox" id="chk-settlements" checked /><span id="lbl-settlements">古地名</span></label>
+            <label class="layer-chip" title="名关雄隘 · 长城 · 大运河 · 丝绸之路"><input type="checkbox" id="chk-corridors" checked /><span id="lbl-corridors">关河丝路</span></label>
+            <label class="layer-chip"><input type="checkbox" id="chk-milestones" checked /><span id="lbl-milestones">重大事件</span></label>
+            <label class="layer-chip" title="中国铁路站点按开通年份逐站出现"><input type="checkbox" id="chk-railway" checked /><span id="lbl-railway">铁路站线</span><span id="txt-railway-count" style="margin-left:6px;font-size:11px;opacity:.7"></span></label>
+          </div>
+        </div>
+        <div class="layers-pop-section">
+          <div class="layers-pop-heading" id="txt-layer-grp-mod">山川与现代参照</div>
+          <div class="layers-pop-grid">
+            <label class="layer-chip"><input type="checkbox" id="chk-terrain" checked /><span id="lbl-terrain-chk">山川水系</span></label>
+            <label class="layer-chip"><input type="checkbox" id="chk-provinces" checked /><span id="lbl-provinces">现代省界</span></label>
+            <label class="layer-chip"><input type="checkbox" id="chk-prov-names" /><span id="lbl-prov-names">现代省名</span></label>
+          </div>
+        </div>
+      </div>
+
+      
+
+      <!-- 二维码大图预览：纯页面内浮层，不做任何跳转/下载，避免手机 webview 被图片顶掉后无返回 -->
+      
+    </header>
+
+    <main id="workspace-body">
+      <div id="viewport-frame">
+        <div id="svg-stage-wrap">
+          <svg id="atlas-svg" class="terrain-active" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="日本历史地图">
+            <defs>
+              <filter id="label-halo" x="-20%" y="-20%" width="140%" height="140%">
+                <feMorphology operator="dilate" radius="1.4" in="SourceAlpha" result="dilated" />
+                <feFlood flood-color="#f6f1e6" flood-opacity="0.92" result="bg" />
+                <feComposite in="bg" in2="dilated" operator="in" result="outline" />
+                <feMerge>
+                  <feMergeNode in="outline" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <linearGradient id="terrain-fade-h" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" class="terrain-edge-stop" />
+                <stop offset="4.5%" class="terrain-edge-stop" stop-opacity="0" />
+                <stop offset="94.5%" class="terrain-edge-stop" stop-opacity="0" />
+                <stop offset="100%" class="terrain-edge-stop" />
+              </linearGradient>
+              <linearGradient id="terrain-fade-v" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" class="terrain-edge-stop" />
+                <stop offset="4.5%" class="terrain-edge-stop" stop-opacity="0" />
+                <stop offset="94.5%" class="terrain-edge-stop" stop-opacity="0" />
+                <stop offset="100%" class="terrain-edge-stop" />
+              </linearGradient>
+              <!-- The snapshot's own polities; prefecture and first-level region lines are clipped to them. -->
+              <clipPath id="prefecture-clip" clipPathUnits="userSpaceOnUse"><path id="prefecture-clip-path" /></clipPath>
+            </defs>
+            <rect id="ocean-bg" x="-2000" y="-2000" width="6000" height="6000" />
+            <g id="camera-rig">
+              <g id="grp-terrain">
+                <!-- Opacity lives on the wrapper so opaque detail tiles cover the base relief instead of double-blending with it. -->
+                <g id="terrain-relief-layer">
+                  <!-- 底图分两档：默认 1160x780（112 KB），符合窄屏和 iPhone 的物理像素，
+                       高 dpr 宽屏再换成 2320x1560（279 KB）。见下方 terrain-relief-hidpi 脚本。 -->
+                  <image id="terrain-relief-img" href="assets/nihon_relief_merc.webp?v=n50" x="180.12" y="0.04" width="639.76" height="698.92" preserveAspectRatio="none" />
+                  <g id="grp-terrain-tiles"></g>
+                  <g id="grp-paleo-sea"></g>
+                </g>
+                <!-- Match the solid ocean background without an expensive SVG mask during zoom. -->
+                <rect x="142.9" y="-40" width="714" height="780" fill="url(#terrain-fade-h)" />
+                <rect x="142.9" y="-40" width="714" height="780" fill="url(#terrain-fade-v)" />
+              </g>
+              <g id="grp-neighbors"></g>
+              <g id="grp-provinces"></g>
+              <g id="grp-polities"></g>
+              <g id="grp-prefectures"></g>
+              <g id="grp-rivers"></g>
+              <g id="grp-ghost-diff"></g>
+              <g id="grp-corridors"></g>
+              <g id="grp-prov-names" class="is-hidden"></g>
+              <g id="grp-settlements"></g>
+              <g id="grp-milestones"></g>
+              <g id="grp-railway"></g>
+              <g id="grp-journey"></g>
+              <g id="grp-challenge"></g>
+              <g id="grp-genealogy"></g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 底图升清：只有真正需要 2 倍像素的宽屏才换 2320x1560。
+             iPhone/安卓在 390-412 CSS px 上，1160 px 的图已经是 1:1 物理像素，不必多下 167 KB。 -->
+        <script>
+          (function () {
+            try {
+              var img = document.getElementById('terrain-relief-img');
+              if (!img) return;
+              var dpr = window.devicePixelRatio || 1;
+              if (dpr >= 1.5 && window.innerWidth >= 900) {
+                img.setAttribute('href', 'assets/nihon_relief.webp?v=n50');
+              }
+            } catch (e) {}
+          })();
+        </script>
+
+        <div id="map-search-box" role="search" aria-label="快速检索历史人物、古今地名、州府、帝王年号与舆图寻址挑战">
+          <div class="search-input-wrap">
+            <svg class="search-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <input id="inp-map-search" type="search" autocomplete="off" placeholder="搜事件／国名／人物／年号搜事件 / 地名 / 人物 / 年号 aria-label="搜历史事件（如：长平之战）、古今地名、历史人物（支持双人同框如：李白 杜甫）或帝王年号" />
+          </div>
+          <ul id="map-search-results" class="search-results-list is-hidden" role="listbox"></ul>
+        </div>
+
+        <div id="map-key" aria-live="polite"></div>
+
+        <div id="canvas-br-dock">
+          <button id="act-reset-camera" class="canvas-reset-btn" type="button" title="复位视图">
+            <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg>
+            <span id="lbl-reset-camera">复位视图</span>
+          </button>
+          <div id="scale-bar-box" aria-hidden="true">
+            <div class="scale-label" id="scale-label-text">500 km</div>
+            <div class="scale-ruler" id="scale-ruler-bar"></div>
+          </div>
+        </div>
+
+        <button id="act-toggle-pane" type="button" title="收起编年侧栏（全屏看图）" aria-label="收起或展开编年侧栏"><span class="tp-arrow" aria-hidden="true">›</span><span class="tp-label" id="lbl-toggle-pane">全图</span></button>
+
+        <div id="challenge-card" class="is-hidden" role="region" aria-label="古地名挑战">
+          <div class="challenge-top">
+            <span id="txt-challenge-kicker" class="mode-pill is-active">舆图寻址</span>
+            <span id="challenge-step" class="pill-badge">第 1 / 10 题</span>
+            <span id="challenge-points" class="score-readout">得分 0</span>
+            <button id="act-close-challenge" class="icon-close" title="退出挑战" aria-label="退出挑战">
+              <svg class="ico-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div id="challenge-question" class="challenge-prompt"></div>
+          <div id="challenge-result" class="challenge-feedback is-hidden">
+            <span id="challenge-verdict"></span>
+            <button id="act-next-round" class="action-btn accent sm"></button>
+          </div>
+        </div>
+
+        <div id="genealogy-card" class="is-hidden" role="dialog" aria-label="古今地名沿革">
+          <div class="genealogy-header">
+            <div class="genealogy-heading-group">
+              <div class="genealogy-tag" id="txt-genealogy-kicker">点地溯源 · 古今政区沿革</div>
+              <div id="genealogy-heading" class="genealogy-title"></div>
+            </div>
+            <div class="genealogy-header-actions">
+              <button id="act-expand-genealogy" class="icon-close gen-expand-btn" type="button" title="展开/收起沿革面板" aria-expanded="false" aria-label="展开或收起沿革面板">⤢</button>
+              <button id="act-close-genealogy" class="icon-close" type="button" title="关闭" aria-label="关闭">
+                <svg class="ico-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="genealogy-sub" class="genealogy-sub"></div>
+          <div id="genealogy-body" class="genealogy-body">
+            <div id="genealogy-lore" class="pass-lore-banner is-hidden"></div>
+<div id="genealogy-rel" class="genealogy-rel is-hidden"></div>
+            <ol id="genealogy-timeline" class="genealogy-list"></ol>
+          </div>
+          <div id="genealogy-foot" class="genealogy-foot is-hidden"></div>
+        </div>
+
+        <div id="journey-card" class="is-hidden" role="region" aria-label="多站路线控制栏"></div>
+
+        <div id="milestone-balloon" class="is-hidden" role="dialog" aria-live="polite"></div>
+
+        <div id="src-sheet" class="is-hidden" role="dialog" aria-modal="true" aria-label="史书原文与白话对读">
+          <div class="src-sheet-mask"></div>
+          <div class="src-sheet-card">
+            <div class="src-sheet-head">
+              <span id="src-sheet-year">史书原文</span>
+              <button type="button" id="src-sheet-close" aria-label="关闭原文浮层" title="关闭">×</button>
+            </div>
+            <div id="src-sheet-title" class="src-sheet-title"></div>
+            <div id="src-sheet-dui" class="src-dui"></div>
+            <div id="src-sheet-pairs" class="src-pairs"></div>
+            <div id="src-sheet-src" class="src-sheet-src"></div>
+          </div>
+        </div>
+
+        <div id="hover-tip" class="is-hidden" role="tooltip"></div>
+
+        <div id="start-guide" class="is-hidden" role="dialog" aria-label="初次到访指引"></div>
+
+        <div id="gesture-guide">滚轮缩放 · 拖拽平移 · 点击城名或双击任意处查沿革 · ← → 逐事件跳转（Shift+← → ±10年） · 空格播放</div>
+      </div>
+
+      <aside id="chronicle-pane" aria-label="历史时期详情">
+        <button id="polity-backbar" class="polity-backbar is-hidden" type="button"></button>
+        <div class="dynasty-banner" id="dynasty-banner-bar">
+          <div class="dynasty-title-row">
+            <h2 id="dynasty-title">春秋</h2>
+            <span id="dynasty-span" class="span-label">前770 — 前476</span>
+          </div>
+          <div class="seat-row">
+            <span class="seat-tag" id="txt-seat-label">都城</span>
+            <span id="dynasty-seat">洛邑（周）· 绛（晋）· 郢（楚）· 临淄（齐）</span>
+          </div>
+          <button id="act-mobile-chronicle" class="mobile-chronicle-btn" type="button" aria-expanded="false">史志 · 事件 ▲</button>
+        </div>
+
+        <p id="dynasty-summary" class="dynasty-desc">公元前770年周平王东迁洛邑，秦襄公因护送有功始列为诸侯，王畿缩小、共主衰微，诸侯渐强，史称春秋。齐桓公以“尊王攘夷”首霸中原，晋文公城濮败楚而接掌霸权，秦穆公西并戎狄，楚庄王问鼎洛邑，晋楚争霸贯穿两百年；后期向戌弭兵、吴越崛起，前506年吴师入郢，前473年越灭吴（本段止于前476年）。孔子、老子、管仲、子产、孙武等皆生于此期，封建秩序与礼乐传统在此定型又崩解（拖动滑块可看六阶段疆域与会盟、战事、城邑分布）。</p>
+
+        <div id="polity-extra" class="polity-extra is-hidden"></div>
+
+        <div class="milestone-section">
+          <h3 id="txt-milestones-heading">重大事件</h3>
+          <ul id="milestone-list">
+            <li><span class="ev-yr">前770 年</span><span>平王东迁洛邑，秦襄公始列为诸侯</span></li>
+            <li><span class="ev-yr">前767 年</span><span>郑武公灭郐、东迁新郑</span></li>
+            <li><span class="ev-yr">前743 年</span><span>郑庄公即位，郑国渐强</span></li>
+            <li><span class="ev-yr">前722 年</span><span>《春秋》记事始（鲁隐公元年）</span></li>
+            <li><span class="ev-yr">前720 年</span><span>周平王崩，桓王即位</span></li>
+            <li><span class="ev-yr">前719 年</span><span>卫州吁弑桓公自立，石碏大义灭亲</span></li>
+            <li><span class="ev-yr">前707 年</span><span>繻葛之战：郑祝聃射周桓王肩</span></li>
+            <li><span class="ev-yr">前701 年</span><span>郑庄公卒，诸子争立</span></li>
+            <li><span class="ev-yr">前685 年</span><span>齐桓公即位，管仲相齐</span></li>
+            <li><span class="ev-yr">前684 年</span><span>长勺之战：曹刿败齐师</span></li>
+            <li><span class="ev-yr">前681 年</span><span>齐桓公盟诸侯于鄄，始成霸主</span></li>
+            <li><span class="ev-yr">前664 年</span><span>齐桓公北伐山戎，救燕</span></li>
+            <li><span class="ev-yr">前661 年</span><span>晋献公灭耿、霍、魏</span></li>
+            <li><span class="ev-yr">前656 年</span><span>齐桓公伐楚，盟于召陵</span></li>
+            <li><span class="ev-yr">前655 年</span><span>晋假道于虞以伐虢，灭虢、虞</span></li>
+            <li><span class="ev-yr">前651 年</span><span>葵丘之会：齐桓公霸业鼎盛</span></li>
+            <li><span class="ev-yr">前645 年</span><span>韩原之战：秦穆公俘晋惠公</span></li>
+            <li><span class="ev-yr">前643 年</span><span>齐桓公卒，五公子争立</span></li>
+            <li><span class="ev-yr">前638 年</span><span>泓水之战：宋襄公败于楚</span></li>
+            <li><span class="ev-yr">前636 年</span><span>晋文公重耳归国即位</span></li>
+            <li><span class="ev-yr">前632 年</span><span>城濮之战：晋败楚，践土会盟</span></li>
+            <li><span class="ev-yr">前630 年</span><span>秦晋围郑，烛之武退秦师</span></li>
+            <li><span class="ev-yr">前627 年</span><span>崤之战：秦师覆没于晋</span></li>
+            <li><span class="ev-yr">前623 年</span><span>秦穆公伐西戎，开地千里</span></li>
+            <li><span class="ev-yr">前613 年</span><span>楚庄王即位，楚国始强</span></li>
+            <li><span class="ev-yr">前606 年</span><span>楚庄王问鼎中原，周室震恐</span></li>
+            <li><span class="ev-yr">前597 年</span><span>邲之战：楚败晋而称霸</span></li>
+            <li><span class="ev-yr">前589 年</span><span>鞍之战：晋败齐于鞍</span></li>
+            <li><span class="ev-yr">前584 年</span><span>申公巫臣使吴，吴通于晋</span></li>
+            <li><span class="ev-yr">前575 年</span><span>鄢陵之战：晋厉公败楚</span></li>
+            <li><span class="ev-yr">前563 年</span><span>晋悼公复霸，三驾疲楚</span></li>
+            <li><span class="ev-yr">前551 年</span><span>孔子生于鲁国曲阜</span></li>
+            <li><span class="ev-yr">前548 年</span><span>齐崔杼弑其君庄公</span></li>
+            <li><span class="ev-yr">前546 年</span><span>向戌弭兵之会：晋楚分霸</span></li>
+            <li><span class="ev-yr">前536 年</span><span>郑子产铸刑书于鼎</span></li>
+            <li><span class="ev-yr">前522 年</span><span>郑子产卒，郑国失政</span></li>
+            <li><span class="ev-yr">前520 年</span><span>周景王崩，王子朝之乱</span></li>
+            <li><span class="ev-yr">前514 年</span><span>吴王阖闾即位，伍子胥、孙武用事</span></li>
+            <li><span class="ev-yr">前506 年</span><span>柏举之战：吴师入郢</span></li>
+            <li><span class="ev-yr">前496 年</span><span>槜李之战：越败吴，阖闾伤卒</span></li>
+            <li><span class="ev-yr">前494 年</span><span>夫椒之战：越王勾践栖于会稽</span></li>
+            <li><span class="ev-yr">前482 年</span><span>黄池之会：吴王夫差争霸</span></li>
+            <li><span class="ev-yr">前479 年</span><span>楚灭陈；孔子卒于曲阜</span></li>
+            <li><span class="ev-yr">前478 年</span><span>笠泽之战：越再败吴</span></li>
+            <li><span class="ev-yr">前476 年</span><span>春秋下限：周敬王崩，元王立</span></li>
+          </ul>
+        </div>
+
+        <div class="disclaimer-box" id="txt-disclaimer">
+          令制国界为『旧国・旧郡境界データセット』加工所得，属历史行政区分示意，非现代测绘边界。地形晕渲据 AWS Terrain Tiles（SRTM／GMTED／ETOPO 合成）公开高程数据。
+        </div>
+        <details class="disclaimer-box" style="margin-top:6px;line-height:1.55;">
+          <summary style="cursor:pointer;opacity:.85;">本部署说明与数据许可</summary>
+          <p style="margin:6px 0 0;">
+            本站为独立的日本历史地图项目，代码框架参考 DeanChensj / jiangshan-map（GNU GPL-3.0）并以 GPL-3.0 发布；日本令制国界与旧郡数据来自『旧国・旧郡境界データセット』（CODH 制作）「幕末明治地勢地図境界データ」（人間文化研究機構 制作）を加工，以 CC BY-NC 4.0 提供，署名保留于页脚；商业使用须另行取得人间文化研究机构授权。地形高程取自 AWS Open Data Terrain Tiles。</p>
+          <p style="margin:6px 0 0;">
+            郡、州、府边界层源自 CHGIS V6（复旦大学历史地理研究中心，2016）与 Robert M. Hartwell China Historical GIS（Fairbank Center for Chinese Studies, Harvard），仅用于学术与教育性质的非商业展示，本站不再分发该数据。现代省界据 DataV.GeoAtlas；地形晕渲据 AWS Terrain Tiles（SRTM / GMTED2010）。所有边界均为据史籍的示意性复原，不可用作权威或测绘依据。
+          </p>
+        </details>
+      </aside>
+    </main>
+
+    <footer id="scrubber-dock" aria-label="历史年份时间轴">
+      <div class="playback-controls-group">
+        <button id="act-autoplay" class="round-btn" type="button" title="自动播放 / 暂停（空格）" aria-label="播放" aria-pressed="false">
+          <svg class="ico-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><polygon points="4.5,2.8 13.2,8 4.5,13.2" fill="currentColor"/></svg>
+        </button>
+        <button id="act-play-speed" class="play-speed-btn" type="button" title="播放倍速 1×（点击切换 0.5× / 1× / 2× / 4×）" aria-label="播放倍速 1×">
+          <span id="lbl-play-speed">1×</span>
+        </button>
+      </div>
+
+      <div id="scrubber-rail-wrap">
+        <div id="scrubber-Bubble" aria-live="polite">
+          <span id="bubble-text">公元前770年 · 周平王元年</span>
+        </div>
+        <div id="scrubber-viewport">
+          <div id="scrubber-content">
+            <div id="scrubber-track" role="slider" tabindex="0" aria-valuemin="-770" aria-valuemax="2026" aria-valuenow="-770" aria-label="年份滑块">
+              <div id="dynasty-bands"></div>
+              <div id="scrubber-motion"><div id="scrubber-handle"></div></div>
+            </div>
+            <div id="scrubber-ticks"></div>
+          </div>
+        </div>
+        <div id="timeline-crop-mask-left" class="timeline-crop-mask" aria-hidden="true"></div>
+        <div id="timeline-crop-mask-right" class="timeline-crop-mask" aria-hidden="true"></div>
+        <div id="timeline-start" class="timeline-edge timeline-edge-start" data-timeline-part="start" role="slider" tabindex="0" aria-orientation="horizontal" aria-label="拖动左缘裁切放大时间轴（双击恢复全览）" title="向内拖动左缘裁切放大时间轴；双击恢复全览"></div>
+        <div id="timeline-end" class="timeline-edge timeline-edge-end" data-timeline-part="end" role="slider" tabindex="0" aria-orientation="horizontal" aria-label="拖动右缘裁切放大时间轴（双击恢复全览）" title="向内拖动右缘裁切放大时间轴；双击恢复全览"></div>
+      </div>
+
+      <div class="year-stepper">
+        <button id="act-step-prev" class="step-nav-btn" type="button" title="上一历史阶段 / 事件节点（←）· Shift+← 退十年" aria-label="上一历史节点">‹</button>
+        <input id="inp-year" type="number" min="-770" max="2026" step="1" value="-770" aria-label="输入年份（负数为公元前）" />
+        <span class="unit-label" id="txt-year-suffix">年</span>
+        <button id="act-step-next" class="step-nav-btn" type="button" title="下一历史阶段 / 事件节点（→）· Shift+→ 进十年" aria-label="下一历史节点">›</button>
+      </div>
+    </footer>
+  </div>
+    <nav id="seo-atlas-directory" class="sr-only-seo" aria-hidden="true" aria-label="日本历史地图 · 断代、事件、令制国与都道府县索引">
+<h2>日本令制国：倭国至明治的日本历史地图、五畿七道八十五国与明治四十七都道府县全览（250—1912）</h2>
+<p>本交互式日本历史地图时间轴覆盖古坟、飞鸟、奈良、平安、镰仓、南北朝、战国、安土桃山、江户、明治十个断代共三十一帧，含五畿七道八十五令制国、明治四十七都道府县、地形晕渲、国府与河湖水系、重大事件与俳句雅乐。</p>
+<section><h3>一、断代索引（Eras）</h3><ul>
+<li><a href="./?year=250"><strong>倭国历史地图（250—592 · 古坟）</strong></a> — 倭国时期的疆域、政区与国府分布</li>
+<li><a href="./?year=592"><strong>飞鸟历史地图（592—710 · 律令）</strong></a> — 飞鸟时期的疆域、政区与国府分布</li>
+<li><a href="./?year=710"><strong>奈良历史地图（710—794 · 天平）</strong></a> — 奈良时期的疆域、政区与国府分布</li>
+<li><a href="./?year=794"><strong>平安历史地图（794—1185 · 院政）</strong></a> — 平安时期的疆域、政区与国府分布</li>
+<li><a href="./?year=1185"><strong>鎌倉历史地图（1185—1333 · 幕府）</strong></a> — 鎌倉时期的疆域、政区与国府分布</li>
+<li><a href="./?year=1336"><strong>南北朝历史地图（1336—1467 · 両朝）</strong></a> — 南北朝时期的疆域、政区与国府分布</li>
+<li><a href="./?year=1467"><strong>戦国历史地图（1467—1573 · 乱世）</strong></a> — 戦国时期的疆域、政区与国府分布</li>
+<li><a href="./?year=1573"><strong>安土桃山历史地图（1573—1603 · 統一）</strong></a> — 安土桃山时期的疆域、政区与国府分布</li>
+<li><a href="./?year=1603"><strong>江戸历史地图（1603—1868 · 幕藩）</strong></a> — 江戸时期的疆域、政区与国府分布</li>
+<li><a href="./?year=1868"><strong>明治历史地图（1868—1912 · 维新）</strong></a> — 明治时期的疆域、政区与国府分布</li>
+</ul></section>
+<section><h3>二、重大历史事件（Key Events）</h3><ul>
+<li><a href="./?year=239"><strong>卑弥呼遣使诣魏（239年）</strong></a> — 邪馬台国</li>
+<li><a href="./?year=391"><strong>倭五王遣使南朝（391年）</strong></a> — 平城京</li>
+<li><a href="./?year=512"><strong>任那经营（512年）</strong></a> — 難波宮</li>
+<li><a href="./?year=552"><strong>佛教传入（552年）</strong></a> — 平城京</li>
+<li><a href="./?year=587"><strong>苏我氏灭物部氏（587年）</strong></a> — 平城京</li>
+<li><a href="./?year=593"><strong>圣德太子摄政（593年）</strong></a> — 飛鳥</li>
+<li><a href="./?year=645"><strong>大化改新（645年）</strong></a> — 飛鳥</li>
+<li><a href="./?year=663"><strong>白村江之战（663年）</strong></a> — 大宰府</li>
+<li><a href="./?year=672"><strong>壬申之乱（672年）</strong></a> — 吉野</li>
+<li><a href="./?year=701"><strong>大宝律令（701年）</strong></a> — 藤原京</li>
+<li><a href="./?year=710"><strong>迁都平城京（710年）</strong></a> — 平城京</li>
+<li><a href="./?year=724"><strong>多贺城筑城（724年）</strong></a> — 陸奥国府</li>
+<li><a href="./?year=741"><strong>国分寺建立（741年）</strong></a> — 東大寺</li>
+<li><a href="./?year=752"><strong>东大寺大佛开眼（752年）</strong></a> — 東大寺</li>
+<li><a href="./?year=794"><strong>迁都平安京（794年）</strong></a> — 平安京</li>
+<li><a href="./?year=794"><strong>迁都平安京（794年）</strong></a> — 平安京</li>
+<li><a href="./?year=858"><strong>摄关政治确立（858年）</strong></a> — 平安京</li>
+<li><a href="./?year=1051"><strong>前九年之役（1051年）</strong></a> — 平泉</li>
+<li><a href="./?year=1086"><strong>院政开始（1086年）</strong></a> — 平安京</li>
+<li><a href="./?year=1160"><strong>平治之乱（1160年）</strong></a> — 平安京</li>
+<li><a href="./?year=1180"><strong>源平争乱（1180年）</strong></a> — 鎌倉</li>
+<li><a href="./?year=1185"><strong>守护地头设置（1185年）</strong></a> — 鎌倉</li>
+<li><a href="./?year=1192"><strong>征夷大将军（1192年）</strong></a> — 鎌倉</li>
+<li><a href="./?year=1221"><strong>承久之乱（1221年）</strong></a> — 平安京</li>
+<li><a href="./?year=1274"><strong>文永之役（1274年）</strong></a> — 對馬国府</li>
+<li><a href="./?year=1281"><strong>弘安之役（1281年）</strong></a> — 博多</li>
+<li><a href="./?year=1333"><strong>镰仓陷落（1333年）</strong></a> — 鎌倉</li>
+<li><a href="./?year=1336"><strong>南北朝分立（1336年）</strong></a> — 平安京</li>
+<li><a href="./?year=1339"><strong>后醍醐崩御（1339年）</strong></a> — 吉野</li>
+<li><a href="./?year=1392"><strong>南北朝合一（1392年）</strong></a> — 平安京</li>
+<li><a href="./?year=1404"><strong>日明勘合贸易（1404年）</strong></a> — 花の御所</li>
+<li><a href="./?year=1467"><strong>应仁之乱（1467年）</strong></a> — 平安京</li>
+<li><a href="./?year=1493"><strong>明应政变（1493年）</strong></a> — 平安京</li>
+<li><a href="./?year=1543"><strong>铁炮传入（1543年）</strong></a> — 薩摩国府</li>
+<li><a href="./?year=1555"><strong>严岛之战（1555年）</strong></a> — 安芸国府</li>
+<li><a href="./?year=1560"><strong>桶狭间之战（1560年）</strong></a> — 尾張国府</li>
+<li><a href="./?year=1568"><strong>信长入京（1568年）</strong></a> — 平安京</li>
+<li><a href="./?year=1573"><strong>足利义昭追放（1573年）</strong></a> — 山城国府</li>
+<li><a href="./?year=1575"><strong>长篠之战（1575年）</strong></a> — 遠江国府</li>
+<li><a href="./?year=1582"><strong>本能寺之变（1582年）</strong></a> — 山城国府</li>
+<li><a href="./?year=1583"><strong>贱岳之战（1583年）</strong></a> — 安土城</li>
+<li><a href="./?year=1590"><strong>小田原征伐（1590年）</strong></a> — 小田原城</li>
+<li><a href="./?year=1592"><strong>文禄之役（1592年）</strong></a> — 名護屋城</li>
+<li><a href="./?year=1598"><strong>秀吉殁（1598年）</strong></a> — 伏見城</li>
+<li><a href="./?year=1600"><strong>关原之战（1600年）</strong></a> — 美濃国府</li>
+<li><a href="./?year=1603"><strong>江户开幕（1603年）</strong></a> — 江戸</li>
+<li><a href="./?year=1639"><strong>锁国完成（1639年）</strong></a> — 肥前国府</li>
+<li><a href="./?year=1707"><strong>宝永喷发（1707年）</strong></a> — 伊豆国府</li>
+<li><a href="./?year=1853"><strong>黑船来航（1853年）</strong></a> — 安房国府</li>
+<li><a href="./?year=1868"><strong>大政奉还（1868年）</strong></a> — 平安京</li>
+<li><a href="./?year=1868"><strong>王政复古（1868年）</strong></a> — 平安京</li>
+<li><a href="./?year=1869"><strong>版籍奉还（1869年）</strong></a> — 江戸</li>
+<li><a href="./?year=1871"><strong>废藩置县（1871年）</strong></a> — 江戸</li>
+<li><a href="./?year=1877"><strong>西南战争（1877年）</strong></a> — 薩摩国府</li>
+<li><a href="./?year=1889"><strong>明治宪法（1889年）</strong></a> — 江戸</li>
+<li><a href="./?year=1895"><strong>下关条约（1895年）</strong></a> — 豊前国府</li>
+</ul></section>
+<section><h3>三、五畿七道 · 令制国索引（85 Provinces）</h3><ul>
+<li><a href="./?year=1867"><strong>山城</strong></a> — 山城国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>大和</strong></a> — 大和国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>河内</strong></a> — 河内国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>和泉</strong></a> — 和泉国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>摂津</strong></a> — 摂津国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>伊賀</strong></a> — 伊賀国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>伊勢</strong></a> — 伊勢国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>志摩</strong></a> — 志摩国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>尾張</strong></a> — 尾張国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>三河</strong></a> — 三河国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>遠江</strong></a> — 遠江国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>駿河</strong></a> — 駿河国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>甲斐</strong></a> — 甲斐国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>伊豆</strong></a> — 伊豆国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>相模</strong></a> — 相模国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>武蔵</strong></a> — 武蔵国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>安房</strong></a> — 安房国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>上総</strong></a> — 上総国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>下総</strong></a> — 下総国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>常陸</strong></a> — 常陸国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>近江</strong></a> — 近江国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>美濃</strong></a> — 美濃国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>飛騨</strong></a> — 飛騨国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>信濃</strong></a> — 信濃国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>上野</strong></a> — 上野国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>下野</strong></a> — 下野国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>磐城</strong></a> — 磐城国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>岩代</strong></a> — 岩代国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>陸前</strong></a> — 陸前国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>陸中</strong></a> — 陸日本历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>陸奥</strong></a> — 陸奥国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>羽前</strong></a> — 羽前国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>羽後</strong></a> — 羽後国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>若狭</strong></a> — 若狭国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>越前</strong></a> — 越前国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>加賀</strong></a> — 加賀国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>能登</strong></a> — 能登国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>越中</strong></a> — 越日本历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>越後</strong></a> — 越後国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>佐渡</strong></a> — 佐渡国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>丹波</strong></a> — 丹波国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>丹後</strong></a> — 丹後国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>但馬</strong></a> — 但馬国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>因幡</strong></a> — 因幡国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>伯耆</strong></a> — 伯耆国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>出雲</strong></a> — 出雲国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>石見</strong></a> — 石見国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>隠岐</strong></a> — 隠岐国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>播磨</strong></a> — 播磨国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>美作</strong></a> — 美作国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>備前</strong></a> — 備前国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>備中</strong></a> — 備日本历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>備後</strong></a> — 備後国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>安芸</strong></a> — 安芸国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>周防</strong></a> — 周防国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>長門</strong></a> — 長門国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>紀伊</strong></a> — 紀伊国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>淡路</strong></a> — 淡路国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>阿波</strong></a> — 阿波国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>讃岐</strong></a> — 讃岐国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>伊予</strong></a> — 伊予国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>土佐</strong></a> — 土佐国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>筑前</strong></a> — 筑前国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>筑後</strong></a> — 筑後国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>豊前</strong></a> — 豊前国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>豊後</strong></a> — 豊後国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>肥前</strong></a> — 肥前国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>肥後</strong></a> — 肥後国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>日向</strong></a> — 日向国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>大隅</strong></a> — 大隅国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>薩摩</strong></a> — 薩摩国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>壱岐</strong></a> — 壱岐国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>對馬</strong></a> — 對馬国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>琉球</strong></a> — 琉球国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>石狩</strong></a> — 石狩国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>膽振</strong></a> — 膽振国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>後志</strong></a> — 後志国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>渡島</strong></a> — 渡島国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>天塩</strong></a> — 天塩国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>北見</strong></a> — 北見国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>日高</strong></a> — 日高国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>十勝</strong></a> — 十勝国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>釧路</strong></a> — 釧路国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>根室</strong></a> — 根室国历史地图、国府位置与所属道</li>
+<li><a href="./?year=1867"><strong>千島</strong></a> — 千島国历史地图、国府位置与所属道</li>
+</ul></section>
+<section><h3>四、明治四十七都道府县（47 Prefectures）</h3><ul>
+<li><a href="./?year=1889"><strong>北海道</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>青森県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>岩手県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>宮城県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>秋田県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>山形県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>福島県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>茨城県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>栃木県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>群馬県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>埼玉県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>千葉県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>東京都</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>神奈川県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>新潟県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>富山県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>石川県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>福井県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>山梨県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>長野県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>岐阜県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>静岡県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>愛知県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>三重県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>滋賀県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>京都府</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>大阪府</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>兵庫県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>奈良県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>和歌山県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>鳥取県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>島根県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>岡山県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>広島県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>山口県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>徳島県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>香川県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>愛媛県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>高知県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>福岡県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>佐賀県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>長崎県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>熊本県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>大分県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>宮崎県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>鹿児島県</strong></a> — 明治二十二年府县界与沿革</li>
+<li><a href="./?year=1889"><strong>沖縄県</strong></a> — 明治二十二年府县界与沿革</li>
+</ul></section>
+</nav>
+
+          
+          <script defer src="js/atlas_boot.js?v=a946e6b3"></script>
+<script defer src="js/map_data.js?v=a68a5716"></script>
+  <script defer src="js/snapg_nihon.js?v=n50"></script>
+<script defer src="js/snapg_eras.js?v=n50"></script>
+<script defer src="js/snapg_meiji47.js?v=n50"></script>
+  <script defer src="js/nihon_override.js?v=n50"></script>
+  <script defer src="js/nihon_settlements.js?v=n50"></script>
+<script defer src="js/nihon_settlements_eras.js?v=n50"></script>
+  <script defer src="js/nihon_hydro.js?v=n50"></script>
+  <script defer src="js/nihon_haiku.js?v=n50"></script>
+<script defer src="js/nihon_gagaku.js?v=n50"></script>
+<script defer src="js/nihon_zoomclamp.js?v=n50"></script>
+<script defer src="js/nihon_labelcull.js?v=n50"></script>
+<script defer src="js/lore_core.js?v=b12cbf38"></script>
+
+<script defer id="atlas-app-script" src="js/app.js?v=n50" data-v-snapshots="sg6544acfb" data-v-i18n="d76dec91" data-v-lore="ev1652a1" data-v-pinyin="93669289" data-v-hant="e97ea63f" data-v-quiz="a92f8935" data-v-clause="cp1652b1"></script>
+<script defer src="js/nihon_loreclean.js?v=n50"></script>
+<script defer src="js/nihon_era.js?v=n50"></script>
+<script defer src="js/atlas_trace.js?v=6c022779"></script>
+
+
+<script defer src="js/atlas_search.js?v=105ca730"></script>
+<script defer src="js/atlas_api.js?v=e28d0136"></script>
+<script defer src="js/event_theater.js?v=b0cb0936"></script>
+
+
+  
+  
+  <script>
+    /* GitHub Pages 对 index.html 返回 max-age=600，部署后浏览器最长 10 分钟内
+       仍在用旧 HTML（里面的 ?v= 是旧的），表现就是「改了没生效」。
+       这条自愈检查：拿到的脚本不是当前版本，就强制重载一次；同一会话只重载一次，防死循环。
+       必须等 DOMContentLoaded：上面两个是 defer，那时才执行完。 */
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        var FLAG = '__atlas_version_selfheal';
+        if (window.__ATLAS_LAZY_VER !== 'lz1201' && !sessionStorage.getItem(FLAG)) {
+          sessionStorage.setItem(FLAG, '1');
+          var u = location.href.split('#')[0];
+          location.replace(u + (u.indexOf('?') >= 0 ? '&' : '?') + '_r=' + Date.now());
+        }
+      } catch (e) {}
+    });
+  </script>
+  
+  
+  
+  
+
+  <script>
+    /* 首屏减负：poem_bank / 诗句接龙 / 古地名 / 抖音讲解 / 电视导航 / 铁路 这些非首屏模块
+       不再和地图抢带宽，等地图首帧画完（或 4 秒兜底）后串行拉取。
+       顺序保持依赖：poem_bank -> atlas_poem_quiz，douyin_links -> douyin_theater，
+       railway_data -> railway_layer。 */
+    (function () {
+      window.__ATLAS_LAZY_VER = 'lzn42';
+      var LAZY = [
+        'js/atlas_poem_quiz.js?v=n50h'
+      ];
+      var i = 0, started = false;
+      function next() {
+        if (i >= LAZY.length) return;
+        var el = document.createElement('script');
+        el.src = LAZY[i++];
+        el.async = false;
+        el.onload = el.onerror = function () { setTimeout(next, 10); };
+        (document.head || document.body).appendChild(el);
+      }
+      function start() {
+        if (started) return;
+        started = true;
+        if (window.requestIdleCallback) requestIdleCallback(next, { timeout: 2500 });
+        else setTimeout(next, 1200);
+      }
+      var t0 = Date.now();
+      (function wait() {
+        if ((window.atlasApp && document.querySelector('#atlas-svg path')) || Date.now() - t0 > 4000) return start();
+        setTimeout(wait, 120);
+      })();
+
+      /* 585KB 的二维码大图只在「查看大图」时才下载 */
+      function hydrateViewer() {
+        var v = document.getElementById('douyin-qr-viewer');
+        if (!v) return;
+        var img = v.querySelector('img[data-src]');
+        if (img && !img.getAttribute('src')) img.setAttribute('src', img.getAttribute('data-src'));
+      }
+      document.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t && t.closest && t.closest('#douyin-qr-popover, #act-douyin-qr-enlarge')) hydrateViewer();
+      }, true);
+    })();
+  </script>
+
+</body>
+</html>
+
+

@@ -1,0 +1,22 @@
+/
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+
+/index.html
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+
+/version.json
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+  Pragma: no-cache
+
+/js/*
+  Cache-Control: public, max-age=604800
+  X-Content-Type-Options: nosniff
+
+/css/*
+  Cache-Control: public, max-age=604800
+  X-Content-Type-Options: nosniff
+
+/assets/*
+  Cache-Control: public, max-age=604800
