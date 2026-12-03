@@ -13,115 +13,30 @@
     clearInterval(iv);
     try {
       app._ensureLoreDetail = function () { return Promise.resolve({}); };
-      app._isLoreDetailLoaded = function () { return false; };
+      app._isLoreDetailLoaded = function () { return true; };  // 日本站无额外 lore 分片，视为已加载，避免点选时无限等待
       app._ensureLoreShards = function () { return Promise.resolve(); };
       app._loreDetailLoaded = true;
       app.searchIndex = null;
       app._sampleQueriesCache = null;
       app._loreDetailPromise = null;
+    // 日本站示例三人组（例句池由主站中国史写死，这里整体替换）
+    app._pickSampleTrio = function () {
+      var T = [
+        { zh: "织田信长 丰臣秀吉 德川家康", en: "Oda Nobunaga, Toyotomi Hideyoshi, Tokugawa Ieyasu" },
+        { zh: "源赖朝 北条时政 北条时赖", en: "Minamoto no Yoritomo, Hojo Tokimasa, Hojo Tokiyori" },
+        { zh: "楠木正成 后醍醐天皇 足利尊氏", en: "Kusunoki Masashige, Emperor Go-Daigo, Ashikaga Takauji" },
+        { zh: "圣德太子 苏我马子 小野妹子", en: "Prince Shotoku, Soga no Umako, Ono no Imoko" },
+        { zh: "桓武天皇 最澄 空海", en: "Emperor Kanmu, Saicho, Kukai" },
+        { zh: "平清盛 源义经 源赖朝", en: "Taira no Kiyomori, Minamoto no Yoshitsune, Minamoto no Yoritomo" },
+        { zh: "武田信玄 上杉谦信 北条氏康", en: "Takeda Shingen, Uesugi Kenshin, Hojo Ujiyasu" },
+        { zh: "福泽谕吉 大久保利通 伊藤博文", en: "Fukuzawa Yukichi, Okubo Toshimichi, Ito Hirobumi" }
+      ];
+      if (!this.__nihonTrio) this.__nihonTrio = T[Math.floor(Math.random() * T.length)];
+      return this.__nihonTrio;
+    };
+    // 预热检索索引，聚焦搜索框时直接给示例，不停在「准备中」
+    setTimeout(function () { try { app._ensureSearchIndex(); app.searchIndex && (app._sampleQueriesCache = null); } catch (e) {} }, 1200);
+
     } catch (e) {}
   }, 200);
-})();
-
-/* night-ja18 · 空图层开关隐藏：日本分支 CORRIDOR_DATA 为空（未收日本街道/关所数据），
-   把「山川关隘」勾选片隐藏并取消勾选，避免留一个点了没反应的开关。 */
-(function () {
-  "use strict";
-  function hideEmptyCorridors() {
-    try {
-      var cd = window.CORRIDOR_DATA;
-      if (!(Array.isArray(cd) && cd.length === 0)) return false;
-      var inp = document.getElementById("chk-corridors");
-      if (!inp) return false;
-      var chip = (inp.closest && inp.closest(".layer-chip")) || inp.parentNode;
-      if (!chip) return false;
-      if (inp.checked) {
-        inp.checked = false;
-        inp.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-      chip.style.display = "none";
-      chip.setAttribute("aria-hidden", "true");
-      chip.setAttribute("data-empty-layer", "1");
-      return true;
-    } catch (e) { return false; }
-  }
-  function retry() { if (!hideEmptyCorridors()) setTimeout(hideEmptyCorridors, 1200); }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", retry);
-  else retry();
-  setTimeout(retry, 1500);
-})();
-
-/* night-ja19 · 移动端纵向留白收掉
-   竖屏下地图按宽度适配，画幅比视口"宽"，上下各留 ~130px 空带。
-   做法：只要相机画幅比视口的"宽高比"更宽（即纵向留白），就按视口比例收窄相机（纵向顶满）。
-   约束：仅 <=900px 宽；放大倍数封顶 1.8x；用户自己拖/缩过就不接管；桌面端一律不动。 */
-(function () {
-  "use strict";
-  if (window.__NIHON_MFILL__) return;
-  window.__NIHON_MFILL__ = true;
-
-  var CAP = 1.8;          // 最大放大倍数，防窄屏裁掉两侧太多
-  var MAXW = 900;         // 仅移动端
-  var TOL = 0.04;         // 画幅比容差
-  var userMoved = false;
-  var busy = false;
-
-  function apply() {
-    if (busy) return;
-    try {
-      var app = window.atlasApp;
-      if (!app || !app.camera) return;
-      var st = document.getElementById("svg-stage-wrap");
-      if (!st || !st.clientWidth || !st.clientHeight) return;
-      var W = st.clientWidth, H = st.clientHeight;
-      if (W > MAXW || !H) return;
-      if (userMoved) return;
-
-      var c = app.camera;
-      if (!(c.w > 0 && c.h > 0)) return;
-
-      var ar = W / H;
-      var camAr = c.w / c.h;
-      if (camAr <= ar + TOL) return;          // 没有纵向留白（或已收掉）
-      if (camAr / ar > CAP) return;           // 需要裁掉的太多，宁可不收
-
-      var nw = c.h * ar;
-      var cx = c.x + c.w / 2, cy = c.y + c.h / 2;
-      busy = true;
-      app.camera = { x: cx - nw / 2, y: cy - c.h / 2, w: nw, h: c.h, zoom: c.zoom };
-      if (typeof app._applyCamera === "function") app._applyCamera(true);
-      setTimeout(function () { busy = false; }, 300);
-    } catch (e) { busy = false; }
-  }
-
-  function boot() {
-    apply();
-    setTimeout(apply, 1000);
-    setTimeout(apply, 2200);
-
-    var st = document.getElementById("svg-stage-wrap");
-    if (st) {
-      ["pointerdown", "wheel", "touchmove"].forEach(function (ev) {
-        st.addEventListener(ev, function () { userMoved = true; }, { passive: true, capture: true });
-      });
-    }
-    window.addEventListener("resize", function () { setTimeout(apply, 300); }, { passive: true });
-    window.addEventListener("orientationchange", function () { userMoved = false; setTimeout(apply, 600); }, { passive: true });
-
-    var app = window.atlasApp;
-    if (app && typeof app.resetCamera === "function" && !app.__mfillReset) {
-      var origR = app.resetCamera.bind(app);
-      app.resetCamera = function () {
-        userMoved = false;
-        var r = origR.apply(null, arguments);
-        return r;
-      };
-      app.__mfillReset = true;
-    }
-    // 轻量看门狗：只在"画幅比视口更宽"时才介入，已是顶满就是空转
-    setInterval(apply, 900);
-  }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
 })();

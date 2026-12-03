@@ -40,6 +40,7 @@
     "\u65e7\u5e55\u5e9c\u30fb\u5929\u9818": "Former Shogunate Domains",
     "\u8af8\u85e9\u30fb\u65b0\u653f\u5e9c": "Domains & New Government"
   };
+  window.__NIHON_EN_MAP__ = EN;
 
   function lang() { return document.documentElement.lang || "zh-CN"; }
 

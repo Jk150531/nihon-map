@@ -238,6 +238,122 @@
     {key:"okakura-tenshin", zh:"冈仓天心", en:"Okakura Tenshin", courtesyZh:"茶之书 · 亚洲是一体", courtesyEn:"Author of The Book of Tea", dynastyKey:"meiji", span:[1863,1913], aliases:["岡倉天心","茶の本"], evCount:3}
   ];
 
+  // —— 搜索索引所需数据：势力档案 + 令制国/府县地名表（由快照聚合）——
+  var S2T = {"戸":"户","島":"岛","黒":"黑","広":"广","沢":"泽","豊":"丰","徳":"德","慶":"庆","長":"长","門":"门","岡":"冈","內":"内","嶋":"岛","縄":"绳","総":"总","鉄":"铁","県":"县","戦":"战","姫":"姬","稲":"稻","駿":"骏","濃":"浓","備":"备","摂":"摄","薩":"萨","筑":"筑","芸":"艺","児":"儿","島":"岛","岐":"岐","斐":"斐","陸":"陆","奥":"奥","紀":"纪","伊":"伊","勢":"势","若":"若","狭":"狭","河":"河","越":"越","佐":"佐","渡":"渡","磐":"磐","城":"城","常":"常","武":"武","相":"相","安":"安","上":"上","下":"下","野":"野","尾":"尾","参":"参","美":"美","因":"因","伯":"伯","石":"石","吉":"吉","淡":"淡","阿":"阿","讃":"赞","伊予":"伊予","土":"土","日":"日","肥":"肥","豊":"丰","対":"对","壱":"壹","播":"播","東":"东","張":"张","蔵":"藏","藏":"藏","賀":"贺","關":"关","県":"县","縣":"县","廣":"广","広":"广","龍":"龙","馬":"马","鳥":"鸟","龜":"龟","齋":"斋","齊":"齐","織":"织","戰":"战","戦":"战","彥":"彦","彦":"彦","濱":"滨","浜":"滨","邊":"边","國":"国","圖":"图","會":"会","來":"来","倉":"仓","後":"后","樂":"乐","榮":"荣","營":"营","權":"权","歲":"岁","齣":"出","豐":"丰","豊":"丰","島":"岛","嶋":"岛","續":"续","續":"续","絲":"丝","兩":"两","劍":"剑","劍":"剑","氣":"气","氣":"气","無":"无","無":"无","萬":"万","萬":"万","與":"与","與":"与","亞":"亚","亞":"亚","產":"产","產":"产","彥":"彦","鹽":"盐","鹽":"盐","戶":"户","戸":"户","鄉":"乡","鄉":"乡","總":"总","総":"总","對":"对","對":"对","雜":"杂","雜":"杂","寬":"宽","寬":"宽","寶":"宝","寶":"宝","實":"实","實":"实","寫":"写","寫":"写","澤":"泽","沢":"泽","澤":"泽","驛":"驿","鐵":"铁","鉄":"铁","銀":"银","銀":"银","銅":"铜","銅":"铜","錢":"钱","錢":"钱","戰":"战","峽":"峡","峽":"峡","嶼":"屿","嶼":"屿","灣":"湾","灣":"湾","覺":"觉","覺":"觉","學":"学","學":"学","數":"数","數":"数","曆":"历","歷":"历","曆":"历"};
+  function hans(s) { return String(s || "").replace(/[\u3400-\u9fff]/g, function (c) { return S2T[c] || c; }); }
+  function centroid(shape) {
+    try {
+      var g = shape && (shape.geometry || shape);
+      if (!g) return null;
+      var rings = g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? g.coordinates.map(function (c) { return c[0]; }) : null;
+      if (!rings) return null;
+      var best = null, bestN = 0;
+      rings.forEach(function (r) { if (r && r.length > bestN) { bestN = r.length; best = r; } });
+      if (!best) return null;
+      var sx = 0, sy = 0, n = 0;
+      best.forEach(function (pt) { if (pt && pt.length >= 2) { sx += pt[0]; sy += pt[1]; n++; } });
+      return n ? [sx / n, sy / n] : null;
+    } catch (e) { return null; }
+  }
+
+  function anchorOf(p) { return (p && Array.isArray(p.anchor)) ? p.anchor : (p && Array.isArray(p.center) ? p.center : centroid(p.shape)); }
+
+  function buildPolityProfiles() {
+    var D = window.DYNASTY_DATA || [];
+    var snaps = window.ATLAS_SNAPSHOTS || {};
+    var EN = window.__NIHON_EN_MAP__ || {};
+    var byBase = {}, order = [];
+    function dynOf(k) {
+      for (var i = 0; i < D.length; i++) if (k.indexOf("_" + D[i].key + "_") >= 0) return D[i];
+      return null;
+    }
+    Object.keys(snaps).forEach(function (k) {
+      var s = snaps[k];
+      if (!s || !Array.isArray(s.polities)) return;
+      var d = dynOf(k); if (!d) return;
+      s.polities.forEach(function (p) {
+        var t = (p.title || "").trim();
+        if (!t || p.role === "kuni" || p.role === "prefecture") return;
+        var base = t.replace(/（[^）]*）/g, "").replace(/\([^)]*\)/g, "").trim();
+        var b = byBase[base];
+        if (!b) { b = byBase[base] = { zh: base, titles: [], from: d.fromYear, to: d.toYear, seatZh: d.seat || "" }; order.push(base); }
+        [t, base, hans(t), hans(base)].forEach(function (x) { if (x && b.titles.indexOf(x) < 0) b.titles.push(x); });
+        b.from = Math.min(b.from, d.fromYear);
+        b.to = Math.max(b.to, d.toYear);
+      });
+    });
+    return order.map(function (k, i) {
+      var b = byBase[k];
+      return { key: "nihon-polity-" + (i + 1), zh: b.zh, en: EN[b.zh] || EN[hans(b.zh)] || "", titles: b.titles, aliases: [], from: b.from, to: b.to, seatZh: b.seatZh, seatEn: "" };
+    });
+  }
+
+  function buildGazetteer() {
+    var snaps = window.ATLAS_SNAPSHOTS || {};
+    var seen = {}, out = [];
+    function put(t, c, role) {
+      t = (t || '').trim();
+      if (!t || !c || seen[t]) return;
+      seen[t] = 1;
+      var alias = [hans(t)];
+      out.push({ name: t, kind: role || 'kuni', aliases: alias, asciiAliases: [], modern: '', coord: c, zoom: 2.2 });
+    }
+    Object.keys(snaps).forEach(function (k) {
+      var s = snaps[k]; if (!s) return;
+      (s.polities || []).forEach(function (p) { if (p && (p.role === 'kuni' || p.role === 'prefecture')) put(p.title, anchorOf(p), p.role); });
+      (s.prefectures || []).forEach(function (p) { put(p.title, anchorOf(p), 'prefecture'); });
+    });
+    return out;
+  }
+
+
+  // —— 由史事反推人物轨迹点，供「人物年表」与搜索结果点选使用 ——
+  function enrichPersonStops() {
+    var D = window.DYNASTY_DATA || [], lore = window.ATLAS_LORE_DATA || {}, EN = window.__NIHON_EN_MAP__ || {};
+    var gaz = lore.PLACE_GAZETTEER || [], siteCoord = {};
+    gaz.forEach(function (g) { if (g && g.name && g.coord) siteCoord[g.name] = g.coord; });
+    function coordOf(site, d, m) {
+      if (m && Array.isArray(m.coord)) return m.coord;
+      if (site && siteCoord[site]) return siteCoord[site];
+      if (d && d.seat) {
+        var s = String(d.seat).split(/[（(]/)[0].trim();
+        if (siteCoord[s]) return siteCoord[s];
+      }
+      return [137.8, 36.2];
+    }
+    (lore.PERSON_PROFILES || []).forEach(function (p) {
+      if (Array.isArray(p.stops) && p.stops.length) return;
+      var d = D.filter(function (x) { return x.key === p.dynastyKey; })[0] || D[0] || {};
+      var from = (p.span && p.span[0]) || d.fromYear || 700;
+      var to = (p.span && p.span[1]) || d.toYear || 1868;
+      var keys = [p.zh].concat(p.titles || [], p.aliases || []).filter(Boolean);
+      var hits = [];
+      D.forEach(function (x) {
+        (x.milestones || []).forEach(function (m) {
+          var h = String(m.headline || '');
+          for (var i = 0; i < keys.length; i++) {
+            var k = keys[i];
+            if (k && k.length >= 2 && h.indexOf(k) >= 0) { hits.push({ m: m, d: x }); break; }
+          }
+        });
+      });
+      hits.sort(function (a, b) { return a.m.year - b.m.year; });
+      var stops = hits.slice(0, 4).map(function (h) {
+        var m = h.m, site = m.site || '';
+        return { year: m.year, coord: coordOf(site, h.d, m), ancientZh: site || p.zh, modernZh: '',
+                 titleZh: m.headline || p.zh, titleEn: m.headlineEn || '', descZh: m.summary || '', descEn: m.summaryEn || '', en: EN[site] || '' };
+      });
+      if (!stops.length) {
+        var seat = d.seat ? String(d.seat).split(/[（(]/)[0].trim() : '日本';
+        stops = [{ year: Math.round((Number(from) + Number(to)) / 2), coord: coordOf(seat, d, null),
+                   ancientZh: seat, modernZh: '', titleZh: p.courtesyZh ? p.zh + ' · ' + p.courtesyZh : p.zh,
+                   titleEn: p.en || '', descZh: '', descEn: '', en: p.en || '' }];
+      }
+      p.stops = stops;
+      p.evCount = Math.max(p.evCount || 0, stops.length);
+    });
+  }
+
   function apply() {
     var D = window.ATLAS_LORE_DATA;
     if (!D) return false;
@@ -248,8 +364,13 @@
     });
     D.CHUNQIU_POLITY_PLACES = {};  // 中国诸侯地名表，日本站无对应
     D.STRATEGIC_PASSES = [];
-    D.PLACE_GAZETTEER = {};
-    D.POLITY_PROFILES = {};
+    D.PLACE_GAZETTEER = buildGazetteer();  // 令制国 85 + 明治 47 县，供地名检索
+        D.POLITY_PROFILES = buildPolityProfiles();
+    enrichPersonStops();
+  window.ATLAS_LORE_DETAIL_LOADED = true;
+  if (!Array.isArray(D.PLACE_LANDMARK_EVENTS)) D.PLACE_LANDMARK_EVENTS = [];
+  if (!D.PLACE_LANDMARK_EVENTS.length) D.PLACE_LANDMARK_EVENTS.push({ zh: "平安京", en: "Heian-kyo", dynastyKey: "heian", year: 794, site: "平安京", coord: [135.81, 35.01], remark: "桓武天皇迁都" });
+
     if (window.__NIHON_PEOPLE_STATS) window.__NIHON_PEOPLE_STATS.n = P.length;
     else window.__NIHON_PEOPLE_STATS = {n: P.length};
     return true;
