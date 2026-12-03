@@ -74,3 +74,15 @@ python -m http.server 8080
 - **47 府县帧只留 15 个地方代表**（`MEIJI_KEEP`：北海道／青森／岩手／宮城／秋田／山形／新潟／長野／石川／静岡／愛知／広島／岡山／福岡／熊本／鹿児島／東京／大阪／京都，含简体写法兼容），不在名单即隐藏。
 - 缩放（`#atlas-svg.is-zoomed-cities`）时不再避让，国府名全显。
 - `patch(app._applyCamera)` 置 `lastSig=""` 强制重算；`setInterval(cull, 700)` 兜底，`sig()` 用标签数 + 抽样坐标做指纹避免无谓重排。
+
+## 语言切换（三语）
+
+- 右上角 `#act-locale` 是**下拉菜单**：点一下弹出三行（简体中文 / English / 日本語），选中即切换并收起；繁体入口 `#act-locale-hant` 已隐藏，中文只保留简体。
+- 按钮文字由子节点 `#lbl-locale` 更新（简 / EN / 日）；**不要用 `textContent` 覆盖按钮**——会摧毁 `#lbl-locale` 导致按钮变空、看起来"切了就回不去"（历史 bug 根因）。
+- `js/nihon_ja.js` 负责菜单、日文阶段条（「第 N/M 期」）、日文图例词（`Strategic Passes → 名所・関所`）、placeholder 与页脚；`js/i18n_ja.js` 的 `dict` 必须非空，否则会被英文词表覆盖。
+- 切语言后标签宽度会变，避让需重算：`sig()` 指纹里已加入 `documentElement.lang`，否则沿用旧 `lastSig` 直接 return，标签按旧语言间距摆放会重新叠字。
+
+## 标签避让补充（l76）
+
+- **按语言取留白**：英文罗马字更宽，`md` 取 `MIN_DIST + 11`、国府判交留白 `spX = 7 / spY = 4`；中文/日文仍用 `spX = 3 / spY = 2`。
+- **教学气泡已隐藏**：`#grp-settlements .cap-hint-*`（"点按城池 · 阅两千年身世"）在窄岛图上必压近畿/关东标签，`css/style.css` 末尾 `display:none !important`，说明改由侧栏与顶部工具栏承担。
