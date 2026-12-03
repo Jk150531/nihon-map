@@ -33,3 +33,29 @@
 python -m http.server 8080
 # 打开 http://127.0.0.1:8080/
 ```
+
+## 发布与构建（_dist）
+
+- `_dist` 即线上版本（本目录就是一个 git 仓库），构建产物同时同步到 `_site_atlas`（源码调试用，8912）。
+- `github.com:443` 在本机长期被重置，`git push` 走不通；上线统一用 `_tools\push_api.py`（GitHub REST git tree：blob → tree(base_tree) → commit → PATCH ref）：
+  `python _tools\push_api.py <repo_dir> <token_file> "<message>" <path...>`
+  token 由 `git credential fill`（protocol=https / host=github.com）取出写入临时文件，用完删除。
+- 推送后 Pages 约 40–50 秒生效；CDN 可能缓存 `index.html`，验证时带 `?cb=随机串`。
+
+## 三语切换（ja）
+
+- 语言按钮 `#act-locale` 三态循环：簡体字 → English → 日本語（`js/nihon_ja.js` 劫持 capture 事件）。
+- 日文字典 `js/i18n_ja.js` 定义 `window.JA_LOCALE`（strings / dynasties / milestones / corridors / dict），结构与 `window.EN_LOCALE` 一致。
+- 日文模式复用 app 的 “en” 分支（`app.locale="en"` + `app.enLocale=JA_LOCALE`），因此样式走 `html[lang="ja"]`，`nihon_ja.js` 每 0.9s 把被 applyLocale 写回的 `lang="en"` 复位为 `ja`。
+- URL 支持 `?lang=ja`；切回中文/英文时恢复原 `EN_LOCALE` 表。
+
+## 人物档案
+
+- `js/nihon_people.js`：168 位日本人物（倭・古墳 250 → 明治 1912），覆盖 10 断代：
+  wa 10 / asuka 9 / nara 9 / heian 21 / kamakura 11 / nanbokucho 13 / sengoku 22 / azuchi 11 / nihon 38 / meiji 24。
+- 生成器 `_tools\build_people_nihon.py`，改人物直接改该脚本重跑，会同时写入 `_dist` 与 `_site_atlas`。
+
+## 标签避让
+
+- `js/nihon_labelcull.js`：冲突标签先横向外移并画引线（`#grp-leaders`），挪不开才隐藏（悬停可从 `is-label-culled` 显形）。
+- 47 府县帧（`labels.length` 44–52）在整岛视距下只保留 15 个地方代表县名（`MEIJI_KEEP`），缩放后 `is-zoomed-cities` 全显。
