@@ -124,5 +124,6 @@ python -m http.server 8080
 - **底图重制（v3）**：assets/nihon_relief_merc.webp（5000×5462）与 assets/nihon_relief.webp（5120×5593）由 _tools/gen_relief3.py 生成。使用含海底的合成 DEM（_data/nihon/dem_z8.npy），双光源晕渲（315°/38° 主光 + 70°/24° 补光），并按真实负高程做海底等深晕染与 120/400/1000/2500/5000 m 等深线，陆架、海沟、洋盆层次可辨。
 - **湖沼烙色**：Biwa、霞ヶ浦、猪苗代、支笏、洞爺、田沢、十和田、浜名、宍道、中海、摩周、阿寒、サロマ、網走、能取等湖沼的 OSM 岸线直接烙进底图，湖面有独立水色与岸线，不再是陆色。
 - **30 m 高清贴片**：_tools/build_srtm_tiles.py 从 SRTM 1″（30 m）生成三块贴片，按经纬度挂到 #grp-terrain-tiles（js/nihon_terrain_tiles.js）。贴片按墨卡托行距采样、与底图投影严格对齐，富士山锥体、放射状沟谷、山顶火口与雪帽均可见；另含日本アルプス、阿蘇カルデラ。
-- **真实河川**：js/nihon_hydro.js 由 _tools/build_hydro_data.py 生成，河川中线取 OpenStreetMap，缺者沿用旧示意并降为次级线；湖沼按名称精确取自身岸线（避免 bbox 把邻湖并进来）。
+- **真实河川**：js/nihon_hydro.js 由 _tools/build_hydro_data.py 生成，18 条主河（利根/信濃/石狩/最上/北上/阿武隈/木曽/天竜/淀/筑後/荒川/大井/富士/天塩/十勝/釧路/球磨/雄物）中线取 OpenStreetMap，26 个湖沼岸线按名称精确提取，缺者沿用旧示意并降为次级线；湖沼按名称精确取自身岸线（避免 bbox 把邻湖并进来）。
 - **样式**：湖面矢量叠加调淡至 0.30 透明（底图已烙水色），湖岸描边保留；河川分 trunk/major/med/minor 四级，带米色 casing，ector-effect: non-scaling-stroke 保证任意缩放线宽稳定。
+
