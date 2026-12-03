@@ -3,9 +3,9 @@
 每轮只推进一项，按队列顺序，做完划一项。
 
 ## 队列
-1. [x] 背景音乐：12 曲实时合成已就位（ja12 起）→ 本轮补齐“音量控制 + 开关/曲目记忆”（ja17）
+1. [x] 背景音乐：12 曲实时合成已就位（ja12 起）→ 补齐音量控制 + 开关/曲目记忆（ja17）
 2. [ ] 近现代图层按势力/割据分色（统一王朝单色、割据期分势力）
-3. [ ] 英文模式近畿国府拉丁字标签避让（排查中，未改代码）
+3. [x] 英文模式近畿国府拉丁字标签避让（ja20）
 4. [x] 移动端 SVG 上下各 125px 留白（ja19）
 5. [x] cap-hint 教学气泡遮挡「東京」标签（JA11 起已整体隐藏）
 6. [x] corridors 图层空数据（无街道/关所数据则隐藏开关，ja18）
@@ -18,8 +18,6 @@
   `nihon_gagaku_on_v1`（上次是否开着；开着则等用户第一次点击页面后自动续播，符合浏览器手势限制）。
 - ramp() 起手即按 vol 缩放，拖动滑杆时按 `lastLevel*vol` 平滑过渡 0.3s，不会突然跳音。
 - 对外新增 `atlasApp.setMusicVolume(pct)` / `getMusicVolume()` / `getMusicTrack()`。
-- 缓存：`index.html` 里 `nihon_gagaku.js?v=ja15`；CSS 追加 `.gagaku-vol-wrap/.gagaku-vol`。
-- 剩余：曲目数已是 12，若还想“更多”，需加新曲（合成参数），列入下一轮候选。
 
 ### 2026-12-04 01:0x · ja18
 - 改动：js/nihon_loreclean.js 追加 `hideEmptyCorridors()`。`window.CORRIDOR_DATA` 为空数组时
@@ -32,12 +30,16 @@
 - 实测：手机填充率 0.61 → 1.00；桌面 1440×900 相机 600×646 未动；无 pageerror；线上复测 fill=1.00。
 - commit：fb90cf6
 
-### 2026-12-04 04:5x · 第 3 项（英文近畿国府拉丁字标签）· 未改代码
-- 已验证：`applyLocale()` 无参，须先置 `atlasApp.locale='en'` 再调用；EN 下 `document.documentElement.lang='en'` 生效。
-- 卡点：该本地 harness 无「按时代跳转」的稳定入口——`dynastyIdx` 直接赋值后调 `_renderDynasty()` 报
-  `Cannot read properties of undefined (reading 'tint')`；`#act-step-next` 每次只推进年内刻度（6 次点击仍停在 idx 0/1）。
-  因此拿不到战国/安土这种「国府标签密集」的帧，无法观察近畿拉丁字是否粘连。本轮**未改代码**，
-  避免上线未看图确认的避让改动（改完必须自己看图这一条优先）。
-- 代码层发现：`js/nihon_labelcull.js` 第 100/108 行使用 `elite` 早于第 109 行声明（var 提升 → undefined），
-  使 44–52 个标签这一档的 `md`/`pad` 永走非 elite 分支（EN 下 md=49 而非 53）。属真实缺陷，列入下一轮，
-  前提是先能跳到密标签帧再验。
+### 2026-12-04 05:5x · ja20（第 3 项：英文近畿国府拉丁字标签）
+- 定位手段：改用 `index.html?lang=en` 直接起英文（`applyLocale()` 无参，须先置 `atlasApp.locale='en'` 再调用）；
+  时代跳转改为点时间轴分段标签 `.band-label` 的中心坐标，Wa/Heian/Edo/Sengoku/Meiji 五帧均可复现。
+- 实测基线：英文倭国帧（350 CE）`#grp-settlements` 共 8 个 text，**可见 0 个**——低政区帧 `labels.length<=30`
+  时原逻辑一刀切隐藏全部国府标签，英文下是“消失”而不是“避让”；zh/ja 同帧仍能显形。
+- 改动 js/nihon_labelcull.js：
+  ① `elite` 声明前移到第一次使用之前（修 var 提升导致的恒 undefined，44–52 标签档 EN 间距回到 DENSE_DIST+9=53）；
+  ② 国府循环：先判冲突（`hit2` 直接隐藏），再对 `labels.length<=30` 分支加英文例外——最多保留 1 个
+     不冲突的国府标签（`enSettKept`），zh/ja 行为完全不变。
+- 实测（1440×1000）：EN 倭国 0→1（Yamatai，近畿红方块旁，与 “Provincial Kuni-no-miyatsuko” 大标签无叠字）；
+  EN 平安 1（Heian-kyo）；EN 明治 1（Tokyo）；zh 倭国帧与改前一致（诸国造/邪马台等，无新增叠字）；
+  移动端 390×844 英文无 pageerror。
+- 剩余：`index.html` 中 `nihon_labelcull.js?v=l79` 未改（59KB 整份内联成本高），下一轮刷版本号 l80，或手动硬刷。

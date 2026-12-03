@@ -97,6 +97,8 @@
     var zoomed = !!(svg && svg.classList.contains("is-zoomed-cities"));
     var lg = ensureLeaderLayer(grp);
     var dense = grp.querySelectorAll("path.polity-shape").length >= 20;
+    /* elite 档（44–52 个标签）必须在下面第一次使用前就算出来，否则 var 提升使它恒为 undefined */
+    var elite = labels.length >= 44 && labels.length <= 52 && !zoomed;
     var md = elite ? DENSE_DIST : MIN_DIST;
     /* 英文罗马字标签更宽，需要更大间距；日文汉字更紧凑可略收 */
     var _lg = document.documentElement.lang || "";
@@ -106,7 +108,6 @@
     /* 政治势力版：polity 数量少、标签大，国府判交留白加倍 */
     if (labels.length <= 30) { spX = _lg === "en" ? 9 : 6; spY = _lg === "en" ? 6 : 4; }
     var pad = elite ? 6 : (labels.length <= 30 ? (_lg === "en" ? 20 : 13) : 4);
-    var elite = labels.length >= 44 && labels.length <= 52 && !zoomed;
     var ctm = svg && svg.getScreenCTM ? svg.getScreenCTM() : null;
 
     var kept = [];
@@ -139,6 +140,7 @@
     }
 
     /* 国府 / 港：整岛视距下只留不与国名冲突的，其余隐藏（zoom 后全显） */
+    var enSettKept = 0;
     for (var j = 0; j < sets.length; j++) {
       var st = sets[j];
       var bt = st.getAttribute("data-base-t");
@@ -156,8 +158,19 @@
         var oY = Math.abs(sy - qq[1]) < ((sr.height + qq[3]) / 2 + spY);
         if (oX && oY) { hit2 = true; break; }
       }
-      if (hit2 || labels.length <= 30) hide(st);
-      else kept.push([sx, sy, sr.width, sr.height]);
+      /* 英文罗马字标签更宽：低政区帧原本“一刀切”全隐藏，导致英文下连国府都不见；
+         这里改为最多保留 1 个（不与他人冲突者优先），zh/ja 行为不变 */
+      if (hit2) { hide(st); continue; }
+      if (labels.length <= 30) {
+        if (_lg === "en" && enSettKept < 1) {
+          kept.push([sx, sy, sr.width, sr.height]);
+          enSettKept++;
+          continue;
+        }
+        hide(st);
+        continue;
+      }
+      kept.push([sx, sy, sr.width, sr.height]);
     }
   }
 
