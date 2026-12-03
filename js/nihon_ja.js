@@ -17,6 +17,26 @@
     if (de.lang !== "ja") de.lang = "ja";   // applyLocale が lang="en" を書き戻すので毎回戻す
     var n = document.querySelector(".cap-hint-text");
     if (n && n.textContent !== "◆ 都市をタップ · 二千年の歴史 ›") n.textContent = "◆ 都市をタップ · 二千年の歴史 ›";
+    // 日文模式：app 硬编码的 "Strategic Passes" 改为「名所・関所」（只改文本节点，保留图标）
+    var ents = document.querySelectorAll(".key-corridors-grid .key-entry");
+    for (var ei = 0; ei < ents.length; ei++) {
+      var box = ents[ei];
+      for (var ni2 = 0; ni2 < box.childNodes.length; ni2++) {
+        var tx2 = box.childNodes[ni2];
+        if (tx2.nodeType === 3 && tx2.nodeValue.indexOf("Strategic Passes") >= 0) {
+          tx2.nodeValue = tx2.nodeValue.replace("Strategic Passes", "名所・関所");
+        }
+      }
+    }
+    // 日文模式：阶段条的 "Stage 1/2" 改为「第 1/2 期」
+    var heads = document.querySelectorAll("#phase-lower .pl-head, #map-key .key-phase-bar span");
+    for (var i = 0; i < Math.min(heads.length, 4); i++) {
+      var el = heads[i];
+      var tx = el.textContent || "";
+      if (tx.indexOf("Stage ") >= 0) {
+        el.textContent = tx.replace(/\s*Stage\s*(\d+)\s*\/\s*(\d+)/g, " · 第 $1/$2 期");
+      }
+    }
   }
   setInterval(fixHint, 900);
   setInterval(function () {
