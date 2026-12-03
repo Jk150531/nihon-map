@@ -40,11 +40,11 @@
   }
   setInterval(fixHint, 900);
   setInterval(function () {
-    var sp = document.getElementById("lbl-locale");
-    if (!sp || !sp.textContent) setLabel(curMode);
     var de = document.documentElement;
     var lg = de.getAttribute("data-locale");
     if (lg === "en" || lg === "ja" || lg === "zh") curMode = lg;
+    var sp = document.getElementById("lbl-locale");
+    if (!sp || sp.textContent !== LABEL[curMode]) setLabel(curMode);
   }, 500);
 
   var MENU_ID = "locale-menu";

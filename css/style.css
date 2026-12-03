@@ -7071,3 +7071,15 @@ html[data-locale="ja"] #phase-lower .pl-note { display: none !important; }
 /* JA12-NO-CORRIDOR-LEGEND 日本站 corridors 图层无数据，隐藏空图例项 */
 #map-key .key-corridors-grid { display: none !important; }
 
+
+/* 窄屏（手机）头部：语言键固定在控制条最前，保证英文长标签下也能切语言 */
+@media (max-width: 760px) {
+  #nav-bar { gap: 6px; padding: 8px 10px; }
+  .brand-group { min-width: 0; flex: 0 1 auto; overflow: hidden; }
+  .brand-group .subtitle-mark { display: none; }
+  .control-strip { flex: 1 1 auto; }
+  .locale-pill-group { order: -1; flex: 0 0 auto; }
+  .brand-group h1 { overflow: hidden; }
+  .brand-group .home-link { min-width: 0; display: flex; }
+  .brand-group .seal-mark { display: inline-block; font-size: 21px; max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
