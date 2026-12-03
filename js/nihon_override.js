@@ -109,8 +109,13 @@ window.ATLAS_FULL_SNAPSHOTS_LOADED = true;
 
 /* title-guard: 防止框架按中国 SEO 常量回写标题 */
 (function(){
-var TITLE = '日本历史地图 · 倭国至明治（五畿七道 · 令制国）';
-function fix(){ if(document.title !== TITLE) document.title = TITLE; }
+function wantTitle(){
+var lg = document.documentElement.lang || 'zh-CN';
+if (lg === 'en') return 'Japanese Historical Atlas · Wa 250 to Meiji 1912';
+if (lg === 'ja') return '日本歴史地図 · 倭から明治（五畿七道・令制国）';
+return '日本历史地图 · 倭国至明治（五畿七道 · 令制国）';
+}
+function fix(){ var T = wantTitle(); if(document.title !== T) document.title = T; }
 var obs = new MutationObserver(function(){ fix(); });
 document.addEventListener('DOMContentLoaded', function(){
   fix();

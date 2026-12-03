@@ -105,7 +105,7 @@
     var spX = _lg === "en" ? 7 : 3, spY = _lg === "en" ? 4 : 2;
     /* 政治势力版：polity 数量少、标签大，国府判交留白加倍 */
     if (labels.length <= 30) { spX = _lg === "en" ? 9 : 6; spY = _lg === "en" ? 6 : 4; }
-    var pad = elite ? 6 : (labels.length <= 30 ? 13 : 4);
+    var pad = elite ? 6 : (labels.length <= 30 ? (_lg === "en" ? 20 : 13) : 4);
     var elite = labels.length >= 44 && labels.length <= 52 && !zoomed;
     var ctm = svg && svg.getScreenCTM ? svg.getScreenCTM() : null;
 
@@ -182,6 +182,7 @@
   var iv = setInterval(function () {
     if (window.atlasApp) { clearInterval(iv); patch(window.atlasApp); }
   }, 250);
+  window.__NIHON_LABELCULL_RESET__ = function(){ lastSig = ""; };
   setInterval(cull, 700);
   window.addEventListener("resize", function () { lastSig = ""; });
 })();
