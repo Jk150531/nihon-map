@@ -49,6 +49,15 @@ python -m http.server 8080
 - 日文模式复用 app 的 “en” 分支（`app.locale="en"` + `app.enLocale=JA_LOCALE`），因此样式走 `html[lang="ja"]`，`nihon_ja.js` 每 0.9s 把被 applyLocale 写回的 `lang="en"` 复位为 `ja`。
 - URL 支持 `?lang=ja`；切回中文/英文时恢复原 `EN_LOCALE` 表。
 
+### 三语覆盖范围
+
+- **界面 strings**（53 键）：`EN_LOCALE.strings` / `JA_LOCALE.strings`，含 `brand_seal`、`hint`、图层名、图例标题等。
+- **断代 10 条**：`dynasties`（zh / en / ja 各一份，含 capital 与 desc）。
+- **31 帧阶段标题**：数据里 `caption` 走 `app.trTerm()` 查 `dict`，`i18n_dict.js` 与 `i18n_ja.js` 的 `dict` 各有 29 条「庆长八年 · 幕府开幕」类映射（英文 `1603 · Edo Shogunate Opens` / 日文 `慶長八年・幕府開幕`）。
+- **年号**：`js/nihon_era.js` 按 `documentElement` 的 `data-locale` 输出 —— 中文「庆长8年」、日文「慶長8年」、英文「Era Year 8」；645 年前输出 Kofun / Asuka period。
+- **搜索框与页脚**：`#inp-map-search` 的 placeholder / aria-label、`details.disclaimer-box summary`、`#txt-disclaimer` 在 `nihon_ja.js` 的 `setMode()` 里按语种改写。
+- **英/日模式下隐藏中文长注**：`#map-key .key-note` 与 `#phase-lower .pl-note` 是数据来源说明（56 条中文长句），`html[lang="en"|"ja"]` 下 `display:none`，避免中西混排（CSS 末尾）。
+
 ## 人物档案
 
 - `js/nihon_people.js`：168 位日本人物（倭・古墳 250 → 明治 1912），覆盖 10 断代：
@@ -57,5 +66,11 @@ python -m http.server 8080
 
 ## 标签避让
 
-- `js/nihon_labelcull.js`：冲突标签先横向外移并画引线（`#grp-leaders`），挪不开才隐藏（悬停可从 `is-label-culled` 显形）。
-- 47 府县帧（`labels.length` 44–52）在整岛视距下只保留 15 个地方代表县名（`MEIJI_KEEP`），缩放后 `is-zoomed-cities` 全显。
+`js/nihon_labelcull.js` 是自建的避让模块（日本列岛窄幅，85 国 / 47 府县必然挤团）：
+
+- **同一套判定管两级标签**：先贪心保留国名（`#grp-polities text.polity-caption`），再对国府名（`#grp-settlements text`）做同距判定，挤不下即隐藏；两级共用 `kept` 列表，不会互相压字。
+- **冲突标签就近挪位**：国名冲突时按 `shiftWithLeader()` 的 16 个方向/步距候选，先水平移到海上、再上下错位，成功则画虚线引线（`#grp-leaders .label-leader`）；16 个候选都不行才 `visibility:hidden`（加 `.is-label-culled`，悬停 120ms 后仍可显形）。
+- **间距阈值**：`MIN_DIST = 38`（85 国帧因标签多为 2–4 字，取 38 已可读，取 44 会让中部整片空白）；47 府县精英帧 `DENSE_DIST = 44`。
+- **47 府县帧只留 15 个地方代表**（`MEIJI_KEEP`：北海道／青森／岩手／宮城／秋田／山形／新潟／長野／石川／静岡／愛知／広島／岡山／福岡／熊本／鹿児島／東京／大阪／京都，含简体写法兼容），不在名单即隐藏。
+- 缩放（`#atlas-svg.is-zoomed-cities`）时不再避让，国府名全显。
+- `patch(app._applyCamera)` 置 `lastSig=""` 强制重算；`setInterval(cull, 700)` 兜底，`sig()` 用标签数 + 抽样坐标做指纹避免无谓重排。
