@@ -210,7 +210,7 @@
 @keyframes bs-auto-hide{0%,88%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion: reduce){.bs-shimmer{animation:none;left:0;width:100%;background:rgba(181,69,47,.45)}}
 </style>
-<link rel="stylesheet" href="css/style.css?v=n51" />
+<link rel="stylesheet" href="css/style.css?v=n56" />
   <!-- Analytics: Vercount & Cloudflare Web Analytics -->
   <link rel="preload" as="script" href="js/atlas_boot.js?v=a946e6b3" />
   <link rel="preload" as="script" href="js/map_data.js?v=a68a5716" />
@@ -341,7 +341,7 @@
                 <g id="terrain-relief-layer">
                   <!-- 底图分两档：默认 1160x780（112 KB），符合窄屏和 iPhone 的物理像素，
                        高 dpr 宽屏再换成 2320x1560（279 KB）。见下方 terrain-relief-hidpi 脚本。 -->
-                  <image id="terrain-relief-img" href="assets/nihon_relief_merc.webp?v=n51" x="180.12" y="0.04" width="639.76" height="698.92" preserveAspectRatio="none" />
+                  <image id="terrain-relief-img" href="assets/nihon_relief_merc.webp?v=n56" x="180.12" y="0.04" width="639.76" height="698.92" preserveAspectRatio="none" />
                   <g id="grp-terrain-tiles"></g>
                   <g id="grp-paleo-sea"></g>
                 </g>
@@ -376,7 +376,7 @@
               if (!img) return;
               var dpr = window.devicePixelRatio || 1;
               if (dpr >= 1.5 && window.innerWidth >= 900) {
-                img.setAttribute('href', 'assets/nihon_relief.webp?v=n50');
+                img.setAttribute('href', 'assets/nihon_relief.webp?v=n56');
               }
             } catch (e) {}
           })();

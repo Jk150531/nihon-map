@@ -6921,16 +6921,20 @@ html.is-tv ::-webkit-scrollbar-thumb {
 
 /* --- 日本分支：列岛幅窄，政权标签收小并加白晕 --- */
 #grp-polities .polity-caption {
-  font-size: 11.5px !important;
+  font-size: 16px;
+  letter-spacing: 0.10em;
   paint-order: stroke fill;
-  stroke-width: 2.8px;
+  stroke-width: 2.6px;
   stroke: rgba(245, 242, 233, 0.94);
   stroke-linejoin: round;
 }
-#grp-polities .polity-caption.is-small { font-size: 11px !important; }
+#grp-polities .polity-caption.rival { font-size: 13px; }
+#grp-polities .polity-caption.neighbor { font-size: 12px; }
+#grp-polities .polity-caption.protectorate { font-size: 11.5px; }
+#grp-polities .polity-caption.commandery { font-size: 13px; }
 
 /* 日本站 · 学术纸面调校：底图降饱和提亮，疆域填充加实 */
-#terrain-relief-img{filter:saturate(.74) brightness(1.06) contrast(.94);}
+#terrain-relief-img{filter:saturate(.96) contrast(1.02);}
 #grp-polities .polity-shape{fill-opacity:.62 !important;}
 #grp-polities .polity-shape:hover{fill-opacity:.78 !important;}
 
@@ -6938,7 +6942,7 @@ html.is-tv ::-webkit-scrollbar-thumb {
 #atlas-svg.is-far .settlement-node.is-tier2{display:none !important;}
 
 /* 日本站 · 47 县标签收紧 */
-#grp-polities .polity-caption{font-size:10.5px !important;}
+#atlas-svg[data-dynasty="meiji"] #grp-polities .polity-caption{font-size:13px;}
 .is-label-culled{visibility:hidden;}
 
 /* 日本站 · 疆域界线加粗，令制国/府县分界更清晰 */
