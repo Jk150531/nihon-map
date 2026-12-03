@@ -97,6 +97,7 @@
     var lg = ensureLeaderLayer(grp);
     var dense = grp.querySelectorAll("path.polity-shape").length >= 40;
     var md = elite ? DENSE_DIST : MIN_DIST;
+    var pad = elite ? 6 : 4;
     var elite = labels.length >= 44 && labels.length <= 52 && !zoomed;
     var ctm = svg && svg.getScreenCTM ? svg.getScreenCTM() : null;
 
@@ -118,13 +119,15 @@
       }
       var hit = false;
       for (var k = 0; k < kept.length; k++) {
-        var dx = cx - kept[k][0], dy = cy - kept[k][1];
-        if (dx * dx + dy * dy < md * md) { hit = true; break; }
+        var kk = kept[k];
+        var sepX = Math.abs(cx - kk[0]) < ((r.width + kk[2]) / 2 + pad);
+        var sepY = Math.abs(cy - kk[1]) < ((r.height + kk[3]) / 2 + pad);
+        if (sepX && sepY) { hit = true; break; }
       }
       if (hit) {
         if (dense && ctm && !zoomed && shiftWithLeader(el, r, kept, ctm, lg)) continue;
         hide(el);
-      } else kept.push([cx, cy]);
+      } else kept.push([cx, cy, r.width, r.height]);
     }
 
     /* 国府 / 港：整岛视距下只留不与国名冲突的，其余隐藏（zoom 后全显） */
@@ -140,11 +143,13 @@
       var sx = sr.left + sr.width / 2, sy = sr.top + sr.height / 2;
       var hit2 = false;
       for (var q = 0; q < kept.length; q++) {
-        var ddx = sx - kept[q][0], ddy = sy - kept[q][1], lim = md - 4;
-        if (ddx * ddx + ddy * ddy < lim * lim) { hit2 = true; break; }
+        var qq = kept[q];
+        var oX = Math.abs(sx - qq[0]) < ((sr.width + qq[2]) / 2 + 3);
+        var oY = Math.abs(sy - qq[1]) < ((sr.height + qq[3]) / 2 + 2);
+        if (oX && oY) { hit2 = true; break; }
       }
       if (hit2) hide(st);
-      else kept.push([sx, sy]);
+      else kept.push([sx, sy, sr.width, sr.height]);
     }
   }
 
