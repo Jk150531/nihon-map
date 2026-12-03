@@ -6951,3 +6951,14 @@ html.is-tv ::-webkit-scrollbar-thumb {
 /* 日本站 · 标签引线（避让后把名称牵到空位）*/
 #grp-leaders .label-leader{stroke:rgba(104,84,56,.62);stroke-width:1px;vector-effect:non-scaling-stroke;pointer-events:none;}
 
+
+
+/* --- n66: 英文模式的城市点名更收（拉丁字面比汉字宽，密集区会压字） --- */
+html[lang="en"] #grp-settlements text,
+html[lang="en"] .settlement-caption {
+  font-size: 9.6px;
+  letter-spacing: 0.015em;
+}
+html[lang="en"] .polity-caption {
+  letter-spacing: 0.10em;
+}
