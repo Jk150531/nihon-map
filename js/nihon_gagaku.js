@@ -24,37 +24,8 @@
     { zh: "民謡 · 江差追分", en: "Minyo · Esashi Oiwake",     root: 261.6, mode: [0, 2, 5, 7, 9], tempo: 1.70, style: "minyo" }
   ];
 
-  /* —— 音量 / 曲目 / 开关记忆（localStorage，键名带 v1 便于日后改结构） —— */
-  var VOL_KEY = "nihon_gagaku_vol_v1", TRK_KEY = "nihon_gagaku_track_v1", ON_KEY = "nihon_gagaku_on_v1";
-  function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
-  function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
-
-  var vol = (function () {
-    var v = parseFloat(lsGet(VOL_KEY));
-    return isFinite(v) && v >= 0 && v <= 100 ? v / 100 : 1.0;
-  })();
-  var idx = (function () {
-    var i = parseInt(lsGet(TRK_KEY), 10);
-    return isFinite(i) && i >= 0 && i < TRACKS.length ? i : 0;
-  })();
-
-  var A = null, master = null, comp = null, playing = false, lastLevel = 0.075;
+  var A = null, master = null, comp = null, playing = false, idx = Math.floor(Math.random() * TRACKS.length);
   var timers = [], live = [], cur = TRACKS[idx];
-
-  function setVolume(pct, silent) {
-    pct = Math.max(0, Math.min(100, pct));
-    vol = pct / 100;
-    if (!silent) lsSet(VOL_KEY, String(Math.round(pct)));
-    if (A && master && playing) {
-      try {
-        var now = A.currentTime;
-        master.gain.cancelScheduledValues(now);
-        master.gain.setValueAtTime(master.gain.value, now);
-        master.gain.linearRampToValueAtTime(Math.max(0.0001, lastLevel * vol), now + 0.3);
-      } catch (e) {}
-    }
-    syncVolUi();
-  }
 
   function ctx() {
     if (A) return A;
@@ -134,11 +105,9 @@
   }
 
   function ramp(level, sec) {
-    lastLevel = level;
-    var target = Math.max(0.0001, level * vol);
     master.gain.cancelScheduledValues(A.currentTime);
     master.gain.setValueAtTime(master.gain.value, A.currentTime);
-    master.gain.linearRampToValueAtTime(target, A.currentTime + sec);
+    master.gain.linearRampToValueAtTime(level, A.currentTime + sec);
   }
 
   function note(i) {
@@ -258,7 +227,6 @@
     if (!ctx()) return;
     if (A.state === "suspended") A.resume();
     playing = true;
-    lsSet(ON_KEY, "1");
     if (cur.style === "gagaku" || cur.style === "kagura") startSho();
     else startDrone(cur.style === "koto" || cur.style === "shamisen" ? 0.02 : 0.035);
     timers.push(setTimeout(nextPhrase, 1200));
@@ -266,7 +234,6 @@
 
   function stop() {
     playing = false;
-    lsSet(ON_KEY, "0");
     timers.forEach(clearTimeout); timers = [];
     if (!A) return;
     try {
@@ -277,46 +244,6 @@
     setTimeout(function () {
       live.forEach(function (fn) { fn(); }); live = [];
     }, 1400);
-  }
-
-  /* 滑杆样式自带，不依赖 style.css，避免与主站样式表版本绑死 */
-  function ensureVolStyle() {
-    if (document.getElementById("gagaku-vol-style")) return;
-    var st = document.createElement("style");
-    st.id = "gagaku-vol-style";
-    st.textContent =
-      ".gagaku-vol-wrap{display:inline-flex;align-items:center;padding:0 10px 0 9px;border-left:1px solid rgba(0,0,0,.12)}" +
-      ".gagaku-vol-wrap.is-hidden{display:none}" +
-      ".gagaku-vol{width:64px;height:14px;margin:0;padding:0;background:transparent;accent-color:#c0392b;cursor:pointer}" +
-      "@media(max-width:768px){.gagaku-vol{width:48px}}";
-    (document.head || document.documentElement).appendChild(st);
-  }
-
-  function ensureVolUi(btn) {
-    ensureVolStyle();
-    var wrap = document.getElementById("gagaku-vol-wrap");
-    if (wrap) return wrap;
-    wrap = document.createElement("div");
-    wrap.id = "gagaku-vol-wrap";
-    wrap.className = "gagaku-vol-wrap is-hidden";
-    var s = document.createElement("input");
-    s.type = "range"; s.min = "0"; s.max = "100"; s.step = "5";
-    s.id = "gagaku-vol";
-    s.className = "gagaku-vol";
-    s.setAttribute("aria-label", "和楽 音量 / Gagaku volume");
-    s.value = String(Math.round(vol * 100));
-    s.addEventListener("input", function () { setVolume(parseFloat(s.value)); });
-    wrap.appendChild(s);
-    var host = btn.parentNode;
-    if (host) host.insertBefore(wrap, btn.nextSibling);
-    return wrap;
-  }
-
-  function syncVolUi() {
-    var s = document.getElementById("gagaku-vol");
-    var wrap = document.getElementById("gagaku-vol-wrap");
-    if (s) s.value = String(Math.round(vol * 100));
-    if (wrap) wrap.classList.toggle("is-hidden", !playing);
   }
 
   function ui(app) {
@@ -335,8 +262,6 @@
       nx.setAttribute("aria-label", nx.title);
     }
     document.documentElement.classList.toggle("gagaku-playing", playing);
-    ensureVolUi(btn);
-    syncVolUi();
   }
 
   function patch(app) {
@@ -346,28 +271,17 @@
       ui(app);
     };
     app.nextMusicTrack = function () {
-      idx = (idx + 1) % TRACKS.length;
+      var n = TRACKS.length, r = idx;
+      while (n > 1 && r === idx) r = Math.floor(Math.random() * n);
+      idx = r;
       cur = TRACKS[idx];
-      lsSet(TRK_KEY, String(idx));
       if (playing) { stop(); setTimeout(function () { start(); ui(app); }, 1500); }
       ui(app);
     };
     app._updateMusicUi = function () { ui(app); };
     app.GUQIN_TRACKS = TRACKS;
-    app.setMusicVolume = function (pct) { setVolume(parseFloat(pct)); };
-    app.getMusicVolume = function () { return Math.round(vol * 100); };
-    app.getMusicTrack = function () { return idx; };
+    window.__NIHON_GAGAKU_CUR__ = function () { return { idx: idx, zh: cur.zh, en: cur.en, style: cur.style }; };
     ui(app);
-    /* 上次开着就记住了：等用户第一次点页面（满足浏览器手势要求）再自动接上 */
-    if (lsGet(ON_KEY) === "1") {
-      var once = function () {
-        document.removeEventListener("pointerdown", once, true);
-        document.removeEventListener("keydown", once, true);
-        if (!playing) { start(); ui(app); }
-      };
-      document.addEventListener("pointerdown", once, true);
-      document.addEventListener("keydown", once, true);
-    }
   }
 
   var tries = 0;
