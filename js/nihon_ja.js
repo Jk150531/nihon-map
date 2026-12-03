@@ -19,11 +19,82 @@
     if (n && n.textContent !== "◆ 都市をタップ · 二千年の歴史 ›") n.textContent = "◆ 都市をタップ · 二千年の歴史 ›";
   }
   setInterval(fixHint, 900);
+  setInterval(function () {
+    var sp = document.getElementById("lbl-locale");
+    if (!sp || !sp.textContent) setLabel(curMode);
+    var de = document.documentElement;
+    var lg = de.getAttribute("data-locale");
+    if (lg === "en" || lg === "ja" || lg === "zh") curMode = lg;
+  }, 500);
+
+  var MENU_ID = "locale-menu";
+  var curMode = "zh";
+
+  function setLabel(m) {
+    var btn = document.getElementById("act-locale");
+    if (!btn) return;
+    for (var ci = btn.childNodes.length - 1; ci >= 0; ci--) {
+      var nd = btn.childNodes[ci];
+      if (nd.nodeType === 3 && nd.textContent.trim()) btn.removeChild(nd);
+    }
+    var sp = document.getElementById("lbl-locale");
+    if (!sp) {
+      sp = document.createElement("span");
+      sp.id = "lbl-locale";
+      btn.appendChild(sp);
+    }
+    sp.textContent = LABEL[m];
+  }
+
+  function closeMenu() {
+    var m = document.getElementById(MENU_ID);
+    if (m) m.remove();
+  }
+
+  function openMenu() {
+    closeMenu();
+    var btn = document.getElementById("act-locale");
+    if (!btn) return;
+    var box = document.createElement("div");
+    box.id = MENU_ID;
+    var items = [["zh", "简体中文", "Chinese"], ["en", "English", "英语"], ["ja", "日本語", "Japanese"]];
+    for (var i = 0; i < items.length; i++) {
+      (function (code, name, sub) {
+        var row = document.createElement("button");
+        row.type = "button";
+        row.className = "locale-item" + (code === curMode ? " is-active" : "");
+        var n = document.createElement("span");
+        n.className = "li-name";
+        n.textContent = name;
+        var d = document.createElement("span");
+        d.className = "li-sub";
+        d.textContent = sub;
+        row.appendChild(n);
+        row.appendChild(d);
+        row.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          setMode(code);
+        });
+        box.appendChild(row);
+      })(items[i][0], items[i][1], items[i][2]);
+    }
+    document.body.appendChild(box);
+    var r = btn.getBoundingClientRect();
+    box.style.top = Math.round(r.bottom + 8) + "px";
+    box.style.right = Math.max(12, Math.round(window.innerWidth - r.right)) + "px";
+  }
+
+  function toggleMenu() {
+    if (document.getElementById(MENU_ID)) closeMenu();
+    else openMenu();
+  }
 
   function setMode(next) {
     var a = app();
     if (!a || typeof a.applyLocale !== "function") return false;
     mode = next;
+    curMode = next;
     a.searchIndex = null;
     if (next === "ja") {
       if (!window.JA_LOCALE) return false;
@@ -50,7 +121,9 @@
       document.documentElement.setAttribute("data-locale", "zh");
     }
     var btn = document.getElementById("act-locale");
-    if (btn) { btn.textContent = LABEL[next]; btn.title = "简体 / English / 日本語"; }
+    if (btn) { btn.title = "语言 / Language / 言語"; }
+    setLabel(next);
+    closeMenu();
     var inp = document.getElementById("inp-map-search");
     if (inp) {
       if (next === "en") { inp.placeholder = "Search events / provinces / capitals / era"; inp.setAttribute("aria-label", "Search events, provinces, capitals and era names"); }
@@ -94,14 +167,24 @@
       } catch (e) { if (origSync) { try { origSync.call(this); } catch (e2) {} } }
     };
     // capture で既存ハンドラを止め、三態循環
+    // 繁/简按钮：只保留简体，隐藏繁体按钮
+    var hant = document.getElementById("act-locale-hant");
+    if (hant) hant.style.display = "none";
+    var pill = document.getElementById("act-locale");
+    if (pill && pill.parentElement) pill.parentElement.classList.add("locale-single");
+
     document.addEventListener("click", function (e) {
       var el = e.target && e.target.closest ? e.target.closest("#act-locale") : null;
-      if (!el) return;
-      e.preventDefault();
-      e.stopPropagation();
-      var i = MODES.indexOf(mode);
-      setMode(MODES[(i + 1) % MODES.length]);
+      if (el) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleMenu();
+        return;
+      }
+      if (!(e.target && e.target.closest && e.target.closest("#" + MENU_ID))) closeMenu();
     }, true);
+
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
   }
 
   function afterReady() {

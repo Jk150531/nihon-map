@@ -7017,3 +7017,48 @@ html[lang="en"] #phase-lower .pl-note,
 html[data-locale="en"] #phase-lower .pl-note,
 html[lang="ja"] #phase-lower .pl-note,
 html[data-locale="ja"] #phase-lower .pl-note { display: none !important; }
+
+/* 语言下拉菜单（中 / 英 / 日） */
+.locale-pill-group.locale-single #act-locale {
+  border-radius: 999px;
+  padding-left: 12px;
+  padding-right: 12px;
+  min-width: 46px;
+  justify-content: center;
+}
+#locale-menu {
+  position: fixed;
+  z-index: 40;
+  min-width: 176px;
+  padding: 6px;
+  background: rgba(250, 246, 237, 0.98);
+  border: 1px solid rgba(181, 69, 47, 0.30);
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(60, 45, 30, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#locale-menu .locale-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 7px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-family: var(--sans-stack, sans-serif);
+  color: var(--text-primary, #2c2a26);
+  text-align: left;
+}
+#locale-menu .locale-item:hover { background: rgba(181, 69, 47, 0.08); }
+#locale-menu .locale-item.is-active { background: rgba(181, 69, 47, 0.12); }
+#locale-menu .locale-item.is-active .li-name { color: var(--vermilion, #b3271e); font-weight: 600; }
+#locale-menu .li-name { font-size: 13.5px; }
+#locale-menu .li-sub { font-size: 10.5px; letter-spacing: .06em; color: rgba(90, 80, 66, 0.65); }
+@media (max-width: 900px) {
+  #locale-menu { min-width: 160px; }
+}
