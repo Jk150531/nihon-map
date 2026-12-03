@@ -36,7 +36,9 @@
     "\u8af8\u85e9": "Minor Domains",
     "\u660e\u6cbb\u653f\u5e9c\uff08\u5e9c\u85e9\u770c\u4e09\u6cbb\uff09": "Meiji Gov. (Fu-Han-Ken)",
     "\u5927\u65e5\u672c\u5e1d\u56fd\uff08\u5ec3\u85e9\u7f6e\u770c\uff09": "Empire of Japan (Abolition of Han)",
-    "\u5927\u65e5\u672c\u5e1d\u56fd": "Empire of Japan"
+    "\u5927\u65e5\u672c\u5e1d\u56fd": "Empire of Japan",
+    "\u65e7\u5e55\u5e9c\u30fb\u5929\u9818": "Former Shogunate Domains",
+    "\u8af8\u85e9\u30fb\u65b0\u653f\u5e9c": "Domains & New Government"
   };
 
   function lang() { return document.documentElement.lang || "zh-CN"; }
