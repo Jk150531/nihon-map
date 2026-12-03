@@ -30,6 +30,7 @@ window.EN_LOCALE = {
   "明治政府（府藩県三治）": "Meiji Government (Fu-Han-Ken)",
   "大日本帝国（廃藩置県）": "Empire of Japan (Abolition of Han)",
   "大日本帝国": "Empire of Japan",
+  "俳句 · 接句": "Haiku · Renga",
   "旧幕府・天領": "Former Shogunate Domains",
   "諸藩・新政府": "Domains & New Government",
   "title": "Japanese Historical Atlas · Kunizukushi",

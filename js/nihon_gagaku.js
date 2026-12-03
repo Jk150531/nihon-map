@@ -252,8 +252,8 @@
     var nx = document.getElementById("act-music-next");
     if (!btn || !lbl) return;
     var lang = (document.documentElement.lang || "").slice(0, 2);
-    var playingTxt = lang === "en" ? "和楽 · " + cur.en : lang === "ja" ? "和楽 · " + cur.zh.split(" · ")[0] : "和楽 · " + cur.zh;
-    var idleTxt = "和楽";
+    var playingTxt = lang === "en" ? "Gagaku · " + cur.en : lang === "ja" ? "和楽 · " + cur.zh.split(" · ")[0] : "和楽 · " + cur.zh;
+    var idleTxt = lang === "en" ? "Gagaku" : "和楽";
     lbl.textContent = playing ? playingTxt : idleTxt;
     btn.title = lang === "en" ? "Play / pause Japanese court & folk music (12 pieces)" : lang === "ja" ? "和楽を再生／停止（十二曲）" : "播放 / 暂停和楽（雅楽・尺八・箏・三味線・軍楽，共十二曲）";
     if (nx) {
