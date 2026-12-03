@@ -15,11 +15,11 @@ function merge(names){var polys=[];names.forEach(function(n){var k=IDX[n];if(!k)
 var P=G.map(function(g,i){return {title:g[0],role:"main",tint:g[1],stroke:"#4a4034",
   anchor:anchorOf(g[2]),shape:merge(g[2]),order:i};});
 var PR=K.map(function(k){return {title:k.title,category:"kuni",shape:k.shape};});
-function put(k,c,n){window.ATLAS_SNAPSHOTS[k]={caption:c,note:n,polities:P,prefectures:PR,regions:[]};}
+function put(k,c,n,ren){var pp=P;if(ren){pp=P.map(function(x){var t2=ren[x.title];return t2?{title:t2,role:x.role,tint:x.tint,stroke:x.stroke,anchor:x.anchor,shape:x.shape,order:x.order}:x;});}window.ATLAS_SNAPSHOTS[k]={caption:c,note:n,polities:pp,prefectures:PR,regions:[]};}
 
 put("s_nihon_1603","庆长八年 · 幕府开幕","幕藩体制下的势力分色示意（藩领跨国、随移封变动，非精确认定） · CC BY-NC 4.0（CODH／人間文化研究機構）");
 put("s_nihon_1700","元禄 · 锁国秩序","幕藩体制下的势力分色示意（藩领跨国、随移封变动，非精确认定） · CC BY-NC 4.0（CODH／人間文化研究機構）");
 put("s_nihon_1780","天明 · 田沼时代","幕藩体制下的势力分色示意（藩领跨国、随移封变动，非精确认定） · CC BY-NC 4.0（CODH／人間文化研究機構）");
 put("s_nihon_1840","天保 · 内忧外患","幕藩体制下的势力分色示意（藩领跨国、随移封变动，非精确认定） · CC BY-NC 4.0（CODH／人間文化研究機構）");
-put("s_nihon_1868","幕末 · 大政奉还","幕藩体制下的势力分色示意（藩领跨国、随移封变动，非精确认定） · CC BY-NC 4.0（CODH／人間文化研究機構）");
+put("s_nihon_1868","幕末 · 大政奉还","幕藩体制下的势力分色示意（藩领跨国、随移封变动，非精确认定） · CC BY-NC 4.0（CODH／人間文化研究機構）",{"江戸幕府": "旧幕府・天領", "諸藩": "諸藩・新政府"});
 })();
