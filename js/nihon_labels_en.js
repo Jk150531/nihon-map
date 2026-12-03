@@ -54,7 +54,23 @@
     return false;
   }
 
+
+  function swapTextNode(pairs) {
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node, changed = false;
+    while ((node = walker.nextNode())) {
+      var v = node.nodeValue || "";
+      var t = v.trim();
+      for (var i = 0; i < pairs.length; i++) {
+        if (t === pairs[i][0] && lang() === "en") { node.nodeValue = v.replace(t, pairs[i][1]); changed = true; break; }
+        if (t === pairs[i][1] && lang() !== "en") { node.nodeValue = v.replace(t, pairs[i][0]); changed = true; break; }
+      }
+    }
+    return changed;
+  }
+
   function run() {
+    swapTextNode([["俳句 · 接句", "Haiku · Renga"], ["图层", "Layers"]]);
     var changed = false;
     var caps = document.querySelectorAll("#grp-polities text.polity-caption");
     for (var i = 0; i < caps.length; i++) if (applyOne(caps[i])) changed = true;
