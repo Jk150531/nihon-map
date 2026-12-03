@@ -102,3 +102,14 @@ python -m http.server 8080
 - **统一即统一**：明治三帧不再按 47 县涂色。每帧只有 1 个 polity（明治政府／大日本帝国），47 县移入 `prefectures` 图层（`prefecture-boundary-mesh` 淡虚线＋悬浮高亮），图层可开关。图例只剩 1 项。
 - **割据即割据**：江户五帧仍是幕藩体制的多色，但底色是令制国（85 国），说明里写明"藩领跨国、非精确藩界"，不把行政区冒充势力。
 - 空图例项「名关雄隘」（corridors 无日本数据）已隐藏，不再占位。
+
+## 史事 · 人物 · 时间轴（ja17–ja19）
+
+- **史事 127 条**：js/nihon_events_extra.js 在 app 初始化前并入 window.DYNASTY_DATA，每断代 11–16 条（原 5–6 条）。按年排序、同 year+headline 自动去重，与既有同一年份条目不重复。
+- **人物 230 位**：_tools/build_people_nihon.py 由数据表生成 js/nihon_people.js（原 168 位），覆盖 10 断代全员（倭/古墳 16、飛鳥 16、奈良 10、平安 35、鎌倉 16、南北朝 18、戦国 28、安土桃山 14、江戸 42、明治 34），写入 ATLAS_LORE_DATA.PERSON_PROFILES，搜索与侧栏可用。
+- **时间轴 34 段**：
+ihon_events_extra.js 同时细分阶段（原 26 段），新增「古坟前期」「天平文化／奈良末」「摄关极盛」「执权确立」「观应扰乱」「战国前期」「殖产兴业」等段，底部断代条更密。
+- **三语词条**：新增史事标题与站点写入 i18n_dict.js／i18n_ja.js 的 milestones 段（键为 断代:年份），阶段概述写入 dict 段；data-v-i18n 升到 
+ihonEN7。
+- **音乐随机起播**：
+ihon_gagaku.js 的 idx 在加载时随机取 TRACKS 下标，换曲也改为随机不重复，不再固定从越天楽开始。
