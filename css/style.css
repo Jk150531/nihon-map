@@ -7062,3 +7062,9 @@ html[data-locale="ja"] #phase-lower .pl-note { display: none !important; }
 @media (max-width: 900px) {
   #locale-menu { min-width: 160px; }
 }
+/* JA11-HIDE-CAPHINT 教学气泡（cap-hint）在窄岛图上必压近畿/关东标签：整体隐藏 */
+#grp-settlements .cap-hint-tag,
+#grp-settlements .cap-hint-inner,
+#grp-settlements .cap-hint-stem,
+#grp-settlements .cap-hint-bg,
+#grp-settlements .cap-hint-text { display: none !important; }

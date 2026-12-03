@@ -88,7 +88,8 @@
       if (!rawSets[si].classList.contains("cap-hint-text")) sets.push(rawSets[si]);
     }
     if (!labels.length && !sets.length) return;
-    var sg = sig(labels, sets);
+    /* 指纹须含语言：切 zh/en/ja 后标签宽度变化，必须重算避让 */
+    var sg = (document.documentElement.lang || "") + "|" + sig(labels, sets);
     if (sg === lastSig) return;
     lastSig = sg;
 
@@ -97,6 +98,11 @@
     var lg = ensureLeaderLayer(grp);
     var dense = grp.querySelectorAll("path.polity-shape").length >= 40;
     var md = elite ? DENSE_DIST : MIN_DIST;
+    /* 英文罗马字标签更宽，需要更大间距；日文汉字更紧凑可略收 */
+    var _lg = document.documentElement.lang || "";
+    if (_lg === "en") { md = elite ? DENSE_DIST + 9 : MIN_DIST + 11; }
+    /* 英文罗马字更宽：国府与国名的判交水平/垂直留白加倍，避免相邻词粘连 */
+    var spX = _lg === "en" ? 7 : 3, spY = _lg === "en" ? 4 : 2;
     var pad = elite ? 6 : 4;
     var elite = labels.length >= 44 && labels.length <= 52 && !zoomed;
     var ctm = svg && svg.getScreenCTM ? svg.getScreenCTM() : null;
@@ -144,8 +150,8 @@
       var hit2 = false;
       for (var q = 0; q < kept.length; q++) {
         var qq = kept[q];
-        var oX = Math.abs(sx - qq[0]) < ((sr.width + qq[2]) / 2 + 3);
-        var oY = Math.abs(sy - qq[1]) < ((sr.height + qq[3]) / 2 + 2);
+        var oX = Math.abs(sx - qq[0]) < ((sr.width + qq[2]) / 2 + spX);
+        var oY = Math.abs(sy - qq[1]) < ((sr.height + qq[3]) / 2 + spY);
         if (oX && oY) { hit2 = true; break; }
       }
       if (hit2) hide(st);
