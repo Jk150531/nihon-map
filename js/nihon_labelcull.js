@@ -1,19 +1,24 @@
-/* 日本站 · 疆域标签避让 + 引线标注
-   窄岛幅上 47 府县/诸势力标签必然挤团：先按屏幕中心距贪心保留，
-   冲突的标签沿垂直方向就近挪位并用虚线引线连回原锚点；挪不开的才隐藏（悬停仍可读）。 */
+/* 日本站 · 疆域 + 国府标签避让
+   窄岛幅上 85 国 / 47 府县标签必然挤团：
+   1) 先按屏幕中心距贪心保留国名（polity-caption），冲突者水平/垂直就近挪位并画虚线引线；
+   2) 再对国府名（grp-settlements 的 text）做同一套距离判定，挤不下就隐藏（悬停仍显形）；
+   3) 47 府县帧在整岛视距只留 15 个地方代表县名，缩放后全显。 */
 (function () {
   "use strict";
   if (window.__NIHON_LABELCULL__) return;
   window.__NIHON_LABELCULL__ = true;
 
   var NS = "http://www.w3.org/2000/svg";
-  var MIN_DIST = 38;      // px，中心点最小间距（密集帧见 denseDist）
-  var DENSE_DIST = 44;    // 47 府县这类密集帧用更大的间距
+  var MIN_DIST = 38;
+  var DENSE_DIST = 44;
   var lastSig = "";
 
-  function sig(labels) {
-    var s = labels.length + "|";
-    for (var i = 0; i < labels.length; i += Math.max(1, Math.floor(labels.length / 6))) {
+  var MEIJI_KEEP = ["北海道","青森","岩手","宮城","宫城","秋田","山形","新潟","新泻","長野","长野","石川","静岡","静冈","愛知","爱知","広島","广岛","岡山","冈山","福岡","福冈","熊本","鹿児島","鹿儿岛","東京","东京","大阪","京都"];
+
+  function sig(labels, sets) {
+    var s = labels.length + "|" + sets.length + "|";
+    var step = Math.max(1, Math.floor(labels.length / 6));
+    for (var i = 0; i < labels.length; i += step) {
       s += (labels[i].getAttribute("data-x") || "") + "," + (labels[i].getAttribute("data-y") || "") + ";";
     }
     return s;
@@ -30,7 +35,7 @@
     return lg;
   }
 
-  /* 把冲突标签竖直挪到最近空位，并画引线；成功返回 true */
+  /* 冲突标签就近平移：先水平外移（海上），再上下错位；成功返回 true */
   function shiftWithLeader(el, rect, kept, ctm, lg) {
     var baseT = el.getAttribute("data-base-t") || el.getAttribute("transform") || "";
     if (!el.getAttribute("data-base-t")) el.setAttribute("data-base-t", baseT);
@@ -42,52 +47,61 @@
     var ratio = ctm && ctm.d ? ctm.d : 1;
     var cx = rect.left + rect.width / 2;
     var cy = rect.top + rect.height / 2;
-    var stepPx = rect.width / 2 + 10;   // 沿水平方向外移到海上，避免文字压在陆地上
+    var stepX = rect.width / 2 + 6;
+    var stepY = rect.height + 5;
 
-    var maxStep = 3;
-    for (var step = 1; step <= maxStep; step++) {
-      for (var dir = 1; dir >= -1; dir -= 2) {   // 先向右（太平洋一侧），再向左（日本海一侧）
-        var nx = cx + dir * step * stepPx;
-        var free = true;
-        for (var k = 0; k < kept.length; k++) {
-          var dx = nx - kept[k][0], dy = cy - kept[k][1];
-          if (dx * dx + dy * dy < MIN_DIST * MIN_DIST) { free = false; break; }
-        }
-        if (!free) continue;
-        var dxSvg = (nx - cx) / ratio;
-        el.setAttribute("transform", "translate(" + (ax + dxSvg) + "," + ay + ") scale(" + sc + ")");
-        var line = document.createElementNS(NS, "line");
-        line.setAttribute("x1", ax);
-        line.setAttribute("y1", ay);
-        line.setAttribute("x2", ax + dxSvg);
-        line.setAttribute("y2", ay);
-        line.setAttribute("class", "label-leader");
-        lg.appendChild(line);
-        return true;
+    var moves = [[1,0],[2,0],[3,0],[-1,0],[-2,0],[-3,0],[0,-1],[0,1],[0,-2],[0,2],[1,-1],[-1,-1],[2,-1],[-2,-1],[1,1],[-1,1]];
+    for (var m = 0; m < moves.length; m++) {
+      var nx = cx + moves[m][0] * stepX;
+      var ny = cy + moves[m][1] * stepY;
+      var free = true;
+      for (var k = 0; k < kept.length; k++) {
+        var dx0 = nx - kept[k][0], dy0 = ny - kept[k][1];
+        if (dx0 * dx0 + dy0 * dy0 < MIN_DIST * MIN_DIST) { free = false; break; }
       }
+      if (!free) continue;
+      var dxSvg = (nx - cx) / ratio, dySvg = (ny - cy) / ratio;
+      el.setAttribute("transform", "translate(" + (ax + dxSvg) + "," + (ay + dySvg) + ") scale(" + sc + ")");
+      var line = document.createElementNS(NS, "line");
+      line.setAttribute("x1", ax); line.setAttribute("y1", ay);
+      line.setAttribute("x2", ax + dxSvg); line.setAttribute("y2", ay + dySvg);
+      line.setAttribute("class", "label-leader");
+      lg.appendChild(line);
+      kept.push([nx, ny]);
+      return true;
     }
     return false;
+  }
+
+  function hide(el) {
+    el.style.visibility = "hidden";
+    el.classList.add("is-label-culled");
   }
 
   function cull() {
     var grp = document.getElementById("grp-polities");
     if (!grp) return;
     var labels = grp.querySelectorAll("text.polity-caption");
-    if (!labels.length) return;
-    var sg = sig(labels);
-    if (sg === lastSig) return;        // 布局没变就不动
+    var sets = [];
+    var rawSets = document.querySelectorAll("#grp-settlements text");
+    for (var si = 0; si < rawSets.length; si++) {
+      if (!rawSets[si].classList.contains("cap-hint-text")) sets.push(rawSets[si]);
+    }
+    if (!labels.length && !sets.length) return;
+    var sg = sig(labels, sets);
+    if (sg === lastSig) return;
     lastSig = sg;
 
-    var lg = ensureLeaderLayer(grp);
-    var dense = grp.querySelectorAll("path.polity-shape").length >= 40;  // 47 府县这类密集帧才启用引线
-    var md = dense ? DENSE_DIST : MIN_DIST;
     var svg = document.getElementById("atlas-svg");
-    /* 47 府县帧在整岛视距下只留 15 个"地方代表"标签（其余 zoom 后全显），简体/日文写法都兼容 */
-    var MEIJI_KEEP = ["北海道","青森","岩手","宮城","宫城","秋田","山形","新潟","新泻","長野","长野","石川","静岡","静冈","愛知","爱知","広島","广岛","岡山","冈山","福岡","福冈","熊本","鹿児島","鹿儿岛","東京","东京","大阪","京都","奈良"];
-    var elite = labels.length >= 44 && labels.length <= 52 && !(svg && svg.classList.contains("is-zoomed-cities"));
+    var zoomed = !!(svg && svg.classList.contains("is-zoomed-cities"));
+    var lg = ensureLeaderLayer(grp);
+    var dense = grp.querySelectorAll("path.polity-shape").length >= 40;
+    var md = elite ? DENSE_DIST : MIN_DIST;
+    var elite = labels.length >= 44 && labels.length <= 52 && !zoomed;
     var ctm = svg && svg.getScreenCTM ? svg.getScreenCTM() : null;
 
     var kept = [];
+
     for (var i = 0; i < labels.length; i++) {
       var el = labels[i];
       var baseT = el.getAttribute("data-base-t");
@@ -95,12 +109,12 @@
       el.style.visibility = "";
       el.classList.remove("is-label-culled");
       var r = el.getBoundingClientRect();
-      if (!r.width || !r.height) { el.style.visibility = "hidden"; continue; }
+      if (!r.width || !r.height) { hide(el); continue; }
       var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       if (elite) {
-        var txt = (el.textContent || "").trim(), ok = true;   // ok=不在保留名单→隐藏
-        for (var wi = 0; wi < MEIJI_KEEP.length; wi++) { if (txt.indexOf(MEIJI_KEEP[wi]) >= 0) { ok = false; break; } }
-        if (ok) { el.style.visibility = "hidden"; el.classList.add("is-label-culled"); continue; }
+        var txt = (el.textContent || "").trim(), miss = true;
+        for (var wi = 0; wi < MEIJI_KEEP.length; wi++) { if (txt.indexOf(MEIJI_KEEP[wi]) >= 0) { miss = false; break; } }
+        if (miss) { hide(el); continue; }
       }
       var hit = false;
       for (var k = 0; k < kept.length; k++) {
@@ -108,20 +122,40 @@
         if (dx * dx + dy * dy < md * md) { hit = true; break; }
       }
       if (hit) {
-        if (dense && ctm && shiftWithLeader(el, r, kept, ctm, lg)) continue;
-        el.style.visibility = "hidden";
-        el.classList.add("is-label-culled");
-      } else {
-        kept.push([cx, cy]);
+        if (dense && ctm && !zoomed && shiftWithLeader(el, r, kept, ctm, lg)) continue;
+        hide(el);
+      } else kept.push([cx, cy]);
+    }
+
+    /* 国府 / 港：整岛视距下只留不与国名冲突的，其余隐藏（zoom 后全显） */
+    for (var j = 0; j < sets.length; j++) {
+      var st = sets[j];
+      var bt = st.getAttribute("data-base-t");
+      if (bt) st.setAttribute("transform", bt);
+      st.style.visibility = "";
+      st.classList.remove("is-label-culled");
+      if (zoomed) continue;
+      var sr = st.getBoundingClientRect();
+      if (!sr.width || !sr.height) { hide(st); continue; }
+      var sx = sr.left + sr.width / 2, sy = sr.top + sr.height / 2;
+      var hit2 = false;
+      for (var q = 0; q < kept.length; q++) {
+        var ddx = sx - kept[q][0], ddy = sy - kept[q][1], lim = md - 4;
+        if (ddx * ddx + ddy * ddy < lim * lim) { hit2 = true; break; }
       }
+      if (hit2) hide(st);
+      else kept.push([sx, sy]);
     }
   }
 
-  /* 悬停/点击时把被隐藏的标签临时显形，保证信息可达 */
   document.addEventListener("pointerover", function (ev) {
     var t = ev.target;
-    if (t && t.classList && t.classList.contains("polity-caption") && t.classList.contains("is-label-culled")) {
-      t.style.visibility = "visible";
+    if (t && t.classList && t.classList.contains("is-label-culled")) t.style.visibility = "visible";
+  }, true);
+  document.addEventListener("pointerout", function (ev) {
+    var t = ev.target;
+    if (t && t.classList && t.classList.contains("is-label-culled") && ev.relatedTarget !== t) {
+      setTimeout(function () { if (t.classList.contains("is-label-culled")) t.style.visibility = "hidden"; }, 120);
     }
   }, true);
 
