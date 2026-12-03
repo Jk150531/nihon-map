@@ -25,7 +25,7 @@
     var head = key.querySelector(".key-heading");
     var note = key.querySelector(".key-note");
     if (!head) { var c0 = document.getElementById("phase-lower"); if (c0) c0.style.display = "none"; return; }
-    var barTxt = bar ? bar.textContent.replace(/图例/g, "").replace(/▴|▾|▲|▼/g, "").replace(/\s+/g, " ").trim() : "";
+    var barTxt = bar ? bar.textContent.replace(/图例|Legend/g, "").replace(/▴|▾|▲|▼/g, "").replace(/\s+/g, " ").trim() : "";
     var headTxt = head ? head.textContent.trim() : "";
     var noteTxt = note ? note.textContent.trim() : "";
     var sig = barTxt + "|" + headTxt + "|" + noteTxt;
