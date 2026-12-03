@@ -7006,10 +7006,10 @@ html[lang="en"] .polity-caption {
 /* --- ja1: 日本語モード（漢字表記はほぼ中文と同じ幅なので微調整のみ） --- */
 html[lang="ja"] #grp-settlements text,
 html[lang="ja"] .settlement-caption {
-  font-size: 10.2px;
-  letter-spacing: 0.02em;
+  font-size: 9.4px;
+  letter-spacing: 0.01em;
 }
-html[lang="ja"] .polity-caption { letter-spacing: 0.06em; }
+html[lang="ja"] .polity-caption { font-size: 10.9px; letter-spacing: 0.04em; }
 html[lang="ja"] .polity-caption.rival { font-size: 10.6px; }
 html[lang="ja"] .region-caption { letter-spacing: 0.01em; }
 html[lang="ja"] #dynasty-title { font-size: 23.6px; line-height: 1.25; }

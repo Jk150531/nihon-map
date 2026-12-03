@@ -81,9 +81,10 @@
     var lg = ensureLeaderLayer(grp);
     var dense = grp.querySelectorAll("path.polity-shape").length >= 40;  // 47 府县这类密集帧才启用引线
     var md = dense ? DENSE_DIST : MIN_DIST;
-    var MEIJI_BLACK = ["埼玉","千葉","神奈川","群馬","栃木","茨城","山梨","奈良","和歌山","三重","滋賀","大阪","香川"];
-    var elite = labels.length >= 44 && labels.length <= 52 && !(svg && svg.classList.contains("is-zoomed-cities"));
     var svg = document.getElementById("atlas-svg");
+    /* 47 府县帧在整岛视距下只留 15 个"地方代表"标签（其余 zoom 后全显），简体/日文写法都兼容 */
+    var MEIJI_KEEP = ["北海道","青森","岩手","宮城","宫城","秋田","山形","新潟","新泻","長野","长野","石川","静岡","静冈","愛知","爱知","広島","广岛","岡山","冈山","福岡","福冈","熊本","鹿児島","鹿儿岛","東京","东京","大阪","京都","奈良"];
+    var elite = labels.length >= 44 && labels.length <= 52 && !(svg && svg.classList.contains("is-zoomed-cities"));
     var ctm = svg && svg.getScreenCTM ? svg.getScreenCTM() : null;
 
     var kept = [];
@@ -97,8 +98,8 @@
       if (!r.width || !r.height) { el.style.visibility = "hidden"; continue; }
       var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       if (elite) {
-        var txt = (el.textContent || "").trim(), ok = false;  // ok=命中黑名单→隐藏
-        for (var wi = 0; wi < MEIJI_BLACK.length; wi++) { if (txt.indexOf(MEIJI_BLACK[wi]) >= 0) { ok = true; break; } }
+        var txt = (el.textContent || "").trim(), ok = true;   // ok=不在保留名单→隐藏
+        for (var wi = 0; wi < MEIJI_KEEP.length; wi++) { if (txt.indexOf(MEIJI_KEEP[wi]) >= 0) { ok = false; break; } }
         if (ok) { el.style.visibility = "hidden"; el.classList.add("is-label-culled"); continue; }
       }
       var hit = false;
