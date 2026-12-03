@@ -18,8 +18,12 @@
     if (!year && year !== 0) return "";
     year = Math.round(year);
     if (year < 645) {
-      if (year < 593) return "古坟时代";
-      return "飞鸟时代";
+      var de0 = document.documentElement;
+      var lg = de0.getAttribute("data-locale") || de0.lang || "zh";
+      var early = year < 593;
+      if (lg === "en") return early ? "Kofun period" : "Asuka period";
+      if (lg === "ja") return early ? "古墳時代" : "飛鳥時代";
+      return early ? "古坟时代" : "飞鸟时代";
     }
     var lo = 0, hi = LIST.length - 1, idx = -1;
     while (lo <= hi) {
