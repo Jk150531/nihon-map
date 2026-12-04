@@ -561,14 +561,18 @@
       const cur = q.deck[q.index];
       const guessGeo = this.projector.toGeo(svgX, svgY);
       const km = Math.round(this.projector.greatCircleKm(guessGeo, cur.settlement.coord));
+      /* 容差可被站点覆盖：日本列岛尺度远小于大陆，默认 [80,200,380,600] 太松 */
+      const kmT = (Array.isArray(window.__QUIZ_KM_TIERS__) && window.__QUIZ_KM_TIERS__.length === 4)
+        ? window.__QUIZ_KM_TIERS__
+        : [80, 200, 380, 600];
       const pts =
-        km <= 80
+        km <= kmT[0]
           ? 100
-          : km <= 200
+          : km <= kmT[1]
             ? 80
-            : km <= 380
+            : km <= kmT[2]
               ? 55
-              : km <= 600
+              : km <= kmT[3]
                 ? 25
                 : 0;
       q.score += pts;

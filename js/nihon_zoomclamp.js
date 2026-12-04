@@ -22,9 +22,15 @@
     var c = app.camera;
     if (!c) return false;
     var cap = capW(app);
+    var aspect = cap / BASE_H;
     var w = Math.min(Math.max(c.w, MAX_W), cap);
     var h;
-    if (c.h >= BASE_H - 1.5) { w = cap; h = BASE_H; }  // 纵向仍能看全列岛 = 全图态：铺满宽度
+    if (c.h >= BASE_H - 26) { w = cap; h = BASE_H; }        // 全图态：铺满宽度
+    else if (c.h >= 500) {                                    // 中远景（如挑战模式）：只横向补宽，不裁内容
+      var need = c.h * aspect;
+      if (need > w) w = need;
+      h = c.h;
+    }
     else h = w * ((c.h || BASE_H) / (c.w || 1));
     var cx = c.x + c.w / 2, cy = c.y + c.h / 2;
     cx = Math.min(Math.max(cx, CX[0]), CX[1]);
