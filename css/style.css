@@ -2436,7 +2436,7 @@ h2 {
   pointer-events: none;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   #start-guide {
     right: 8px;
     top: 8px;
@@ -2552,7 +2552,7 @@ h2 {
 
 /* 桌面宽屏：搜索框仍在左上角（窄屏下挑战态会隐藏搜索框，宽屏不会），
    卡片若仍从 top:14 起就会和搜索框整块重叠，故下移到搜索框下方。 */
-@media (min-width: 901px) {
+@media (min-width: 1081px) {
   #challenge-card {
     top: 62px;
   }
@@ -3113,7 +3113,7 @@ h2 {
   opacity: 0.35;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   .timeline-crop-mask {
     top: 22px;
     height: 30px;
@@ -3421,7 +3421,7 @@ html[lang="en"] .genealogy-list li {
   grid-template-columns: 88px 1fr;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   #nav-bar {
     gap: 8px;
     padding: 4px 10px;
@@ -4554,7 +4554,7 @@ html[lang="en"] #act-toggle-pane .tp-label {
   color: #fffaf2;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   #act-toggle-pane {
     display: none !important;
   }
@@ -4644,7 +4644,7 @@ html[lang="en"] #act-toggle-pane .tp-label {
   display: none;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   #workspace-body {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr auto;
@@ -5045,7 +5045,7 @@ html[lang="en"] #act-toggle-pane .tp-label {
   fill: #fffaf2;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   #milestone-balloon {
     max-width: min(268px, calc(100vw - 20px));
     padding: 6px 9px 7px;
@@ -5095,7 +5095,7 @@ html[lang="en"] #act-toggle-pane .tp-label {
 /* =========================================================================
    Mobile Cartographic Legibility & Stroke Hierarchy (<= 900px & <= 640px)
    ========================================================================= */
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   :root {
     --text-main: #1e1915;
     --text-secondary: #433b33;
@@ -5446,13 +5446,13 @@ html[lang="en"] .genealogy-list li.person-ev-row {
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
 }
-@media (min-width: 901px) {
+@media (min-width: 1081px) {
   #viewport-frame.has-active-person #genealogy-card {
     width: 406px;
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   #viewport-frame.has-active-person #genealogy-card:not(.is-sheet-expanded) {
     max-height: min(50%, 360px);
   }
@@ -6156,7 +6156,7 @@ button.story-inline-person:hover {
     opacity: 0;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   .event-theater .et-card {
     left: 6%;
     right: 6%;
@@ -6744,7 +6744,7 @@ html.is-tv ::-webkit-scrollbar-thumb {
    ========================================================================= */
 
 /* ① 竖屏时间轴：把手从边缘拉进来 */
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   #scrubber-dock {
     padding-left: max(12px, calc(env(safe-area-inset-left, 0px) + 12px));
     padding-right: max(12px, calc(env(safe-area-inset-right, 0px) + 12px));
@@ -6992,7 +6992,7 @@ html[lang="en"] .polity-caption {
   max-height: 84px;
   overflow: hidden;
 }
-@media (max-width: 900px) { #phase-lower { display: none !important; } }
+@media (max-width: 1080px) { #phase-lower { display: none !important; } }
 
 /* --- ja1: 日本語モード（漢字表記はほぼ中文と同じ幅なので微調整のみ） --- */
 html[lang="ja"] #grp-settlements text,
@@ -7059,7 +7059,7 @@ html[data-locale="ja"] #phase-lower .pl-note { display: none !important; }
 #locale-menu .locale-item.is-active .li-name { color: var(--vermilion, #b3271e); font-weight: 600; }
 #locale-menu .li-name { font-size: 13.5px; }
 #locale-menu .li-sub { font-size: 10.5px; letter-spacing: .06em; color: rgba(90, 80, 66, 0.65); }
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   #locale-menu { min-width: 160px; }
 }
 /* JA11-HIDE-CAPHINT 教学气泡（cap-hint）在窄岛图上必压近畿/关东标签：整体隐藏 */
@@ -7108,7 +7108,7 @@ html[data-locale="ja"] #phase-lower .pl-note { display: none !important; }
 
 /* === n71: 浮动件互压修复（窄屏/手机） =================================== */
 /* 1) 图例卡标题被「图例▴」按钮压住：badge 允许收缩并换行，按钮独立占位 */
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   .key-phase-bar {
     min-width: 0;
     align-items: flex-start;
@@ -7137,7 +7137,7 @@ html[data-locale="ja"] #phase-lower .pl-note { display: none !important; }
 }
 
 /* === n72: 提高优先级压过 #map-key:not(.is-mobile-expanded) 的 nowrap 链 === */
-@media (max-width: 900px) {
+@media (max-width: 1080px) {
   #map-key .key-phase-bar { min-width: 0; align-items: flex-start; }
   #map-key .key-phase-bar .key-phase-badge {
     flex: 1 1 auto;
@@ -7177,4 +7177,12 @@ html[data-locale="ja"] #phase-lower .pl-note { display: none !important; }
   }
   .control-strip::-webkit-scrollbar { display: none; }
   .control-strip .action-btn { flex: 0 0 auto; white-space: nowrap; }
+}
+
+/* === n73: 极窄屏（<=560px）右下角复位按钮与「史志·事件」按钮出界、被裁 === */
+@media (max-width: 560px) {
+  #canvas-br-dock { right: 8px !important; left: auto !important; max-width: calc(100vw - 16px); align-items: flex-end; }
+  .canvas-reset-btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #workspace-body:not(.is-mobile-chronicle-open) #chronicle-pane { padding: 4px 8px; }
+  .mobile-chronicle-btn { max-width: calc(100vw - 26px); overflow: hidden; text-overflow: ellipsis; }
 }

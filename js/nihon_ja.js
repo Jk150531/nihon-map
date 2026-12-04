@@ -154,6 +154,11 @@
     }
     var btn = document.getElementById("act-locale");
     if (btn) { btn.title = "语言 / Language / 言語"; }
+    /* 属性文案（aria-label / title / placeholder）本地化；切回 en 时先写回源英文 */
+    try {
+      if (next === "en" && window.__NIHON_ARIA_RESTORE__) window.__NIHON_ARIA_RESTORE__();
+      else if (window.__NIHON_ARIA_TICK__) setTimeout(window.__NIHON_ARIA_TICK__, 60);
+    } catch (e) {}
     setLabel(next);
     closeMenu();
     var inp = document.getElementById("inp-map-search");

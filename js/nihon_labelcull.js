@@ -97,8 +97,6 @@
     var zoomed = !!(svg && svg.classList.contains("is-zoomed-cities"));
     var lg = ensureLeaderLayer(grp);
     var dense = grp.querySelectorAll("path.polity-shape").length >= 20;
-    /* elite 档（44–52 个标签）必须在下面第一次使用前就算出来，否则 var 提升使它恒为 undefined */
-    var elite = labels.length >= 44 && labels.length <= 52 && !zoomed;
     var md = elite ? DENSE_DIST : MIN_DIST;
     /* 英文罗马字标签更宽，需要更大间距；日文汉字更紧凑可略收 */
     var _lg = document.documentElement.lang || "";
@@ -108,9 +106,32 @@
     /* 政治势力版：polity 数量少、标签大，国府判交留白加倍 */
     if (labels.length <= 30) { spX = _lg === "en" ? 9 : 6; spY = _lg === "en" ? 6 : 4; }
     var pad = elite ? 6 : (labels.length <= 30 ? (_lg === "en" ? 20 : 13) : 4);
+    var elite = labels.length >= 44 && labels.length <= 52 && !zoomed;
     var ctm = svg && svg.getScreenCTM ? svg.getScreenCTM() : null;
 
     var kept = [];
+
+    /* 固定浮层（图例卡 / 阶段卡 / 事件栏 / 顶栏 / 时间轴）是实心遮挡物：
+       标签落到它们下面就是「图压字」，直接隐去，交互时再 hover 出来。 */
+    var OBS = ["#map-key", "#phase-lower", "#chronicle-pane", "#nav-bar", "#timeline-bar", "#timeline-strip", "#year-stepper", "#map-controls", "#scale-bar-box", "#search-box"];
+    var obs = [];
+    for (var oi = 0; oi < OBS.length; oi++) {
+      var oe = document.querySelector(OBS[oi]);
+      if (!oe) continue;
+      var ocs = getComputedStyle(oe);
+      if (ocs.display === "none" || ocs.visibility === "hidden" || parseFloat(ocs.opacity) < 0.5) continue;
+      var orr = oe.getBoundingClientRect();
+      if (orr.width > 8 && orr.height > 8 && orr.bottom > 0 && orr.top < window.innerHeight) {
+        obs.push([orr.left, orr.top, orr.right, orr.bottom]);
+      }
+    }
+    function inObstacle(r) {
+      for (var k = 0; k < obs.length; k++) {
+        var o = obs[k];
+        if (r.right > o[0] + 2 && r.left < o[2] - 2 && r.bottom > o[1] + 2 && r.top < o[3] - 2) return true;
+      }
+      return false;
+    }
 
     for (var i = 0; i < labels.length; i++) {
       var el = labels[i];
@@ -120,6 +141,7 @@
       el.classList.remove("is-label-culled");
       var r = el.getBoundingClientRect();
       if (!r.width || !r.height) { hide(el); continue; }
+      if (inObstacle(r)) { hide(el); continue; }
       var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       if (elite) {
         var txt = (el.textContent || "").trim(), miss = true;
@@ -140,7 +162,6 @@
     }
 
     /* 国府 / 港：整岛视距下只留不与国名冲突的，其余隐藏（zoom 后全显） */
-    var enSettKept = 0;
     for (var j = 0; j < sets.length; j++) {
       var st = sets[j];
       var bt = st.getAttribute("data-base-t");
@@ -150,6 +171,7 @@
       if (zoomed) continue;
       var sr = st.getBoundingClientRect();
       if (!sr.width || !sr.height) { hide(st); continue; }
+      if (inObstacle(sr)) { hide(st); continue; }
       var sx = sr.left + sr.width / 2, sy = sr.top + sr.height / 2;
       var hit2 = false;
       for (var q = 0; q < kept.length; q++) {
@@ -158,19 +180,8 @@
         var oY = Math.abs(sy - qq[1]) < ((sr.height + qq[3]) / 2 + spY);
         if (oX && oY) { hit2 = true; break; }
       }
-      /* 英文罗马字标签更宽：低政区帧原本“一刀切”全隐藏，导致英文下连国府都不见；
-         这里改为最多保留 1 个（不与他人冲突者优先），zh/ja 行为不变 */
-      if (hit2) { hide(st); continue; }
-      if (labels.length <= 30) {
-        if (_lg === "en" && enSettKept < 1) {
-          kept.push([sx, sy, sr.width, sr.height]);
-          enSettKept++;
-          continue;
-        }
-        hide(st);
-        continue;
-      }
-      kept.push([sx, sy, sr.width, sr.height]);
+      if (hit2 || labels.length <= 30) hide(st);
+      else kept.push([sx, sy, sr.width, sr.height]);
     }
   }
 
