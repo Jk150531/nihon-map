@@ -1,0 +1,154 @@
+/* ---------- TikTok 账号入口 + 扫码弹层（右上角，风格沿用本站赭金） ---------- */
+.tiktok-pill-group .github-star-btn {
+  gap: 4px;
+}
+
+.tt-svg {
+  color: #111;
+  flex: 0 0 auto;
+}
+
+.tiktok-pill-group .github-star-btn:hover .tt-svg {
+  color: #1c1c1c;
+}
+
+.tiktok-qr-popover {
+  position: fixed;
+  top: 58px;
+  right: 16px;
+  z-index: 1600;
+  padding: 13px 13px 11px;
+  background: #fbf6ea;
+  border: 1px solid rgba(122, 88, 54, 0.28);
+  border-radius: 14px;
+  box-shadow: 0 16px 38px rgba(60, 40, 20, 0.24);
+  text-align: center;
+}
+
+.tiktok-qr-popover.is-hidden {
+  display: none;
+}
+
+.tiktok-qr-popover img {
+  display: block;
+  width: 196px;
+  height: auto;
+  border-radius: 10px;
+  /* 二维码必须可长按保存：把整站的 touch-callout / user-select 封锁在本图放开 */
+  -webkit-touch-callout: default;
+  -webkit-user-select: auto;
+  user-select: auto;
+  touch-action: auto;
+  pointer-events: auto;
+}
+
+.tiktok-qr-close {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #7a5a3a;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tiktok-qr-close:hover {
+  background: rgba(122, 88, 54, 0.12);
+}
+
+.tiktok-qr-hint {
+  margin-top: 9px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #6b5844;
+}
+
+.tiktok-qr-save {
+  display: inline-block;
+  margin-top: 9px;
+  padding: 6px 16px;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  border-radius: 999px;
+  background: #a8542a;
+  color: #fff8ec;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.tiktok-qr-save:hover {
+  background: #8f4522;
+}
+
+.tiktok-qr-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 2400;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: rgba(28, 20, 12, 0.78);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.tiktok-qr-viewer.is-hidden {
+  display: none;
+}
+
+.tiktok-qr-viewer img {
+  max-width: min(86vw, 420px);
+  max-height: 76vh;
+  width: auto;
+  height: auto;
+  border-radius: 12px;
+  background: #fff;
+  -webkit-touch-callout: default;
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+
+.tiktok-qr-viewer-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tiktok-qr-viewer-hint {
+  color: rgba(255, 248, 236, 0.9);
+  font-size: 12.5px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .tiktok-pill-group .github-star-btn {
+    padding: 4px 6.5px;
+  }
+  .tiktok-qr-popover {
+    top: 52px;
+    right: 8px;
+    padding: 11px 11px 9px;
+  }
+  .tiktok-qr-popover img {
+    width: 168px;
+  }
+}

@@ -143,7 +143,6 @@
     if (!a || typeof a.applyLocale !== "function") return false;
     mode = next;
     curMode = next;
-    try { localStorage.setItem("atlas-locale", next === "zh" ? "zh" : next); } catch (e) {}
     a.searchIndex = null;
     if (next === "ja") {
       if (!window.JA_LOCALE) return false;
@@ -256,11 +255,8 @@
     var q = null;
     try { q = new URLSearchParams(location.search).get("lang"); } catch (e) {}
     if (q === "ja" || q === "en" || q === "zh" || q === "zh-tw") return q;
-    /* 默认语言：日文（本站面向日本读者）。localStorage 里记的用户选择优先 */
-    try {
-      var saved = localStorage.getItem("atlas-locale");
-      if (saved === "ja" || saved === "en" || saved === "zh") return saved;
-    } catch (e) {}
+    /* 既定は日本語。過去版が localStorage に残した言語を一度だけ消して既定に戻す */
+    try { localStorage.removeItem("atlas-locale"); } catch (e) {}
     return "ja";
   }
 
