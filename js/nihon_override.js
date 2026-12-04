@@ -61,7 +61,7 @@ window.DYNASTY_DATA = [
 
 {"key":"sengoku","title":"戦国","badge":"乱世","fromYear":1467,"toYear":1573,"focusYear":1560,"tint":"#c29f7e","seat":"京都（山城）· 各据其国",
 "summary":"应仁之乱后幕府权威尽失，守护代与国人崛起，下克上成风。细川、大内、尼子、武田、北条诸氏各据一方；永禄三年织田信长破今川义元于桶狭间，天正元年追放足利义昭，室町幕府终结。",
-"phases":[{"until": 1560, "snap": "s_sengoku_1500", "overview": "明応 · 战国乱世与下克上"}, {"until": 1573, "snap": "s_sengoku_1560", "overview": "永禄 · 桶狭间与群雄并立"}],"milestones":[
+"phases":[{"until": 1493, "snap": "s_sengoku_1467", "overview": "応仁 · 応仁の乱と守護領国化"}, {"until": 1502, "snap": "s_sengoku_1493", "overview": "明応 · 明応の政変"}, {"until": 1520, "snap": "s_sengoku_1500", "overview": "永正 · 戦国乱世と下克上"}, {"until": 1545, "snap": "s_sengoku_1520", "overview": "大永 · 管領失墜と群雄割拠"}, {"until": 1560, "snap": "s_sengoku_1545", "overview": "天文 · 鉄炮伝来と下剋上"}, {"until": 1568, "snap": "s_sengoku_1560", "overview": "永禄 · 桶狭间与群雄并立"}, {"until": 1573, "snap": "s_sengoku_1568", "overview": "永禄十一年 · 信長入京"}],"milestones":[
 {"year":1493,"headline":"明应政变","note":"细川政元废将军义材，改立义澄，幕府沦为管领傀儡，战国乱世全面展开。","site":"平安京","siteCoords":[[135.76,35.01]]},
 {"year":1543,"headline":"铁炮传入","note":"葡萄牙人漂至种子岛，传入火绳枪；铁炮与铁炮足轻渐次改变战法，城郭由土垒转石垣。","site":"薩摩国府","siteCoords":[[130.95,30.75]]},
 {"year":1555,"headline":"严岛之战","note":"毛利元就破陶晴贤于严岛，安艺毛利氏崛起为西国霸主。","site":"安芸国府","siteCoords":[[132.2,34.3]]},
@@ -71,7 +71,7 @@ window.DYNASTY_DATA = [
 
 {"key":"azuchi","title":"安土桃山","badge":"統一","fromYear":1573,"toYear":1603,"focusYear":1590,"tint":"#cba377","seat":"安土（近江）· 大坂（摂津）· 伏見（山城）",
 "summary":"信长荡平畿内，毛利、武田、北条犹为劲敌；天正十年本能寺之变，羽柴秀吉中国大返し承其业。天正十八年平定小田原，全国统一；庆长三年秀吉殁，五大老五奉行并立，德川家康移封关东。",
-"phases":[{"until": 1582, "snap": "s_sengoku_1573", "overview": "天正 · 织田畿内一统"}, {"until": 1590, "snap": "s_azuchi_1582", "overview": "天正十年 · 本能寺与山崎"}, {"until": 1598, "snap": "s_azuchi_1590", "overview": "天正十八 · 小田原与全国统一"}, {"until": 1603, "snap": "s_azuchi_1598", "overview": "慶長の役 · 五大老体制"}],"milestones":[
+"phases":[{"until": 1582, "snap": "s_sengoku_1573", "overview": "天正 · 织田畿内一统"}, {"until": 1585, "snap": "s_azuchi_1575", "overview": "天正三年 · 長篠の戦い"}, {"until": 1590, "snap": "s_azuchi_1582", "overview": "天正十年 · 本能寺与山崎"}, {"until": 1598, "snap": "s_azuchi_1590", "overview": "天正十八 · 小田原与全国统一"}, {"until": 1603, "snap": "s_azuchi_1598", "overview": "慶長の役 · 五大老体制"}],"milestones":[
 {"year":1575,"headline":"长篠之战","note":"织田德川联军以铁炮队破武田骑马队，战国战法转向火器密集射击，城郭与军队编制随之革新。","site":"遠江国府","siteCoords":[[137.6,34.9]]},
 {"year":1582,"headline":"本能寺之变","note":"明智光秀弑织田信长于本能寺，羽柴秀吉自中国地方急返，山崎之战破光秀，承织田霸业。","site":"山城国府","siteCoords":[[135.75,35.0]]},
 {"year":1583,"headline":"贱岳之战","note":"秀吉破柴田胜家，织田旧部归附，畿内一统，大坂城筑成。","site":"安土城","siteCoords":[[136.1,35.4]]},

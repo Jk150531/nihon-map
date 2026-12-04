@@ -646,7 +646,7 @@ h2 {
 }
 
 #ocean-bg {
-  fill: var(--water-fill);
+  fill: #93a7b3;
 }
 
 /* Terrain Shaded Relief & Hydrology Layer */
@@ -692,7 +692,7 @@ h2 {
 }
 
 .terrain-edge-stop {
-  stop-color: var(--water-fill);
+  stop-color: #93a7b3;
 }
 
 #grp-rivers {

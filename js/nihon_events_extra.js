@@ -924,7 +924,7 @@
   }
  ]
 };
-  var PH = {"wa":[{"until":400,"snap":"s_wa_350","overview":"古坟前期 · 大和抬头"}],"nara":[{"until":750,"snap":"s_nara_750","overview":"天平文化 · 东大寺"},{"until":794,"snap":"s_nara_750","overview":"奈良末 · 迁都长冈"}],"heian":[{"until":1016,"snap":"s_heian_900","overview":"摄关极盛 · 道长"}],"kamakura":[{"until":1232,"snap":"s_kamakura_1221","overview":"执权确立 · 贞永式目"}],"nanbokucho":[{"until":1368,"snap":"s_nanboku_1350","overview":"观应扰乱 · 半济令"}],"sengoku":[{"until":1543,"snap":"s_sengoku_1500","overview":"战国前期 · 下克上"}],"meiji":[{"until":1877,"snap":"s_meiji_1871","overview":"殖产兴业 · 西南战争"}]};
+  var PH = {"wa":[{"until":400,"snap":"s_wa_350","overview":"古坟前期 · 大和抬头"}],"nara":[{"until":750,"snap":"s_nara_750","overview":"天平文化 · 东大寺"},{"until":794,"snap":"s_nara_750","overview":"奈良末 · 迁都长冈"}],"heian":[{"until":1016,"snap":"s_heian_900","overview":"摄关极盛 · 道长"}],"kamakura":[{"until":1232,"snap":"s_kamakura_1221","overview":"执权确立 · 贞永式目"}],"nanbokucho":[{"until":1368,"snap":"s_nanboku_1350","overview":"观应扰乱 · 半济令"}],"meiji":[{"until":1877,"snap":"s_meiji_1871","overview":"殖产兴业 · 西南战争"}]};
 
   function merge() {
     var D = window.DYNASTY_DATA;
