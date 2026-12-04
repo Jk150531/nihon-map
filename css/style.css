@@ -7287,3 +7287,32 @@ body::after {
 /* 二重罫：题头与年表条的和式双细线 */
 #nav-bar { border-bottom: 3px double rgba(44, 79, 109, 0.30); }
 #timeline-bar { border-top: 3px double rgba(44, 79, 109, 0.26); }
+
+/* =========================================================================
+   竖屏时间轴左右内收（2026-12-04）
+   390px 视口下 #scrubber-dock 左右各只剩 10px，播放键与年份增减键正好压进
+   Android / iOS 的系统边缘返回手势区，指尖一动就被系统截走。
+   这里把整条 dock 的左右内边距抬到 24px（并叠加刘海安全区），
+   三组控件随之整体内移，轨道宽度让出 28px，触控面积不变。
+   ========================================================================= */
+@media (max-width: 760px) {
+  #scrubber-dock {
+    padding-left: max(24px, calc(env(safe-area-inset-left, 0px) + 24px));
+    padding-right: max(24px, calc(env(safe-area-inset-right, 0px) + 24px));
+    column-gap: 5px;
+  }
+  .playback-controls-group {
+    gap: 4px;
+  }
+  #year-stepper {
+    gap: 3px;
+  }
+}
+
+/* 更窄（<=380px）：再收 2px，避免年份框被挤到换行 */
+@media (max-width: 380px) {
+  #scrubber-dock {
+    padding-left: max(22px, calc(env(safe-area-inset-left, 0px) + 22px));
+    padding-right: max(22px, calc(env(safe-area-inset-right, 0px) + 22px));
+  }
+}
