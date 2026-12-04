@@ -1,5 +1,5 @@
 /* 日本站 · 史事库日本化：清空主站中国档案（401 人物 / 110 势力 / 186 地名 / 24 关隘），
-   写入 230 位日本人物档案（倭・古墳 250 → 明治 1912），供搜索与侧栏命中。 */
+   写入 259 位日本人物档案（倭・古墳 250 → 明治 1912），供搜索与侧栏命中。 */
 (function () {
   "use strict";
   if (window.__NIHON_PEOPLE__) return;
@@ -66,8 +66,6 @@
     {key:"dogen", zh:"道元", en:"Dogen", courtesyZh:"曹洞宗 · 正法眼藏", courtesyEn:"Founder of Soto Zen in Japan", dynastyKey:"kamakura", span:[1200,1253], aliases:["道元","永平寺"], evCount:3},
     {key:"mugaku-sogen", zh:"无学祖元", en:"Mugaku Sogen", courtesyZh:"渡来禅僧 · 建长寺", courtesyEn:"Chinese Zen master in Kamakura", dynastyKey:"kamakura", span:[1226,1286], aliases:["無学祖元","建長寺"], evCount:2},
     {key:"takezaki-suena", zh:"竹崎季长", en:"Takezaki Suenaga", courtesyZh:"蒙古袭来绘词", courtesyEn:"Warrior who commissioned the Mongol scroll", dynastyKey:"kamakura", span:[1246,1314], aliases:["竹崎季長","蒙古襲来絵詞"], evCount:2},
-    {key:"godai-go", zh:"后醍醐天皇", en:"Emperor Go-Daigo", courtesyZh:"建武新政 · 南朝始祖", courtesyEn:"Emperor who began the Kenmu restoration", dynastyKey:"nanbokucho", span:[1288,1339], aliases:["後醍醐天皇","建武新政"], evCount:4},
-    {key:"gomurakami", zh:"后村上天皇", en:"Emperor Go-Murakami", courtesyZh:"吉野南朝 · 长期抗战", courtesyEn:"Southern Court emperor at Yoshino", dynastyKey:"nanbokucho", span:[1328,1368], aliases:["後村上天皇","吉野"], evCount:2},
     {key:"kusunoki-masashige", zh:"楠木正成", en:"Kusunoki Masashige", courtesyZh:"千早城 · 凑川之战", courtesyEn:"Loyalist general of the Southern Court", dynastyKey:"nanbokucho", span:[1294,1336], aliases:["楠木正成","楠公"], evCount:4},
     {key:"nitta-yoshisada", zh:"新田义贞", en:"Nitta Yoshisada", courtesyZh:"攻陷镰仓 · 南朝武将", courtesyEn:"General who took Kamakura", dynastyKey:"nanbokucho", span:[1301,1338], aliases:["新田義貞"], evCount:3},
     {key:"ashikaga-takauji", zh:"足利尊氏", en:"Ashikaga Takauji", courtesyZh:"室町幕府开创者", courtesyEn:"Founder of the Muromachi shogunate", dynastyKey:"nanbokucho", span:[1305,1358], aliases:["足利尊氏","室町幕府"], evCount:4},
@@ -92,7 +90,6 @@
     {key:"toyotomi-hideyoshi", zh:"丰臣秀吉", en:"Toyotomi Hideyoshi", courtesyZh:"关白 · 太阁 · 文禄庆长之役", courtesyEn:"Imperial regent, Korean invasions", dynastyKey:"sengoku", span:[1537,1598], aliases:["豊臣秀吉","秀吉","太閤"], evCount:6},
     {key:"tokugawa-ieyasu", zh:"德川家康", en:"Tokugawa Ieyasu", courtesyZh:"江户幕府开创者 · 关原", courtesyEn:"Founder of the Edo shogunate", dynastyKey:"sengoku", span:[1543,1616], aliases:["徳川家康","家康"], evCount:6},
     {key:"date-masamune", zh:"伊达政宗", en:"Date Masamune", courtesyZh:"独眼龙 · 奥州王", courtesyEn:"One-eyed lord of Oshu", dynastyKey:"sengoku", span:[1567,1636], aliases:["伊達政宗","独眼竜"], evCount:4},
-    {key:"chosokabe-morichika", zh:"长宗我部元亲", en:"Chosokabe Morichika", courtesyZh:"土佐 · 四国统一", courtesyEn:"Lord who unified Shikoku", dynastyKey:"sengoku", span:[1539,1599], aliases:["長宗我部元親"], evCount:3},
     {key:"shimazu-yoshihiro", zh:"岛津义弘", en:"Shimazu Yoshihiro", courtesyZh:"萨摩 · 泗川之战", courtesyEn:"Shimazu commander in Korea", dynastyKey:"sengoku", span:[1535,1619], aliases:["島津義弘"], evCount:3},
     {key:"otomo-sorin", zh:"大友宗麟", en:"Otomo Sorin", courtesyZh:"丰后 · 基督教大名", courtesyEn:"Christian daimyo of Bungo", dynastyKey:"sengoku", span:[1530,1587], aliases:["大友宗麟"], evCount:3},
     {key:"ouchi-yoshitaka", zh:"大内义隆", en:"Ouchi Yoshitaka", courtesyZh:"山口 · 西国文化", courtesyEn:"Lord of Yamaguchi, patron of arts", dynastyKey:"sengoku", span:[1507,1551], aliases:["大内義隆"], evCount:2},
@@ -188,7 +185,6 @@
     {key:"fujiwara-no-fuhito", zh:"藤原不比等", en:"Fujiwara no Fuhito", courtesyZh:"大宝律令 · 藤原氏奠基", courtesyEn:"Draftsman of the Taiho Code", dynastyKey:"asuka", span:[659,720], aliases:["藤原不比等","藤原鎌足之子"], evCount:3},
     {key:"soga-no-emishi", zh:"苏我虾夷", en:"Soga no Emishi", courtesyZh:"苏我氏专权 · 乙巳之变", courtesyEn:"Soga patriarch slain in the Isshi Incident", dynastyKey:"asuka", span:[600,645], aliases:["蘇我蝦夷"], evCount:2},
     {key:"konin", zh:"光仁天皇", en:"Emperor Konin", courtesyZh:"天智系复辟", courtesyEn:"Emperor who restored the Tenji line", dynastyKey:"nara", span:[709,782], aliases:["光仁天皇"], evCount:2},
-    {key:"kanmu", zh:"桓武天皇", en:"Emperor Kanmu", courtesyZh:"迁都平安 · 征夷", courtesyEn:"Emperor who moved the capital to Heian", dynastyKey:"nara", span:[737,806], aliases:["桓武天皇"], evCount:3},
     {key:"junna", zh:"淳和天皇", en:"Emperor Junna", courtesyZh:"嵯峨之弟 · 令外官整备", courtesyEn:"Emperor of the early Heian court", dynastyKey:"heian", span:[786,840], aliases:["淳和天皇"], evCount:2},
     {key:"ninmyo", zh:"仁明天皇", en:"Emperor Ninmyo", courtesyZh:"承和之变", courtesyEn:"Reign of the Johwa Incident", dynastyKey:"heian", span:[810,850], aliases:["仁明天皇"], evCount:2},
     {key:"montoku", zh:"文德天皇", en:"Emperor Montoku", courtesyZh:"藤原良房之外甥", courtesyEn:"Emperor under Fujiwara regency", dynastyKey:"heian", span:[827,858], aliases:["文徳天皇"], evCount:2},
@@ -206,8 +202,6 @@
     {key:"minamoto-no-yoriie", zh:"源赖家", en:"Minamoto no Yoriie", courtesyZh:"二代将军 · 比企能员之变", courtesyEn:"Second shogun of Kamakura", dynastyKey:"kamakura", span:[1182,1204], aliases:["源頼家"], evCount:2},
     {key:"hojo-tokimasa", zh:"北条时政", en:"Hojo Tokimasa", courtesyZh:"执权之始 · 伊豆北条", courtesyEn:"First regent of the Hojo", dynastyKey:"kamakura", span:[1138,1215], aliases:["北条時政"], evCount:3},
     {key:"hojo-tokiyori", zh:"北条时赖", en:"Hojo Tokiyori", courtesyZh:"引付众 · 时赖之治", courtesyEn:"Regent of the Hojo golden age", dynastyKey:"kamakura", span:[1227,1263], aliases:["北条時頼"], evCount:3},
-    {key:"hojo-tokimune", zh:"北条时宗", en:"Hojo Tokimune", courtesyZh:"文永弘安之役", courtesyEn:"Regent who repelled the Mongols", dynastyKey:"kamakura", span:[1251,1284], aliases:["北条時宗"], evCount:4},
-    {key:"hojo-takatori", zh:"北条高时", en:"Hojo Takatori", courtesyZh:"末代执权 · 幕府灭亡", courtesyEn:"Last regent of Kamakura", dynastyKey:"kamakura", span:[1303,1333], aliases:["北条高時"], evCount:2},
     {key:"go-daigo", zh:"后醍醐天皇", en:"Emperor Go-Daigo", courtesyZh:"建武新政 · 南朝", courtesyEn:"Emperor of the Southern Court", dynastyKey:"nanbokucho", span:[1288,1339], aliases:["後醍醐天皇","建武新政"], evCount:4},
     {key:"go-murakami", zh:"后村上天皇", en:"Emperor Go-Murakami", courtesyZh:"南朝中兴 · 四条畷", courtesyEn:"Southern Court emperor after Go-Daigo", dynastyKey:"nanbokucho", span:[1328,1368], aliases:["後村上天皇"], evCount:3},
     {key:"chokei", zh:"长庆天皇", en:"Emperor Chokei", courtesyZh:"南朝末期的天皇", courtesyEn:"Southern Court emperor of the late era", dynastyKey:"nanbokucho", span:[1343,1394], aliases:["長慶天皇"], evCount:2},
@@ -218,7 +212,6 @@
     {key:"tachibana-dosetsu", zh:"立花道雪", en:"Tachibana Dosetsu", courtesyZh:"雷神 · 九州名将", courtesyEn:"Kyushu commander famed for thunder", dynastyKey:"sengoku", span:[1513,1585], aliases:["立花道雪","戸次鑑連"], evCount:2},
     {key:"ryuzoji-takanobu", zh:"龙造寺隆信", en:"Ryuzoji Takanobu", courtesyZh:"肥前之熊", courtesyEn:"Warlord of Hizen", dynastyKey:"sengoku", span:[1529,1584], aliases:["龍造寺隆信","肥前の熊"], evCount:2},
     {key:"chosokabe-motochika", zh:"长宗我部元亲", en:"Chosokabe Motochika", courtesyZh:"一统四国", courtesyEn:"Warlord who unified Shikoku", dynastyKey:"sengoku", span:[1539,1599], aliases:["長宗我部元親"], evCount:3},
-    {key:"honganji-kennyo", zh:"本愿寺显如", en:"Honganji Kennyo", courtesyZh:"石山合战 · 一向一揆", courtesyEn:"Head of the Ikko sect at Ishiyama", dynastyKey:"sengoku", span:[1543,1592], aliases:["本願寺顕如","顕如"], evCount:3},
     {key:"kuroda-yoshitaka", zh:"黑田孝高", en:"Kuroda Yoshitaka", courtesyZh:"官兵卫 · 两军师", courtesyEn:"Strategist of Hideyoshi", dynastyKey:"azuchi", span:[1546,1604], aliases:["黒田孝高","黒田官兵衛","如水"], evCount:3},
     {key:"takenaka-hanbei", zh:"竹中重治", en:"Takenaka Hanbei", courtesyZh:"竹中半兵卫 · 两军师", courtesyEn:"Strategist of Hideyoshi", dynastyKey:"azuchi", span:[1544,1579], aliases:["竹中重治","竹中半兵衛"], evCount:3},
     {key:"ukita-hideie", zh:"宇喜多秀家", en:"Ukita Hideie", courtesyZh:"五大老 · 关原西军", courtesyEn:"Commander of the Western army", dynastyKey:"azuchi", span:[1572,1655], aliases:["宇喜多秀家"], evCount:2},
@@ -235,124 +228,44 @@
     {key:"tsubouchi-shoyo", zh:"坪内逍遥", en:"Tsubouchi Shoyo", courtesyZh:"小说神髓 · 新戏剧", courtesyEn:"Critic and translator of Shakespeare", dynastyKey:"meiji", span:[1859,1935], aliases:["坪内逍遥"], evCount:2},
     {key:"masaoka-shiki", zh:"正冈子规", en:"Masaoka Shiki", courtesyZh:"俳句革新 · 写生", courtesyEn:"Reformer of haiku", dynastyKey:"meiji", span:[1867,1902], aliases:["正岡子規","写生"], evCount:3},
     {key:"yosano-akiko", zh:"与谢野晶子", en:"Yosano Akiko", courtesyZh:"乱发 · 反战短歌", courtesyEn:"Poet of the romantic and anti-war verse", dynastyKey:"meiji", span:[1878,1942], aliases:["与謝野晶子","みどり児"], evCount:3},
-    {key:"okakura-tenshin", zh:"冈仓天心", en:"Okakura Tenshin", courtesyZh:"茶之书 · 亚洲是一体", courtesyEn:"Author of The Book of Tea", dynastyKey:"meiji", span:[1863,1913], aliases:["岡倉天心","茶の本"], evCount:3}
+    {key:"okakura-tenshin", zh:"冈仓天心", en:"Okakura Tenshin", courtesyZh:"茶之书 · 亚洲是一体", courtesyEn:"Author of The Book of Tea", dynastyKey:"meiji", span:[1863,1913], aliases:["岡倉天心","茶の本"], evCount:3},
+    {key:"fujiwara-no-teika", zh:"藤原定家", en:"Fujiwara no Teika", courtesyZh:"《新古今和歌集》撰者 · 小仓百人一首", courtesyEn:"Compiler of the Shin Kokinshū", dynastyKey:"kamakura", span:[1162,1241], aliases:["藤原定家","定家"], evCount:3},
+    {key:"kamo-no-chomei", zh:"鸭长明", en:"Kamo no Chōmei", courtesyZh:"《方丈记》作者 · 隐者之无常观", courtesyEn:"Author of the Hōjōki", dynastyKey:"kamakura", span:[1155,1216], aliases:["鴨長明","方丈記"], evCount:3},
+    {key:"yoshida-kenko", zh:"吉田兼好", en:"Yoshida Kenkō", courtesyZh:"《徒然草》作者 · 兼好法师", courtesyEn:"Author of the Tsurezuregusa", dynastyKey:"nanbokucho", span:[1283,1350], aliases:["吉田兼好","徒然草","兼好法師"], evCount:3},
+    {key:"taira-no-shigemori", zh:"平重盛", en:"Taira no Shigemori", courtesyZh:"平氏栋梁 · 内佐平家、外护朝廷", courtesyEn:"Eldest son of Kiyomori, the Taira conscience", dynastyKey:"heian", span:[1138,1179], aliases:["平重盛","小松殿"], evCount:3},
+    {key:"sanada-nobushige", zh:"真田信繁", en:"Sanada Nobushige (Yukimura)", courtesyZh:"真田丸 · 大坂之阵「日本一之兵」", courtesyEn:"The last hero of the Sengoku age", dynastyKey:"azuchi", span:[1567,1615], aliases:["真田信繁","真田幸村","真田丸"], evCount:3},
+    {key:"honda-tadatsugu", zh:"本多忠胜", en:"Honda Tadakatsu", courtesyZh:"德川四天王 · 蜻蛉切、生涯五十七战无伤", courtesyEn:"The peerless warrior of the Tokugawa", dynastyKey:"azuchi", span:[1548,1610], aliases:["本多忠勝","蜻蛉切"], evCount:3},
+    {key:"ii-naomasa", zh:"井伊直政", en:"Ii Naomasa", courtesyZh:"德川四天王 · 赤备、彦根藩祖", courtesyEn:"Commander of the red-clad troops", dynastyKey:"azuchi", span:[1561,1602], aliases:["井伊直政","赤备"], evCount:3},
+    {key:"naoe-kanetsugu", zh:"直江兼续", en:"Naoe Kanetsugu", courtesyZh:"上杉家老 · 「爱」字兜、直江状", courtesyEn:"Retainer of Uesugi, author of the Naoe letter", dynastyKey:"azuchi", span:[1560,1620], aliases:["直江兼続","愛の兜"], evCount:3},
+    {key:"ashikaga-yoshiaki", zh:"足利义昭", en:"Ashikaga Yoshiaki", courtesyZh:"末代室町将军 · 信长之傀儡、信长包围网", courtesyEn:"The last Muromachi shogun", dynastyKey:"azuchi", span:[1537,1597], aliases:["足利義昭"], evCount:3},
+    {key:"futabatei-shimei", zh:"二叶亭四迷", en:"Futabatei Shimei", courtesyZh:"《浮云》 · 日本近代小说的开创者", courtesyEn:"Pioneer of the modern Japanese novel", dynastyKey:"meiji", span:[1864,1909], aliases:["二葉亭四迷","浮雲"], evCount:3},
+    {key:"ozaki-koyo", zh:"尾崎红叶", en:"Ozaki Kōyō", courtesyZh:"砚友社 · 《金色夜叉》", courtesyEn:"Novelist of the Ken'yūsha circle", dynastyKey:"meiji", span:[1868,1903], aliases:["尾崎紅葉","金色夜叉"], evCount:3},
+    {key:"koda-rohan", zh:"幸田露伴", en:"Kōda Rohan", courtesyZh:"《五重塔》 · 理想主义与工匠精神", courtesyEn:"Novelist of the idealist tradition", dynastyKey:"meiji", span:[1867,1947], aliases:["幸田露伴","五重塔"], evCount:3},
+    {key:"shimazaki-toson", zh:"岛崎藤村", en:"Shimazaki Tōson", courtesyZh:"《破戒》《若菜集》 · 自然主义文学", courtesyEn:"Poet and naturalist novelist", dynastyKey:"meiji", span:[1872,1943], aliases:["島崎藤村","破戒"], evCount:3},
+    {key:"nitobe-inazo", zh:"新渡户稻造", en:"Nitobe Inazō", courtesyZh:"《武士道》 · 国际联盟事务次长", courtesyEn:"Author of Bushido", dynastyKey:"meiji", span:[1862,1933], aliases:["新渡戸稲造","武士道"], evCount:3},
+    {key:"uchimura-kanzo", zh:"内村鉴三", en:"Uchimura Kanzō", courtesyZh:"无教会主义 · 「不敬事件」", courtesyEn:"Christian thinker of non-church movement", dynastyKey:"meiji", span:[1861,1930], aliases:["内村鑑三","無教会主義"], evCount:3},
+    {key:"sanada-masayuki", zh:"真田昌幸", en:"Sanada Masayuki", courtesyZh:"表里比兴 · 上田城主", courtesyEn:"Master of survival in Shinano", dynastyKey:"azuchi", span:[1547,1611], aliases:["真田昌幸","安房守"], evCount:3},
+    {key:"hojo-ujiyasu", zh:"北条氏康", en:"Hojo Ujiyasu", courtesyZh:"小田原 · 相模之狮", courtesyEn:"Third Hojo lord, defender of Odawara", dynastyKey:"sengoku", span:[1515,1571], aliases:["北条氏康","相模の獅子"], evCount:3},
+    {key:"takeda-katsuyori", zh:"武田胜赖", en:"Takeda Katsuyori", courtesyZh:"长篠 · 甲州灭亡", courtesyEn:"Last Takeda lord", dynastyKey:"azuchi", span:[1546,1582], aliases:["武田勝頼"], evCount:3},
+    {key:"ota-dokan", zh:"太田道灌", en:"Ota Dokan", courtesyZh:"江户城筑城 · 关东管领", courtesyEn:"Builder of Edo Castle", dynastyKey:"sengoku", span:[1432,1486], aliases:["太田道灌","太田持資"], evCount:3},
+    {key:"tachibana-muneshige", zh:"立花宗茂", en:"Tachibana Muneshige", courtesyZh:"柳川 · 西国无双", courtesyEn:"Lord of Yanagawa, unmatched in the west", dynastyKey:"azuchi", span:[1567,1643], aliases:["立花宗茂","立花統虎"], evCount:3},
+    {key:"yagyu-munenori", zh:"柳生宗矩", en:"Yagyu Munenori", courtesyZh:"柳生新阴流 · 将军兵法指南", courtesyEn:"Sword master of the Tokugawa", dynastyKey:"nihon", span:[1571,1646], aliases:["柳生宗矩","柳生但馬守"], evCount:3},
+    {key:"miyamoto-musashi", zh:"宫本武藏", en:"Miyamoto Musashi", courtesyZh:"二天一流 · 五轮书", courtesyEn:"Swordsman and author of Gorin no Sho", dynastyKey:"nihon", span:[1584,1645], aliases:["宮本武蔵","新免武蔵"], evCount:3},
+    {key:"kasuga-no-tsubone", zh:"春日局", en:"Kasuga no Tsubone", courtesyZh:"大奥总管 · 家光乳母", courtesyEn:"Mistress of the Ooku", dynastyKey:"nihon", span:[1579,1643], aliases:["春日局","斎藤福"], evCount:3},
+    {key:"toyotomi-hideyori", zh:"丰臣秀赖", en:"Toyotomi Hideyori", courtesyZh:"大坂城 · 丰臣末主", courtesyEn:"Last heir of the Toyotomi", dynastyKey:"azuchi", span:[1593,1615], aliases:["豊臣秀頼"], evCount:3},
+    {key:"yodo-dono", zh:"淀殿", en:"Yodo-dono", courtesyZh:"浅井茶茶 · 大坂之母", courtesyEn:"Mother of Hideyori", dynastyKey:"azuchi", span:[1569,1615], aliases:["淀殿","浅井茶々"], evCount:3},
+    {key:"yamanaka-yukimori", zh:"山中鹿之介", en:"Yamanaka Yukimori", courtesyZh:"尼子再兴 · 月山富田城", courtesyEn:"Loyalist of the Amago", dynastyKey:"sengoku", span:[1545,1578], aliases:["山中鹿之介","山中幸盛"], evCount:3},
+    {key:"izumo-no-okuni", zh:"出云阿国", en:"Izumo no Okuni", courtesyZh:"歌舞伎之祖", courtesyEn:"Founder of Kabuki dance", dynastyKey:"azuchi", span:[1572,1613], aliases:["出雲阿国","出雲の阿国"], evCount:3},
+    {key:"kyokutei-bakin", zh:"曲亭马琴", en:"Kyokutei Bakin", courtesyZh:"南总里见八犬传", courtesyEn:"Author of Nanso Satomi Hakkenden", dynastyKey:"nihon", span:[1767,1848], aliases:["曲亭馬琴","滝沢馬琴"], evCount:3},
+    {key:"kobayashi-issa", zh:"小林一茶", en:"Kobayashi Issa", courtesyZh:"俳人 · 信浓柏原", courtesyEn:"Haiku poet of common life", dynastyKey:"nihon", span:[1763,1828], aliases:["小林一茶"], evCount:3},
+    {key:"rai-sanyo", zh:"赖山阳", en:"Rai Sanyo", courtesyZh:"日本外史 · 尊王", courtesyEn:"Historian of Nihon Gaishi", dynastyKey:"nihon", span:[1780,1832], aliases:["頼山陽"], evCount:3},
+    {key:"oshio-heihachiro", zh:"大盐平八郎", en:"Oshio Heihachiro", courtesyZh:"大坂之乱 · 阳明学者", courtesyEn:"Rebel scholar of Osaka", dynastyKey:"nihon", span:[1793,1837], aliases:["大塩平八郎"], evCount:3},
+    {key:"eto-shinpei", zh:"江藤新平", en:"Eto Shinpei", courtesyZh:"佐贺之乱 · 民法", courtesyEn:"Meiji jurist and rebel", dynastyKey:"meiji", span:[1834,1874], aliases:["江藤新平"], evCount:3},
+    {key:"miyazawa-kenji", zh:"宫泽贤治", en:"Miyazawa Kenji", courtesyZh:"银河铁道之夜", courtesyEn:"Poet of Iwate", dynastyKey:"meiji", span:[1896,1933], aliases:["宮沢賢治"], evCount:3},
+    {key:"ishikawa-takuboku", zh:"石川啄木", en:"Ishikawa Takuboku", courtesyZh:"一握之砂 · 啄木", courtesyEn:"Tanka poet of Meiji", dynastyKey:"meiji", span:[1886,1912], aliases:["石川啄木"], evCount:3},
+    {key:"mamiya-rinzo", zh:"间宫林藏", en:"Mamiya Rinzo", courtesyZh:"库页岛探险 · 东鞑纪行", courtesyEn:"Explorer of Sakhalin", dynastyKey:"nihon", span:[1780,1844], aliases:["間宮林蔵"], evCount:3},
+    {key:"kujo-kanezane", zh:"九条兼实", en:"Kujo Kanezane", courtesyZh:"玉叶 · 摄政兼实", courtesyEn:"Regent and chronicler", dynastyKey:"kamakura", span:[1149,1207], aliases:["九條兼實"], evCount:3}
   ];
-
-  // —— 搜索索引所需数据：势力档案 + 令制国/府县地名表（由快照聚合）——
-  var S2T = {"戸":"户","島":"岛","黒":"黑","広":"广","沢":"泽","豊":"丰","徳":"德","慶":"庆","長":"长","門":"门","岡":"冈","內":"内","嶋":"岛","縄":"绳","総":"总","鉄":"铁","県":"县","戦":"战","姫":"姬","稲":"稻","駿":"骏","濃":"浓","備":"备","摂":"摄","薩":"萨","筑":"筑","芸":"艺","児":"儿","島":"岛","岐":"岐","斐":"斐","陸":"陆","奥":"奥","紀":"纪","伊":"伊","勢":"势","若":"若","狭":"狭","河":"河","越":"越","佐":"佐","渡":"渡","磐":"磐","城":"城","常":"常","武":"武","相":"相","安":"安","上":"上","下":"下","野":"野","尾":"尾","参":"参","美":"美","因":"因","伯":"伯","石":"石","吉":"吉","淡":"淡","阿":"阿","讃":"赞","伊予":"伊予","土":"土","日":"日","肥":"肥","豊":"丰","対":"对","壱":"壹","播":"播","東":"东","張":"张","蔵":"藏","藏":"藏","賀":"贺","關":"关","県":"县","縣":"县","廣":"广","広":"广","龍":"龙","馬":"马","鳥":"鸟","龜":"龟","齋":"斋","齊":"齐","織":"织","戰":"战","戦":"战","彥":"彦","彦":"彦","濱":"滨","浜":"滨","邊":"边","國":"国","圖":"图","會":"会","來":"来","倉":"仓","後":"后","樂":"乐","榮":"荣","營":"营","權":"权","歲":"岁","齣":"出","豐":"丰","豊":"丰","島":"岛","嶋":"岛","續":"续","續":"续","絲":"丝","兩":"两","劍":"剑","劍":"剑","氣":"气","氣":"气","無":"无","無":"无","萬":"万","萬":"万","與":"与","與":"与","亞":"亚","亞":"亚","產":"产","產":"产","彥":"彦","鹽":"盐","鹽":"盐","戶":"户","戸":"户","鄉":"乡","鄉":"乡","總":"总","総":"总","對":"对","對":"对","雜":"杂","雜":"杂","寬":"宽","寬":"宽","寶":"宝","寶":"宝","實":"实","實":"实","寫":"写","寫":"写","澤":"泽","沢":"泽","澤":"泽","驛":"驿","鐵":"铁","鉄":"铁","銀":"银","銀":"银","銅":"铜","銅":"铜","錢":"钱","錢":"钱","戰":"战","峽":"峡","峽":"峡","嶼":"屿","嶼":"屿","灣":"湾","灣":"湾","覺":"觉","覺":"觉","學":"学","學":"学","數":"数","數":"数","曆":"历","歷":"历","曆":"历"};
-  function hans(s) { return String(s || "").replace(/[\u3400-\u9fff]/g, function (c) { return S2T[c] || c; }); }
-  function centroid(shape) {
-    try {
-      var g = shape && (shape.geometry || shape);
-      if (!g) return null;
-      var rings = g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? g.coordinates.map(function (c) { return c[0]; }) : null;
-      if (!rings) return null;
-      var best = null, bestN = 0;
-      rings.forEach(function (r) { if (r && r.length > bestN) { bestN = r.length; best = r; } });
-      if (!best) return null;
-      var sx = 0, sy = 0, n = 0;
-      best.forEach(function (pt) { if (pt && pt.length >= 2) { sx += pt[0]; sy += pt[1]; n++; } });
-      return n ? [sx / n, sy / n] : null;
-    } catch (e) { return null; }
-  }
-
-  function anchorOf(p) { return (p && Array.isArray(p.anchor)) ? p.anchor : (p && Array.isArray(p.center) ? p.center : centroid(p.shape)); }
-
-  function buildPolityProfiles() {
-    var D = window.DYNASTY_DATA || [];
-    var snaps = window.ATLAS_SNAPSHOTS || {};
-    var EN = window.__NIHON_EN_MAP__ || {};
-    var byBase = {}, order = [];
-    function dynOf(k) {
-      for (var i = 0; i < D.length; i++) if (k.indexOf("_" + D[i].key + "_") >= 0) return D[i];
-      return null;
-    }
-    Object.keys(snaps).forEach(function (k) {
-      var s = snaps[k];
-      if (!s || !Array.isArray(s.polities)) return;
-      var d = dynOf(k); if (!d) return;
-      s.polities.forEach(function (p) {
-        var t = (p.title || "").trim();
-        if (!t || p.role === "kuni" || p.role === "prefecture") return;
-        var base = t.replace(/（[^）]*）/g, "").replace(/\([^)]*\)/g, "").trim();
-        var b = byBase[base];
-        if (!b) { b = byBase[base] = { zh: base, titles: [], from: d.fromYear, to: d.toYear, seatZh: d.seat || "" }; order.push(base); }
-        [t, base, hans(t), hans(base)].forEach(function (x) { if (x && b.titles.indexOf(x) < 0) b.titles.push(x); });
-        b.from = Math.min(b.from, d.fromYear);
-        b.to = Math.max(b.to, d.toYear);
-      });
-    });
-    return order.map(function (k, i) {
-      var b = byBase[k];
-      return { key: "nihon-polity-" + (i + 1), zh: b.zh, en: EN[b.zh] || EN[hans(b.zh)] || "", titles: b.titles, aliases: [], from: b.from, to: b.to, seatZh: b.seatZh, seatEn: "" };
-    });
-  }
-
-  function buildGazetteer() {
-    var snaps = window.ATLAS_SNAPSHOTS || {};
-    var seen = {}, out = [];
-    function put(t, c, role) {
-      t = (t || '').trim();
-      if (!t || !c || seen[t]) return;
-      seen[t] = 1;
-      var alias = [hans(t)];
-      out.push({ name: t, kind: role || 'kuni', aliases: alias, asciiAliases: [], modern: '', coord: c, zoom: 2.2 });
-    }
-    Object.keys(snaps).forEach(function (k) {
-      var s = snaps[k]; if (!s) return;
-      (s.polities || []).forEach(function (p) { if (p && (p.role === 'kuni' || p.role === 'prefecture')) put(p.title, anchorOf(p), p.role); });
-      (s.prefectures || []).forEach(function (p) { put(p.title, anchorOf(p), 'prefecture'); });
-    });
-    return out;
-  }
-
-
-  // —— 由史事反推人物轨迹点，供「人物年表」与搜索结果点选使用 ——
-  function enrichPersonStops() {
-    var D = window.DYNASTY_DATA || [], lore = window.ATLAS_LORE_DATA || {}, EN = window.__NIHON_EN_MAP__ || {};
-    var gaz = lore.PLACE_GAZETTEER || [], siteCoord = {};
-    gaz.forEach(function (g) { if (g && g.name && g.coord) siteCoord[g.name] = g.coord; });
-    function coordOf(site, d, m) {
-      if (m && Array.isArray(m.coord)) return m.coord;
-      if (site && siteCoord[site]) return siteCoord[site];
-      if (d && d.seat) {
-        var s = String(d.seat).split(/[（(]/)[0].trim();
-        if (siteCoord[s]) return siteCoord[s];
-      }
-      return [137.8, 36.2];
-    }
-    (lore.PERSON_PROFILES || []).forEach(function (p) {
-      if (Array.isArray(p.stops) && p.stops.length) return;
-      var d = D.filter(function (x) { return x.key === p.dynastyKey; })[0] || D[0] || {};
-      var from = (p.span && p.span[0]) || d.fromYear || 700;
-      var to = (p.span && p.span[1]) || d.toYear || 1868;
-      var keys = [p.zh].concat(p.titles || [], p.aliases || []).filter(Boolean);
-      var hits = [];
-      D.forEach(function (x) {
-        (x.milestones || []).forEach(function (m) {
-          var h = String(m.headline || '');
-          for (var i = 0; i < keys.length; i++) {
-            var k = keys[i];
-            if (k && k.length >= 2 && h.indexOf(k) >= 0) { hits.push({ m: m, d: x }); break; }
-          }
-        });
-      });
-      hits.sort(function (a, b) { return a.m.year - b.m.year; });
-      var stops = hits.slice(0, 4).map(function (h) {
-        var m = h.m, site = m.site || '';
-        return { year: m.year, coord: coordOf(site, h.d, m), ancientZh: site || p.zh, modernZh: '',
-                 titleZh: m.headline || p.zh, titleEn: m.headlineEn || '', descZh: m.summary || '', descEn: m.summaryEn || '', en: EN[site] || '' };
-      });
-      if (!stops.length) {
-        var seat = d.seat ? String(d.seat).split(/[（(]/)[0].trim() : '日本';
-        stops = [{ year: Math.round((Number(from) + Number(to)) / 2), coord: coordOf(seat, d, null),
-                   ancientZh: seat, modernZh: '', titleZh: p.courtesyZh ? p.zh + ' · ' + p.courtesyZh : p.zh,
-                   titleEn: p.en || '', descZh: '', descEn: '', en: p.en || '' }];
-      }
-      p.stops = stops;
-      p.evCount = Math.max(p.evCount || 0, stops.length);
-    });
-  }
 
   function apply() {
     var D = window.ATLAS_LORE_DATA;
@@ -362,15 +275,10 @@
               courtesyEn:p.courtesyEn, dynastyKey:p.dynastyKey, span:p.span,
               aliases:p.aliases || [], evCount:p.evCount || 2};
     });
-    D.CHUNQIU_POLITY_PLACES = {};  // 中国诸侯地名表，日本站无对应
+    D.CHUNQIU_POLITY_PLACES = [];  // 中国诸侯地名表，日本站无对应；必须为空数组，内核按数组迭代
     D.STRATEGIC_PASSES = [];
-    D.PLACE_GAZETTEER = buildGazetteer();  // 令制国 85 + 明治 47 县，供地名检索
-        D.POLITY_PROFILES = buildPolityProfiles();
-    enrichPersonStops();
-  window.ATLAS_LORE_DETAIL_LOADED = true;
-  if (!Array.isArray(D.PLACE_LANDMARK_EVENTS)) D.PLACE_LANDMARK_EVENTS = [];
-  if (!D.PLACE_LANDMARK_EVENTS.length) D.PLACE_LANDMARK_EVENTS.push({ zh: "平安京", en: "Heian-kyo", dynastyKey: "heian", year: 794, site: "平安京", coord: [135.81, 35.01], remark: "桓武天皇迁都" });
-
+    D.PLACE_GAZETTEER = [];   // 同上：内核 for..of 迭代，{} 会抛错
+    D.POLITY_PROFILES = [];   // 同上
     if (window.__NIHON_PEOPLE_STATS) window.__NIHON_PEOPLE_STATS.n = P.length;
     else window.__NIHON_PEOPLE_STATS = {n: P.length};
     return true;

@@ -15,11 +15,15 @@
 
   var MEIJI_KEEP = ["北海道","青森","岩手","宮城","宫城","秋田","山形","新潟","新泻","長野","长野","石川","静岡","静冈","愛知","爱知","広島","广岛","岡山","冈山","福岡","福冈","熊本","鹿児島","鹿儿岛","東京","东京","大阪","京都"];
 
+  /* 指纹必须同时含数据坐标与实屏位置：镜头过渡结束后标签实际位置变了，
+     只按 data-x 判断会漏重算，留着过渡中途算出来的错误避让结果。 */
   function sig(labels, sets) {
     var s = labels.length + "|" + sets.length + "|";
     var step = Math.max(1, Math.floor(labels.length / 6));
     for (var i = 0; i < labels.length; i += step) {
-      s += (labels[i].getAttribute("data-x") || "") + "," + (labels[i].getAttribute("data-y") || "") + ";";
+      var r = labels[i].getBoundingClientRect();
+      s += (labels[i].getAttribute("data-x") || "") + "," + (labels[i].getAttribute("data-y") || "") +
+           "," + Math.round(r.left) + "," + Math.round(r.top) + ";";
     }
     return s;
   }
@@ -96,17 +100,19 @@
     var svg = document.getElementById("atlas-svg");
     var zoomed = !!(svg && svg.classList.contains("is-zoomed-cities"));
     var lg = ensureLeaderLayer(grp);
-    var dense = grp.querySelectorAll("path.polity-shape").length >= 20;
-    var md = elite ? DENSE_DIST : MIN_DIST;
+    /* 日本站禁用「平移+引线」：镜头过渡中字号会重排，平移基准与实际排版打架，
+       结果是把标签挪回旧位置、压得更乱。一律「冲突即隐藏，hover 再显形」。 */
+    var dense = false;
+    /* 明治 47 县帧（44–52 个）走白名单；幕藩大图（18–40 个）加大留白 */
+    var elite = labels.length >= 44 && labels.length <= 52 && !zoomed;
+    var midBand = labels.length >= 18 && labels.length <= 40 && !zoomed;
     /* 英文罗马字标签更宽，需要更大间距；日文汉字更紧凑可略收 */
     var _lg = document.documentElement.lang || "";
-    if (_lg === "en") { md = elite ? DENSE_DIST + 9 : MIN_DIST + 11; }
     /* 英文罗马字更宽：国府与国名的判交水平/垂直留白加倍，避免相邻词粘连 */
     var spX = _lg === "en" ? 7 : 3, spY = _lg === "en" ? 4 : 2;
     /* 政治势力版：polity 数量少、标签大，国府判交留白加倍 */
     if (labels.length <= 30) { spX = _lg === "en" ? 9 : 6; spY = _lg === "en" ? 6 : 4; }
-    var pad = elite ? 6 : (labels.length <= 30 ? (_lg === "en" ? 20 : 13) : 4);
-    var elite = labels.length >= 44 && labels.length <= 52 && !zoomed;
+    var pad = elite ? 6 : (midBand ? 9 : (labels.length <= 30 ? (_lg === "en" ? 20 : 13) : 4));
     var ctm = svg && svg.getScreenCTM ? svg.getScreenCTM() : null;
 
     var kept = [];
@@ -133,14 +139,41 @@
       return false;
     }
 
-    for (var i = 0; i < labels.length; i++) {
-      var el = labels[i];
-      var baseT = el.getAttribute("data-base-t");
-      if (baseT) el.setAttribute("transform", baseT);
-      el.style.visibility = "";
-      el.classList.remove("is-label-culled");
-      var r = el.getBoundingClientRect();
-      if (!r.width || !r.height) { hide(el); continue; }
+    /* 人物轨迹编号（① ② …）、人物钉与里程碑点是当前视图主角：
+       先占位，藩名 / 国府必须绕开，不许压上去。 */
+    var PRI = ["#grp-journey text", "#grp-person-pins text", "#grp-milestones text"];
+    for (var pi = 0; pi < PRI.length; pi++) {
+      var pn = document.querySelectorAll(PRI[pi]);
+      for (var pj = 0; pj < pn.length; pj++) {
+        var pe = pn[pj], pcs = getComputedStyle(pe);
+        if (pcs.visibility === "hidden" || pcs.display === "none" || parseFloat(pcs.opacity) < 0.3) continue;
+        var pr = pe.getBoundingClientRect();
+        if (pr.width > 2 && pr.height > 2) {
+          kept.push([pr.left + pr.width / 2, pr.top + pr.height / 2, pr.width, pr.height]);
+        }
+      }
+    }
+
+    /* 复位并预取实屏矩形，再按「离画面中心近者优先」排序：
+       边缘小藩先让位，中间的国名/大藩留下 —— 避免 DOM 顺序决定谁被藏。 */
+    var items = [], i0, e0, r0;
+    for (i0 = 0; i0 < labels.length; i0++) {
+      e0 = labels[i0];
+      e0.style.visibility = "";
+      e0.classList.remove("is-label-culled");
+      r0 = e0.getBoundingClientRect();
+      if (!r0.width || !r0.height) { hide(e0); continue; }
+      items.push([e0, r0]);
+    }
+    var vcx = window.innerWidth / 2, vcy = window.innerHeight / 2;
+    items.sort(function (a, b) {
+      var ax2 = a[1].left + a[1].width / 2 - vcx, ay2 = a[1].top + a[1].height / 2 - vcy;
+      var bx2 = b[1].left + b[1].width / 2 - vcx, by2 = b[1].top + b[1].height / 2 - vcy;
+      return (ax2 * ax2 + ay2 * ay2) - (bx2 * bx2 + by2 * by2);
+    });
+
+    for (var i = 0; i < items.length; i++) {
+      var el = items[i][0], r = items[i][1];
       if (inObstacle(r)) { hide(el); continue; }
       var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       if (elite) {
@@ -164,8 +197,6 @@
     /* 国府 / 港：整岛视距下只留不与国名冲突的，其余隐藏（zoom 后全显） */
     for (var j = 0; j < sets.length; j++) {
       var st = sets[j];
-      var bt = st.getAttribute("data-base-t");
-      if (bt) st.setAttribute("transform", bt);
       st.style.visibility = "";
       st.classList.remove("is-label-culled");
       if (zoomed) continue;
@@ -200,7 +231,23 @@
     if (app.__labelCullPatched) return;
     app.__labelCullPatched = true;
     var orig = app._applyCamera;
-    app._applyCamera = function () { lastSig = ""; return orig.apply(app, arguments); };
+    app._applyCamera = function () {
+      lastSig = "";
+      var ret = orig.apply(app, arguments);
+      /* 镜头是 CSS 过渡，700ms 轮询会抓到中间态；过渡结束后必须再算一次 */
+      setTimeout(function () { lastSig = ""; cull(); }, 620);
+      return ret;
+    };
+    /* 字号/标签等比缩放发生在镜头之后，重排完必须重算，否则用旧 rect 判交 */
+    var origTy = app._rescaleSvgTypography;
+    if (typeof origTy === "function") {
+      app._rescaleSvgTypography = function () {
+        var r2 = origTy.apply(app, arguments);
+        lastSig = "";
+        setTimeout(cull, 90);
+        return r2;
+      };
+    }
   }
 
   var iv = setInterval(function () {

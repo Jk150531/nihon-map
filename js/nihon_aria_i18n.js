@@ -92,7 +92,15 @@
       for (var k = 0; k < ATTRS.length; k++) {
         var a = ATTRS[k], v = el.getAttribute(a);
         if (!v) continue;
-        if (el.getAttribute("data-i18n-src-" + a) === v) continue;   // 同一英文源不重复匹配
+        var src = el.getAttribute("data-i18n-src-" + a);
+        /* app 会把 title/aria-label 重新写回英文（时间轴把手、播放键随镜头/播放状态刷新）。
+           已译过的元素发现当前值等于英文源时，直接重译，不要跳过。 */
+        if (src === v) {
+          for (var j0 = 0; j0 < T.length; j0++) {
+            if (T[j0][0].test(v)) { el.setAttribute(a, T[j0][1]); break; }
+          }
+          continue;
+        }
         for (var j = 0; j < T.length; j++) {
           if (T[j][0].test(v)) {
             el.setAttribute("data-i18n-src-" + a, v);
