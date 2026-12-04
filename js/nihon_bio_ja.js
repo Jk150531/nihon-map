@@ -75,7 +75,7 @@
     var s = str;
     try {
       var C = window.ZH_HANT_CONV;
-      if (C && typeof C.toHant === "function") s = C.toHant(s);
+      /* ja: no S->T */
     } catch (e) {}
     if (SHIN_RE) s = s.replace(SHIN_RE, function (ch) { return SHIN[ch] || ch; });
     s = s.replace(/迁/g, "遷");
@@ -202,9 +202,7 @@
   function hantShin(s) {
     if (!s) return s;
     try {
-      if (window.ZH_HANT_CONV && typeof window.ZH_HANT_CONV.toHant === "function") {
-        s = window.ZH_HANT_CONV.toHant(s);
-      }
+      /* ja: no S->T */
     } catch (e) {}
     if (SHIN_RE) s = s.replace(SHIN_RE, function (ch) { return SHIN[ch] || ch; });
     /* zh_hant の逆写像で「遷」が簡体へ戻るのを防ぐ（変換後に確定） */

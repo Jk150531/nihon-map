@@ -33,6 +33,10 @@
     "冈": "岡", "滨": "浜", "盐": "塩", "显": "顕", "严": "厳", "对": "対",
     "观": "観", "银": "銀", "钱": "銭", "铁": "鉄", "馆": "館", "边": "辺",
     "达": "達", "稻": "稲", "圣": "聖", "谦": "謙", "时": "時", "镜": "鏡",
+    "來": "来", "舊": "旧", "斷": "断", "奧": "奥", "晉": "晋", "傳": "伝",
+    "權": "権", "繪": "絵", "為": "為", "獨": "独", "廣": "広", "藝": "芸",
+    "苏": "蘇", "马": "馬", "虾": "蝦", "垦": "墾", "阶": "階", "让": "譲",
+    "变": "変", "边": "辺", "检": "検", "验": "験", "权": "権",
     "称": "称", "宪": "憲", "设": "設", "战": "戦", "涩": "渋", "韩": "韓"
   };
   var CH_RE = new RegExp("[" + Object.keys(CH).join("") + "]", "g");
@@ -41,7 +45,7 @@
   /* 語句レベル：中文の言い回し → 日本語 */
   var PHRASE = [
     [/历史行政区画の模式図/g, "歴史的な行政区画の模式図"],
-    [/現代參照/g, "現代参照"],
+    [/現代参照/g, "現代参照"],
     [/現代参照/g, "現代参照"],
     [/观应/g, "観応"],
     [/應永/g, "応永"],
@@ -60,7 +64,20 @@
     [/図例/g, "凡例"], [/Legend ▴/g, "凡例 ▴"], [/Legend/g, "凡例"],
     [/Chronicle\s*\(/g, "編年 ("], [/Strategic Passes/g, "主要な山城・関所"],
     [/Stage (\d+)\/(\d+)/g, "第 $1／$2 期"],
-    [/參考/g, "参考"], [/現代參照/g, "現代参照"], [/现代參照/g, "現代参照"],
+    [/Key cities:/g, "主な都市："], [/Major events:/g, "主な出来事:"],
+    [/史书原文与白话对读/g, "史書原文（漢文）"],
+    [/切换语言 \/ Switch language/g, "言語を切り替え"],
+    [/切换至简体中文 \/ Switch to Simplified Chinese/g, "簡体字中国語に切り替え"],
+    [/铁路站线（日本站暂不启用）/g, "鉄道駅・路線（日本では未使用）"],
+    [/^为(.+?)所弑$/g, "$1に弑される"],
+    [/^即位(.+?)宫$/g, "$1で即位"],
+    [/^崩于(.+?)宫$/g, "$1で崩御"],
+    [/^(.+?)后让位于(.+)$/g, "$1の後、$2に譲位"],
+    [/^遣唐使自(.+?)出发$/g, "遣唐使が$1を出発"],
+    [/制定冠位十二阶/g, "冠位十二階を定める"],
+    [/崇佛排佛|崇佛废佛/g, "崇仏か排仏か"],
+    [/专擅朝政/g, "朝政を専断する"],
+    [/参考/g, "参考"], [/現代参照/g, "現代参照"], [/现代参照/g, "現代参照"],
     [/欧洲/g, "欧州"],
     [/— 金村執政、遣使百済割任那四県/g, "— 金村が執政し、百済へ任那四県を割譲"],
     [/京都（山城）\s*·\s*各領主は自国の拠点に/g, "京都（山城）・各領主は自国の拠点に"],
@@ -68,6 +85,8 @@
   ];
 
   /* ---------- 1.6 断代帧（ATLAS_SNAPSHOTS）の見出しと解説 ---------- */
+  window.__NIHON_SUM_JA__ = SUMMARY_JA;
+
   var FRAMES_JA = {
     "s_wa_350": ["古墳中期・邪馬台国と諸国の国造", "弥生末から古墳中期まで、列島はまだ一つの支配者を持たなかった。畿内で大和の勢力が台頭し、吉備・出雲・筑紫・毛野の国造が並び立つ。東国と北陸の多くはまだ服していない。"],
     "s_wa_530": ["雄略朝・氏姓制度", "五世紀、大和朝廷は氏姓を整え、畿内と東海が次第に帰附した。吉備・出雲・筑紫には地方勢力が残り、東北の蝦夷はまだ版図に入っていない。"],
@@ -289,7 +308,7 @@
     [/奧州/g, "奥州"],
     [/桶狹間/g, "桶狭間"],
     [/彌生/g, "弥生"],
-    [/參照/g, "参照"]
+    [/参照/g, "参照"]
   ];
 
   /* ---------- 3. 画面字句 ---------- */
@@ -317,7 +336,7 @@
      "地形の陰影は AWS Open Data Terrain Tiles（SRTM／GMTED2010／ETOPO の合成）によります。境界はすべて史籍に基づく示意図であり、権威ある測量の根拠にはなりません。"],
     ["地形暈渲拠 AWS Open Data Terrain Tiles（SRTM / GMTED2010 / ETOPO 合成）。所有辺界均為拠史籍的示意性復原、不可用作権威或測絵依拠。",
      "地形の陰影は AWS Open Data Terrain Tiles（SRTM／GMTED2010／ETOPO の合成）によります。境界はすべて史籍に基づく示意図であり、権威ある測量の根拠にはなりません。"],
-    ["本站為独立的日本歴史地図項目、代碼框架參考 DeanChensj / jiangshan-map（GNU GPL-3.0）並以 GPL-3.0 発布；日本令制国界与旧郡資料來自『旧国・旧郡境界データセット』（CODH 製作）「幕末明治地勢地図境界データ」（人間文化研究機構 製作）を加工、以 CC BY-NC 4.0 提供、署名保留於頁脚；商業使用須另行取得人間文化研究機構授権。地形高程取自 AWS Open Data Terrain Tiles。",
+    ["本站為独立的日本歴史地図項目、代碼框架参考 DeanChensj / jiangshan-map（GNU GPL-3.0）並以 GPL-3.0 発布；日本令制国界与旧郡資料來自『旧国・旧郡境界データセット』（CODH 製作）「幕末明治地勢地図境界データ」（人間文化研究機構 製作）を加工、以 CC BY-NC 4.0 提供、署名保留於頁脚；商業使用須另行取得人間文化研究機構授権。地形高程取自 AWS Open Data Terrain Tiles。",
      "本サイトは独立した日本歴史地図のプロジェクトです。コードの骨組みは DeanChensj / jiangshan-map（GNU GPL-3.0）を参考にし、GPL-3.0 で公開しています。令制国の境界と旧郡のデータは『旧国・旧郡境界データセット』（CODH 作成）と「幕末明治地勢地図境界データ」（人間文化研究機構 作成）を加工したもので、CC BY-NC 4.0 で提供し、出典表示をフッターに掲げています。商用利用は人間文化研究機構の許諾を別途得る必要があります。地形の標高は AWS Open Data Terrain Tiles によります。"],
     ["历史行政区画の模式図", "歴史的な行政区画の模式図"],
     ["現代の測量境界ではありません", "現代の測量境界ではありません"],
@@ -420,14 +439,29 @@
 
   var ATTRS = ["title", "aria-label", "placeholder", "alt", "data-tip"];
 
+  function hideZhRaw() {
+    if (LOCALE !== "ja") return;
+    var box = document.getElementById("bio-quote") || document.getElementById("quote-panel");
+    if (box && box.style.display !== "none") box.style.display = "none";
+    var nodes = document.querySelectorAll(".bio-quote, .quote-zh, .quote-baihua, .biography-long");
+    for (var i = 0; i < nodes.length; i++) nodes[i].style.display = "none";
+  }
+
   function sweep(root) {
+    hideZhRaw();
     if (!root) return;
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
     var nodes = [], n;
     while ((n = walker.nextNode())) nodes.push(n);
     for (var i = 0; i < nodes.length; i++) {
       var t = nodes[i].nodeValue;
-      if (!t || t.length > 800) continue;
+      if (!t || t.length > 4000) continue;
+      if (/本站[為是为][独獨]立/.test(t)) { nodes[i].nodeValue = FOOT_A; continue; }
+      if (/地形[暈晕]渲/.test(t)) { nodes[i].nodeValue = FOOT_B; continue; }
+      if (/^Interactive timeline atlas/.test(t)) { nodes[i].nodeValue = "日本史を時代ごとにたどるインタラクティブ地図。弥生・古墳から明治まで十の断代を、令制国と主要都市で描く。"; continue; }
+      if (/^\d+\. Historical Dynasties/.test(t)) { nodes[i].nodeValue = "1. 時代区分と領域の一覧"; continue; }
+      if (/^\d+\. Person Chronicles/.test(t)) { nodes[i].nodeValue = "2. 人物略伝と人生の道筋"; continue; }
+      if (/^\d+\. \d+ Strategic/.test(t)) { nodes[i].nodeValue = "3. 主要な山城・関所二十か所"; continue; }
       if (!/[\u4e00-\u9fffA-Za-z]/.test(t)) continue;
       var v = conv(t);
       if (v !== t) nodes[i].nodeValue = v;
@@ -446,6 +480,9 @@
   /* ---------- 6.6 フッターの免責・ライセンス段落 ---------- */
   var FOOT_A = "本サイトは独立した日本歴史地図のプロジェクトです。コードの骨組みは DeanChensj / jiangshan-map（GNU GPL-3.0）を参考にし、GPL-3.0 で公開しています。令制国の境界と旧郡のデータは『旧国・旧郡境界データセット』（CODH 作成）と「幕末明治地勢地図境界データ」（人間文化研究機構 作成）を加工したもので、CC BY-NC 4.0 で提供し、出典表示をフッターに掲げています。商用利用は人間文化研究機構の許諾を別途得る必要があります。地形の標高は AWS Open Data Terrain Tiles によります。";
   var FOOT_B = "地形の陰影は AWS Open Data Terrain Tiles（SRTM／GMTED2010／ETOPO の合成）によります。境界はすべて史籍に基づく示意図であり、権威ある測量の根拠にはなりません。";
+
+  var FOOT_A = "本サイトは、日本歴史地図をつくる独立のプロジェクトです。コードの骨組みは DeanChensj / jiangshan-map（GNU GPL-3.0）を参考にし、GPL-3.0 で公開しています。令制国の境界と旧郡のデータは『旧国・旧郡境界データセット』（CODH 作成）と「幕末明治地勢地図境界データ」（人間文化研究機構 作成）を加工したもので、CC BY-NC 4.0 で提供し、出典をフッターに掲げています。商用利用には人間文化研究機構の許諾が別途必要です。地形の標高は AWS Open Data Terrain Tiles によります。";
+  var FOOT_B = "地形の陰影は AWS Open Data Terrain Tiles（SRTM／GMTED2010／ETOPO の合成）によります。境界はいずれも史籍に基づく示意図であり、測量の権威ある根拠にはなりません。";
 
   function fixFoot() {
     var ps = document.querySelectorAll("#txt-disclaimer, .disclaimer-box p, footer p, .site-footer p");
@@ -564,6 +601,64 @@
     try { syncCard(); } catch (e) {}
     sweep(document.body);
   }
+
+  var EXACT = {
+    "地形・現代参照": "地形・現代参照",
+    "地形・现代参照": "地形・現代参照",
+    "地形・现代参照": "地形・現代参照",
+    "切换语言 / Switch language": "言語を切り替え",
+    "切换至简体中文 / Switch to Simplified Chinese": "簡体字中国語に切り替え",
+    "语言 / Language / 言語": "言語",
+    "铁路站线（日本站暂不启用）": "鉄道駅・路線（日本では未使用）",
+    "史书原文与白话对读": "史書原文（漢文）",
+    "Admin Divisions": "行政区画",
+    "Map Pinpoint": "地点を表示"
+  };
+
+  function fixExact() {
+    if (!isJa()) return;
+    var els = document.querySelectorAll("body *");
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (e.children && e.children.length) continue;
+      var t = (e.textContent || "").replace(/\s+/g, " ").trim();
+      if (EXACT[t]) e.textContent = EXACT[t];
+    }
+    var attrs = document.querySelectorAll("[title],[aria-label]");
+    for (var j = 0; j < attrs.length; j++) {
+      ["title", "aria-label"].forEach(function (a) {
+        var v = attrs[j].getAttribute(a);
+        if (v && EXACT[v.trim()]) attrs[j].setAttribute(a, EXACT[v.trim()]);
+      });
+    }
+  }
+
+  function fixBioDom() {
+    if (!isJa()) return;
+    var ul = document.getElementById("bio-list");
+    if (!ul) return;
+    var lis = ul.querySelectorAll("li");
+    for (var i = 0; i < lis.length; i++) {
+      var nm = lis[i].querySelector(".bio-name");
+      if (nm && nm.textContent) {
+        var v = conv(nm.textContent);
+        if (v !== nm.textContent) nm.textContent = v;
+      }
+      var tt = lis[i].getAttribute("title");
+      if (tt) {
+        var v2 = conv(tt);
+        if (v2 !== tt) lis[i].setAttribute("title", v2);
+      }
+    }
+  }
+
+  function latePass() {
+    if (!isJa()) return;
+    try { fixExact(); } catch (e) {}
+    try { fixBioDom(); } catch (e) {}
+  }
+  setTimeout(function () { latePass(); setInterval(latePass, 1200); }, 300);
+  setInterval(function () { try { sweep(document.body); } catch (e) {} }, 1700);
 
   var pending = null;
   function schedule() {
