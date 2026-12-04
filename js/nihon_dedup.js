@@ -97,7 +97,7 @@
   var iv = setInterval(function () {
     tries++;
     if (run() && tries > 6) clearInterval(iv);
-    if (tries > 800) clearInterval(iv);
+    if (tries > 1600) clearInterval(iv);
   }, 50);
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", run, { once: true });
