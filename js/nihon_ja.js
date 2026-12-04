@@ -37,6 +37,18 @@
         el.textContent = tx.replace(/\s*Stage\s*(\d+)\s*\/\s*(\d+)/g, " · 第 $1/$2 期");
       }
     }
+    // 日文模式：辞書に無い HTML 直書きボタン（再描画で中国語へ戻るもの）
+    var rb = document.getElementById("lbl-reset-camera");
+    if (rb && rb.textContent !== "視点を戻す") rb.textContent = "視点を戻す";
+    var rBtn = document.getElementById("act-reset-camera");
+    if (rBtn && rBtn.title !== "視点を戻す") rBtn.title = "視点を戻す";
+    var tp = document.getElementById("lbl-toggle-pane");
+    if (tp && tp.textContent !== "全図") tp.textContent = "全図";
+    var tBtn = document.getElementById("act-toggle-pane");
+    if (tBtn) {
+      var tt = "編年側欄を畳む・開く（全画面）";
+      if (tBtn.title !== tt) { tBtn.title = tt; tBtn.setAttribute("aria-label", "編年側欄を畳む・開く"); }
+    }
   }
   setInterval(fixHint, 900);
   setInterval(function () {
@@ -158,6 +170,7 @@
       if (actMusic) actMusic.title = "雅楽を再生 / 停止（笙・篳篥・龍笛・尺八・箏・三味線・太鼓、全十二曲）";
       var lblPoem = document.getElementById("lbl-poem-quiz");
       if (lblPoem) lblPoem.textContent = "俳句つなぎ";
+      fixHint();
     }
     var sup = document.querySelector("details.disclaimer-box summary");
     var disc = document.getElementById("txt-disclaimer");
