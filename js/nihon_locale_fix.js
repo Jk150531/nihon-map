@@ -59,7 +59,7 @@
     var box = document.createElement("div");
     box.id = "locale-menu";
     box.setAttribute("data-fallback", "1");
-    var items = [["zh", "简体中文"], ["en", "English"], ["ja", "日本語"]];
+    var items = [["ja", "日本語"], ["en", "English"], ["zh", "简体中文"]];
     for (var i = 0; i < items.length; i++) {
       (function (code, name) {
         var row = document.createElement("button");

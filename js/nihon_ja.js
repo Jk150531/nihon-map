@@ -3,7 +3,7 @@
    辞書は window.JA_LOCALE（js/i18n_ja.js で定義）。 */
 (function () {
   "use strict";
-  var MODES = ["zh", "en", "ja"];
+  var MODES = ["ja", "en", "zh"];
   var LABEL = { zh: "简", en: "EN", ja: "日" };
   var EN_TABLE = null;
   var mode = "zh";
@@ -107,7 +107,7 @@
     if (!btn) return;
     var box = document.createElement("div");
     box.id = MENU_ID;
-    var items = [["zh", "简体中文"], ["en", "English"], ["ja", "日本語"]];
+    var items = [["ja", "日本語"], ["en", "English"], ["zh", "简体中文"]];
     for (var i = 0; i < items.length; i++) {
       (function (code, name) {
         var row = document.createElement("button");
@@ -305,7 +305,7 @@
     if (want === "zh" || want === "zh-tw") { setMode("zh"); return; }
     mode = a.locale === "en" ? "en" : "zh";
     var btn = document.getElementById("act-locale");
-    if (btn) { btn.textContent = LABEL[mode]; btn.title = "简体 / English / 日本語"; }
+    if (btn) { btn.textContent = LABEL[mode]; btn.title = "日本語 / English / 简体"; }
   }
 
   function boot() {
