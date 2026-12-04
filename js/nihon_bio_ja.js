@@ -307,6 +307,8 @@
   setInterval(function () {
     if (!isJa()) return;
     if (document.visibilityState && document.visibilityState !== "visible") return;
+    /* 検索欄フォーカス中は全頁走査を止める（iOS でドロップダウン描画と重なると重い） */
+    if (window.__NIHON_SEARCH_BUSY__) return;
     fixText(document.body);
   }, 900);
 

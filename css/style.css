@@ -2082,8 +2082,7 @@ h2 {
   transition: width 0.18s ease;
 }
 
-#map-search-box:focus-within,
-#map-search-box:has(#map-search-results:not(.is-hidden)) {
+#map-search-box.is-expanded {
   width: min(378px, calc(100% - 28px));
 }
 
@@ -2427,8 +2426,7 @@ h2 {
   display: none;
 }
 
-#viewport-frame:has(#map-search-box:focus-within) #start-guide,
-#viewport-frame:has(#map-search-box.is-expanded) #start-guide,
+#viewport-frame.search-engaged #start-guide,
 #viewport-frame.has-active-genealogy #start-guide,
 #viewport-frame.has-active-journey #start-guide,
 #viewport-frame.has-active-challenge #start-guide {
@@ -3481,8 +3479,6 @@ html[lang="en"] .genealogy-list li {
     font-size: 17.3px;
     line-height: 1.2;
   }
-  #map-search-box:focus-within,
-  #map-search-box:has(#map-search-results:not(.is-hidden)),
   #map-search-box.is-expanded {
     width: calc(100% - 16px);
   }
@@ -7227,8 +7223,7 @@ html {
     min-width: min(320px, calc(100vw - 16px));
   }
   /* 搜索展开时图例让位，避免两张卡叠在一起看不清谁是谁 */
-  #viewport-frame:has(#map-search-box.is-expanded) #map-key,
-  #viewport-frame:has(#map-search-box:focus-within) #map-key {
+  #viewport-frame.search-engaged #map-key {
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.12s ease;
@@ -7314,5 +7309,31 @@ body::after {
   #scrubber-dock {
     padding-left: max(22px, calc(env(safe-area-inset-left, 0px) + 22px));
     padding-right: max(22px, calc(env(safe-area-inset-right, 0px) + 22px));
+  }
+}
+
+/* iOS / 触屏安全档（n18）：搜索框聚焦时不再触发昂贵合成与整树失效
+   1) iPhone 键盘弹起时，毛玻璃会重采样整张舆图，Safari 会卡死 → iOS 上只用不透明纸色
+   2) 展开宽度改由 .is-expanded 类驱动，不再依赖 :has() 的整树样式失效
+   3) 手机端宽度动画去掉，聚焦即到位，少一帧合成 */
+@media (max-width: 900px) {
+  #map-search-box { transition: none; }
+  .search-input-wrap { transition: border-color 0.12s, background 0.12s; }
+}
+
+@supports (-webkit-touch-callout: none) {
+  .search-input-wrap {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgba(247, 242, 232, 0.97);
+  }
+  #map-search-results,
+  .search-results-list {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgba(250, 246, 237, 0.99);
+  }
+  #inp-map-search {
+    font-size: 16px;
   }
 }

@@ -296,11 +296,11 @@
     }, false);
     inp.addEventListener("input", function () { fixInput(inp); }, false);
 
-    var box = document.getElementById("map-search-box") || inp.parentElement;
-    if (box) {
-      new MutationObserver(function () { fixGuide(); fixInput(inp); killPending(); localizeResults(); })
-        .observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
-    }
+    /* ここは以前 #map-search-box 全体を MutationObserver で監視していたが、
+       空クエリでパネルが描き直される瞬間に本体の再描画と自分の書き戻しが
+       相互に噛み合い、メインスレッドが止まる（＝検索欄をタップしただけで固まる）。
+       iPhone で再現したので、監視は結果リスト（#map-search-results）だけに絞り、
+       ボックスの状態は 500ms の tick と input/focus/blur で拾う。 */
     var ul = document.getElementById("map-search-results");
     if (ul) {
       new MutationObserver(function () { killPending(); localizeResults(); })
