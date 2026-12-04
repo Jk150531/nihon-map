@@ -7186,3 +7186,69 @@ html[data-locale="ja"] #phase-lower .pl-note { display: none !important; }
   #workspace-body:not(.is-mobile-chronicle-open) #chronicle-pane { padding: 4px 8px; }
   .mobile-chronicle-btn { max-width: calc(100vw - 26px); overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* ===== 家紋配色（nihon_clan_palette.js）=====
+   主势力填充略加深：0.6 → 0.72，让家紋主色在 3A 晕渲底图上仍能一眼分家；
+   描边同步加粗到 2.2，相邻两家的分界线更清楚。 */
+#atlas-svg.terrain-active #grp-polities .polity-shape.main,
+#atlas-svg.terrain-active #grp-polities .polity-shape.protectorate {
+  fill-opacity: 0.72;
+  stroke-width: 2.2;
+}
+#atlas-svg:not(.terrain-active) #grp-polities .polity-shape.main {
+  fill-opacity: 0.5;
+}
+#grp-polities .polity-shape.main { stroke-opacity: 0.92; }
+/* 图例色块跟着加深，图例与地图观感一致 */
+.key-grid .swatch { box-shadow: inset 0 0 0 1px rgba(74,64,52,0.55); }
+
+/* ===== n75：手机端文字膨胀 / 搜索浮层 / 题头截断 =====================
+   1) 安卓 Chrome 的「字体放大」（font boosting）会把窄块里的 11~13px 文字
+      放大两三倍，10 字提示被拆成一个字一行。锁死 text-size-adjust 即可。
+   2) 搜索下拉卡必须画在 #map-key（图例）之上，否则卡片右半截被图例盖住。
+   3) 下拉卡宽度不再跟着搜索盒收缩，给一个可读下限。 */
+html {
+  -webkit-text-size-adjust: 100%;
+  -moz-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+#map-search-box { z-index: 30; }
+
+#map-search-results {
+  width: 100%;
+  box-sizing: border-box;
+}
+#map-search-results .sr-sub { white-space: normal; }
+
+@media (max-width: 900px) {
+  #map-search-results {
+    min-width: min(320px, calc(100vw - 16px));
+  }
+  /* 搜索展开时图例让位，避免两张卡叠在一起看不清谁是谁 */
+  #viewport-frame:has(#map-search-box.is-expanded) #map-key,
+  #viewport-frame:has(#map-search-box:focus-within) #map-key {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease;
+  }
+}
+
+/* 窄屏题头：控制条可横向滚动，题名不许被挤成「日本…」 */
+@media (max-width: 760px) {
+  .brand-group {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+  .brand-group h1 { overflow: visible; }
+  .brand-group .seal-mark {
+    max-width: min(46vw, 220px);
+    font-size: 19px;
+  }
+  .control-strip {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .search-input-wrap { max-width: none; }
+}
