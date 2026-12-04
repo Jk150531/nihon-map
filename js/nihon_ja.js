@@ -66,14 +66,16 @@
       if (tBtn.title !== tt) { tBtn.title = tt; tBtn.setAttribute("aria-label", "編年側欄を畳む・開く"); }
     }
   }
-  setInterval(function () { fixHint(); dedupeChronicle(); }, 900);
+  /* 兜底轮询：频率压低（原来 900/500ms 两次全表扫描，骁龙 860 级别的平板上
+     是持续掉帧的主要来源之一）。真正的刷新由渲染事件驱动（见 nihon_perf.js）。 */
+  setInterval(function () { if (!window.__PERF_BUSY__) { fixHint(); dedupeChronicle(); } }, 1800);
   setInterval(function () {
     var de = document.documentElement;
     var lg = de.getAttribute("data-locale");
     if (lg === "en" || lg === "ja" || lg === "zh") curMode = lg;
     var sp = document.getElementById("lbl-locale");
     if (!sp || sp.textContent !== LABEL[curMode]) setLabel(curMode);
-  }, 500);
+  }, 1400);
 
   var MENU_ID = "locale-menu";
   var curMode = "zh";
@@ -141,6 +143,26 @@
   function setMode(next) {
     var a = app();
     if (!a || typeof a.applyLocale !== "function") return false;
+    /* 离开日语时走一次干净的整页重载：
+       日语层（ja_final / bio_ja / ja_native …）是把日文「烧进」数据与 DOM 的，
+       同页面内切回中文/英文会残留日文（实测列表与编年栏仍是大段假名）。
+       重载最可靠，且带 ?year= 保住当前年份。 */
+    /* 只认应用真正落定的 data-locale（index.html 静态的 lang="ja" 开机就在，
+       用它判断会在 ?lang=zh 的页面首启时误触发重载、变成死循环）。 */
+    var wasJa = document.documentElement.getAttribute("data-locale") === "ja";
+    if (wasJa && next !== "ja") {
+      try {
+        var url = new URL(location.href);
+        if (next === "en") url.searchParams.set("lang", "en");
+        else url.searchParams.set("lang", "zh");
+        var y = Number(a.year || 0);
+        if (y) url.searchParams.set("year", String(y));
+        url.searchParams.set("_r", String(Date.now()));
+        closeMenu();
+        location.replace(url.toString());
+        return true;
+      } catch (eR) { /* 重载不可用时退回原地切换，后面还有 restore+applyLocale 兜底 */ }
+    }
     mode = next;
     curMode = next;
     a.searchIndex = null;
@@ -157,6 +179,7 @@
       document.documentElement.lang = "ja";
       document.documentElement.setAttribute("data-locale", "ja");
     } else if (next === "en") {
+      if (typeof window.__NIHON_RESTORE_ZH__ === "function") { try { window.__NIHON_RESTORE_ZH__(); } catch (e) {} }
       if (!EN_TABLE) { a._enLocalePromise = null; a._enDictReady = false; a.enLocale = null; }
       else { window.EN_LOCALE = EN_TABLE; a.enLocale = EN_TABLE; a._enDictReady = true; }
       a.locale = "en";
@@ -164,6 +187,7 @@
       document.documentElement.lang = "en";
       document.documentElement.setAttribute("data-locale", "en");
     } else {
+      if (typeof window.__NIHON_RESTORE_ZH__ === "function") { try { window.__NIHON_RESTORE_ZH__(); } catch (e) {} }
       if (EN_TABLE) { window.EN_LOCALE = EN_TABLE; a.enLocale = EN_TABLE; a._enDictReady = true; }
       a.locale = "zh";
       try { a.applyLocale(); } catch (eZ) { try { console.warn("applyLocale(zh) failed", eZ); } catch (x) {} }
@@ -235,7 +259,13 @@
     // capture で既存ハンドラを止め、三態循環
     // 繁/简按钮：只保留简体，隐藏繁体按钮
     var hant = document.getElementById("act-locale-hant");
-    if (hant) hant.style.display = "none";
+    if (hant) {
+      /* !important：app.js 的 _refreshLocaleButtons 会在每次 applyLocale 后把这颗药丸
+         的文案改回「简／繁」，视觉上就是「日英药丸旁边又多出一颗繁简按钮」。 */
+      try { hant.style.setProperty("display", "none", "important"); } catch (eH) { hant.style.display = "none"; }
+      hant.setAttribute("aria-hidden", "true");
+      hant.setAttribute("tabindex", "-1");
+    }
     var pill = document.getElementById("act-locale");
     if (pill && pill.parentElement) pill.parentElement.classList.add("locale-single");
 
@@ -280,6 +310,9 @@
     if (!a || typeof a.applyLocale !== "function" || typeof a.jumpToYear !== "function") {
       setTimeout(boot, 150); return;
     }
+    /* 先把语言药丸接管好：词典（尤其英语）下载慢时，菜单与三语切换必须照常可用，
+       否则平板上会出现「点语言没反应 / 繁简双药丸」的半接管状态。 */
+    try { wire(a); } catch (eW) { try { console.warn("wire failed", eW); } catch (x0) {} }
     /* 默认/指定日语时不必等英语词典（日文词典是本地内联的），否则会被外部请求拖慢首屏 */
     if (!window.EN_LOCALE && !(window.JA_LOCALE && wantLang() === "ja")) {
       if (typeof a._ensureEnglishLocale === "function") {
@@ -296,4 +329,11 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+
+  /* 对外暴露：语言层万一没能 boot（词典请求卡住、旧缓存脚本互相覆盖），
+     后面的 nihon_locale_fix.js 也能直接接管菜单，保证「点语言一定出菜单」。 */
+  window.__NIHON_LOCALE_OPEN__ = function () { try { openMenu(); return true; } catch (e) { return false; } };
+  window.__NIHON_SETMODE__ = function (m) { try { return setMode(m); } catch (e) { return false; } };
+  window.__NIHON_LOCALE_MODE__ = function () { return curMode; };
+  window.__NIHON_LOCALE_LABEL__ = function (m) { return LABEL[m] || LABEL.zh; };
 })();

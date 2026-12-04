@@ -187,16 +187,21 @@
     return true;
   }
 
+  var quiet = 0;
   function tick() {
     var a = app();
     if (!a || !a.projector) { setTimeout(tick, 200); return; }
     wire();
     var y = Number(a.year || 0);
-    if (y !== lastYear) { try { drawRail(); } catch (e) {} }
+    if (y !== lastYear) {
+      try { drawRail(); } catch (e) {}
+      quiet = 0;
+    }
     drawRailOnce();
-    syncLabels();
-    localizeProvNames();
-    setTimeout(tick, 500);
+    /* 标签/县名只在需要的时候重写：原来每 500ms 全量重扫一次，是纯后台开销。
+       首次 3 轮兜底（等数据与图层就绪）+ 换年 + 切语言（MutationObserver 已挂钩）才跑。 */
+    if (quiet < 3) { quiet++; syncLabels(); localizeProvNames(); }
+    setTimeout(tick, 1500);
   }
 
   var drew = false;

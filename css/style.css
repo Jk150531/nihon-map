@@ -7461,3 +7461,51 @@ body::after {
     overflow: visible;
   }
 }
+
+/* ===================== nihon28 · 语言药丸与平板性能 ===================== */
+
+/* 语言药丸只留一颗：繁/简那颗永远不显示（含 !important，压过 app.js 每次
+   applyLocale 后的 _refreshLocaleButtons 回写）。 */
+#act-locale-hant {
+  display: none !important;
+}
+.locale-pill-group.locale-single {
+  overflow: visible;
+}
+
+/* 兜底菜单（nihon_locale_fix 在语言层没接管时创建，id 复用 #locale-menu 样式） */
+#locale-menu[data-fallback="1"] {
+  z-index: 92;
+}
+
+/* 触屏（coarse pointer = 手机/平板）：关掉 backdrop-filter 这类在 Adreno/Mali 上
+   极贵的背景模糊合成，换成同色系不透明底色 + 轻投影，观感接近、帧率差一个量级。 */
+@media (pointer: coarse) {
+  html.perf-lite #nav-bar,
+  html.perf-lite #chronicle-pane,
+  html.perf-lite .layers-popover,
+  html.perf-lite .more-popover,
+  html.perf-lite #map-key,
+  html.perf-lite .search-input-wrap,
+  html.perf-lite .search-results-list,
+  html.perf-lite #milestone-balloon,
+  html.perf-lite .canvas-reset-btn,
+  html.perf-lite #phase-lower,
+  html.perf-lite #journey-card,
+  html.perf-lite #genealogy-card,
+  html.perf-lite #scrubber-dock,
+  html.perf-lite .timeline-crop-mask,
+  html.perf-lite #challenge-card,
+  html.perf-lite .dy-ask-card {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: rgba(250, 246, 237, 0.97) !important;
+    box-shadow: 0 2px 10px rgba(60, 45, 30, 0.16) !important;
+  }
+  /* 相机移动时那条「描边罩」原本挂 backdrop-filter，拖动时每帧都要重算 */
+  html.perf-lite #atlas-svg.is-camera-moving .province-boundary-casing,
+  html.perf-lite #viewport-frame.is-camera-moving .canvas-reset-btn {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

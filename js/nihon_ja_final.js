@@ -58,6 +58,8 @@
       for (var jj = 0; jj < q0.bio.length; jj++) {
         var b0 = q0.bio[jj];
         if (!b0) continue;
+        /* 改写前先留底：切回中文/英文时要原样还回去，否则「切了语言还是日文」。 */
+        if (b0.__oText === undefined) { b0.__oText = b0.text; b0.__oTextJa = b0.textJa; }
         if (b0.headline && /[\u4e00-\u9fff]/.test(b0.headline)) {
           if (b0.text && b0.text.length > 60) b0.text = b0.headline;
           if (b0.textJa && b0.textJa.length > 60) b0.textJa = b0.headline;
@@ -70,6 +72,7 @@
       var ms = (D[k] && D[k].bioMilestones) || [];
       for (var i = 0; i < ms.length; i++) {
         var m = ms[i];
+        if (m.__oNote === undefined) { m.__oNote = m.note; m.__oHead = m.headline; }
         if (m.note && m.note.length > 60 && m.headline && /[\u3040-\u30ff]/.test(m.headline)) m.note = m.headline;
         if (m.personZh && !m.__zhOrig) m.__zhOrig = m.personZh;
         if (m.personZh) {
@@ -155,6 +158,7 @@
   var FOOT_JA_B = "地形の陰影は AWS Open Data Terrain Tiles（SRTM／GMTED2010／ETOPO の合成）によります。境界はいずれも史籍に基づく示意図であり、測量の権威ある根拠にはなりません。";
 
   function forceFoot() {
+    if (!isJa()) return;
     try {
       var ps = document.querySelectorAll("footer p, .site-footer p, #txt-disclaimer, p");
       for (var i = 0; i < ps.length; i++) {
@@ -165,8 +169,14 @@
     } catch (e) {}
   }
 
+  /* 只在日语模式跑：原来这段是无条件每 700ms 把整棵文档的文字都按日文字形重写，
+     结果在英语/中文模式下也把中文界面改成「复位視图」这类简体+日文字形混排，
+     用户看到的就是「切了英文，界面还是日文味道」。 */
   function pass() {
-    try { patchData(); } catch (e) {}
+    if (!isJa()) return;
+    /* patchData 是「一改到底」的数据改写，跑一两次就够；
+       原来每 700ms 把上千条人物史事重新扫一遍，是纯浪费。 */
+    if (!(patchCount > 2)) { patchCount = (patchCount || 0) + 1; try { patchData(); } catch (e) {} }
     try { walk(); } catch (e) {}
     forceCard();
     forceFoot();
@@ -183,12 +193,40 @@
     } catch (e) {}
   }
 
+  /* 切回中文/英文时，把日语层烧进数据的内容原样还原（否则「切了语言内容还是日文」）。 */
+  function restoreZh() {
+    try {
+      var P0 = window.PERSON_PROFILES || {};
+      for (var kk in P0) {
+        var q0 = P0[kk];
+        if (!q0 || !q0.bio) continue;
+        for (var jj = 0; jj < q0.bio.length; jj++) {
+          var b0 = q0.bio[jj];
+          if (!b0) continue;
+          if (b0.__oText !== undefined) { b0.text = b0.__oText; b0.textJa = b0.__oTextJa; }
+        }
+      }
+      var D = window.DYNASTY_DATA || {};
+      for (var k in D) {
+        var ms = (D[k] && D[k].bioMilestones) || [];
+        for (var i = 0; i < ms.length; i++) {
+          var m = ms[i];
+          if (m.__zhOrig) m.personZh = m.__zhOrig;
+          if (m.__oHead !== undefined) m.headline = m.__oHead;
+          if (m.__oNote !== undefined) m.note = m.__oNote;
+        }
+      }
+    } catch (e) {}
+  }
+  window.__NIHON_RESTORE_ZH__ = restoreZh;
+
+  var patchCount = 0;
   window.__NIHON_PASS__ = pass;
   function boot() {
     pass();
-    setInterval(pass, 700);
+    setInterval(pass, 4500);
   }
-  try { setInterval(pass, 700); } catch (e) {}
+  try { setInterval(pass, 4500); } catch (e) {}
 
   if (document.readyState === "complete" || document.readyState === "interactive") setTimeout(boot, 120);
   else document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 120); });

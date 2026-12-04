@@ -441,7 +441,9 @@
   var ATTRS = ["title", "aria-label", "placeholder", "alt", "data-tip"];
 
   function hideZhRaw() {
-    if (LOCALE !== "ja") return;
+    /* 原先这里写的是 LOCALE !== "ja" —— 但全文没有 LOCALE 这个变量，
+       每次 sweep() 第一行就抛 ReferenceError，整层和化其实一次都没跑成功。 */
+    if (!isJa()) return;
     var box = document.getElementById("bio-quote") || document.getElementById("quote-panel");
     if (box && box.style.display !== "none") box.style.display = "none";
     var nodes = document.querySelectorAll(".bio-quote, .quote-zh, .quote-baihua, .biography-long");
@@ -449,6 +451,9 @@
   }
 
   function sweep(root) {
+    /* 未加门禁时这层会把英文/中文界面也翻成日文（实测 EN 页脚整段变成
+       「本サイトは、日本歴史地図をつくる…」）。只在日语模式执行。 */
+    if (!isJa()) return;
     hideZhRaw();
     if (!root) return;
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
@@ -486,6 +491,7 @@
   var FOOT_B = "地形の陰影は AWS Open Data Terrain Tiles（SRTM／GMTED2010／ETOPO の合成）によります。境界はいずれも史籍に基づく示意図であり、測量の権威ある根拠にはなりません。";
 
   function fixFoot() {
+    if (!isJa()) return;
     var ps = document.querySelectorAll("#txt-disclaimer, .disclaimer-box p, footer p, .site-footer p");
     for (var i = 0; i < ps.length; i++) {
       var t = ps[i].textContent || "";
@@ -658,8 +664,8 @@
     try { fixExact(); } catch (e) {}
     try { fixBioDom(); } catch (e) {}
   }
-  setTimeout(function () { latePass(); setInterval(latePass, 1200); }, 300);
-  setInterval(function () { try { sweep(document.body); } catch (e) {} }, 1700);
+  setTimeout(function () { latePass(); setInterval(latePass, 3000); }, 300);
+  setInterval(function () { if (document.hidden) return; try { sweep(document.body); } catch (e) {} }, 4500);
 
   var pending = null;
   function schedule() {
@@ -669,7 +675,7 @@
 
   function boot() {
     tick();
-    setInterval(schedule, 500);
+    setInterval(schedule, 1200);
     try {
       var mo = new MutationObserver(function (muts) {
         for (var i = 0; i < muts.length; i++) {

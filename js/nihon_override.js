@@ -42,7 +42,7 @@ window.DYNASTY_DATA = [
 
 {"key":"kamakura","title":"鎌倉","badge":"幕府","fromYear":1185,"toYear":1333,"focusYear":1274,"tint":"#859873","seat":"鎌倉（相模）",
 "summary":"源赖朝受封征夷大将军，置守护地头，御家人制确立。承久之乱后幕府置六波羅探题监视朝廷；文永、弘安两役拒元。元弘三年新田义贞陷镰仓，得宗北条氏灭亡。",
-"phases":[{"until": 1274, "snap": "s_kamakura_1221", "overview": "承久の乱 · 幕府隆盛"}, {"until": 1333, "snap": "s_kamakura_1274", "overview": "文永の役 · 元寇与异国警固"}, {"until": 1336, "snap": "s_kamakura_1333", "overview": "元弘 · 幕府灭亡与建武新政"}],"milestones":[
+"phases":[{"until": 1274, "snap": "s_kamakura_1221", "overview": "承久之乱 · 幕府隆盛"}, {"until": 1333, "snap": "s_kamakura_1274", "overview": "文永之役 · 元寇与异国警固"}, {"until": 1336, "snap": "s_kamakura_1333", "overview": "元弘 · 幕府灭亡与建武新政"}],"milestones":[
 {"year":1185,"headline":"守护地头设置","note":"源赖朝灭平家后奏请设置守护、地头，全国武士土地支配体制确立，幕府权力制度化。","site":"鎌倉","siteCoords":[[139.55,35.32]]},
 {"year":1192,"headline":"征夷大将军","note":"赖朝受封征夷大将军，镰仓幕府正式成立，朝廷与幕府二元并存。","site":"鎌倉","siteCoords":[[139.55,35.32]]},
 {"year":1221,"headline":"承久之乱","note":"后鸟羽上皇举兵讨幕失败，幕府废立天皇、置六波羅探题监视朝廷，公武关系逆转。","site":"平安京","siteCoords":[[135.76,35.01]]},
@@ -52,7 +52,7 @@ window.DYNASTY_DATA = [
 
 {"key":"nanbokucho","title":"南北朝","badge":"両朝","fromYear":1336,"toYear":1467,"focusYear":1350,"tint":"#9fa9bc","seat":"京都（山城）· 吉野（大和）",
 "summary":"足利尊氏另立北朝于京都，后醍醐奔吉野，两朝并立近六十年。观应扰乱中幕府内讧，守护领国化；应永年间南北朝合一，足利义满掌权，管领细川、斯波、畠山三家轮执。",
-"phases":[{"until": 1400, "snap": "s_nanboku_1350", "overview": "南北両朝 · 観応の擾乱"}, {"until": 1467, "snap": "s_muromachi_1400", "overview": "応永 · 室町安定期与守护领国"}],"milestones":[
+"phases":[{"until": 1400, "snap": "s_nanboku_1350", "overview": "南北朝并立 · 观应之扰"}, {"until": 1467, "snap": "s_muromachi_1400", "overview": "応永 · 室町安定期与守护领国"}],"milestones":[
 {"year":1336,"headline":"南北朝分立","note":"足利尊氏入京立光明天皇，后醍醐奔吉野开南朝，两朝对峙近六十年。","site":"平安京","siteCoords":[[135.76,35.01]]},
 {"year":1339,"headline":"后醍醐崩御","note":"南朝后醍醐天皇崩于吉野，北畠亲房撰《神皇正统记》，南朝以正统自任。","site":"吉野","siteCoords":[[135.85,34.4]]},
 {"year":1392,"headline":"南北朝合一","note":"足利义满促南朝后龟山让位，两朝合一，室町幕府权威达于顶点。","site":"平安京","siteCoords":[[135.76,35.01]]},
@@ -61,7 +61,7 @@ window.DYNASTY_DATA = [
 
 {"key":"sengoku","title":"戦国","badge":"乱世","fromYear":1467,"toYear":1573,"focusYear":1560,"tint":"#c29f7e","seat":"京都（山城）· 各据其国",
 "summary":"应仁之乱后幕府权威尽失，守护代与国人崛起，下克上成风。细川、大内、尼子、武田、北条诸氏各据一方；永禄三年织田信长破今川义元于桶狭间，天正元年追放足利义昭，室町幕府终结。",
-"phases":[{"until": 1493, "snap": "s_sengoku_1467", "overview": "応仁 · 応仁の乱と守護領国化"}, {"until": 1502, "snap": "s_sengoku_1493", "overview": "明応 · 明応の政変"}, {"until": 1520, "snap": "s_sengoku_1500", "overview": "永正 · 戦国乱世と下克上"}, {"until": 1545, "snap": "s_sengoku_1520", "overview": "大永 · 管領失墜と群雄割拠"}, {"until": 1560, "snap": "s_sengoku_1545", "overview": "天文 · 鉄炮伝来と下剋上"}, {"until": 1568, "snap": "s_sengoku_1560", "overview": "永禄 · 桶狭间与群雄并立"}, {"until": 1573, "snap": "s_sengoku_1568", "overview": "永禄十一年 · 信長入京"}],"milestones":[
+"phases":[{"until": 1493, "snap": "s_sengoku_1467", "overview": "应仁 · 应仁之乱与守护领国化"}, {"until": 1502, "snap": "s_sengoku_1493", "overview": "明应 · 明应之政变"}, {"until": 1520, "snap": "s_sengoku_1500", "overview": "永正 · 战国乱世与下克上"}, {"until": 1545, "snap": "s_sengoku_1520", "overview": "大永 · 管领失坠与群雄割据"}, {"until": 1560, "snap": "s_sengoku_1545", "overview": "天文 · 铁炮传来与下克上"}, {"until": 1568, "snap": "s_sengoku_1560", "overview": "永禄 · 桶狭间与群雄并立"}, {"until": 1573, "snap": "s_sengoku_1568", "overview": "永禄十一年 · 信長入京"}],"milestones":[
 {"year":1493,"headline":"明应政变","note":"细川政元废将军义材，改立义澄，幕府沦为管领傀儡，战国乱世全面展开。","site":"平安京","siteCoords":[[135.76,35.01]]},
 {"year":1543,"headline":"铁炮传入","note":"葡萄牙人漂至种子岛，传入火绳枪；铁炮与铁炮足轻渐次改变战法，城郭由土垒转石垣。","site":"薩摩国府","siteCoords":[[130.95,30.75]]},
 {"year":1555,"headline":"严岛之战","note":"毛利元就破陶晴贤于严岛，安艺毛利氏崛起为西国霸主。","site":"安芸国府","siteCoords":[[132.2,34.3]]},
@@ -70,8 +70,8 @@ window.DYNASTY_DATA = [
 {"year":1573,"headline":"足利义昭追放","note":"信长逐足利义昭出京，室町幕府灭亡，安土桃山时代启幕。","site":"山城国府","siteCoords":[[135.75,35.01]]}]},
 
 {"key":"azuchi","title":"安土桃山","badge":"統一","fromYear":1573,"toYear":1603,"focusYear":1590,"tint":"#cba377","seat":"安土（近江）· 大坂（摂津）· 伏見（山城）",
-"summary":"信长荡平畿内，毛利、武田、北条犹为劲敌；天正十年本能寺之变，羽柴秀吉中国大返し承其业。天正十八年平定小田原，全国统一；庆长三年秀吉殁，五大老五奉行并立，德川家康移封关东。",
-"phases":[{"until": 1582, "snap": "s_sengoku_1573", "overview": "天正 · 织田畿内一统"}, {"until": 1585, "snap": "s_azuchi_1575", "overview": "天正三年 · 長篠の戦い"}, {"until": 1590, "snap": "s_azuchi_1582", "overview": "天正十年 · 本能寺与山崎"}, {"until": 1598, "snap": "s_azuchi_1590", "overview": "天正十八 · 小田原与全国统一"}, {"until": 1603, "snap": "s_azuchi_1598", "overview": "慶長の役 · 五大老体制"}],"milestones":[
+"summary":"信长荡平畿内，毛利、武田、北条犹为劲敌；天正十年本能寺之变，羽柴秀吉中国大返还继承其业。天正十八年平定小田原，全国统一；庆长三年秀吉殁，五大老五奉行并立，德川家康移封关东。",
+"phases":[{"until": 1582, "snap": "s_sengoku_1573", "overview": "天正 · 织田畿内一统"}, {"until": 1585, "snap": "s_azuchi_1575", "overview": "天正三年 · 长篠之战"}, {"until": 1590, "snap": "s_azuchi_1582", "overview": "天正十年 · 本能寺与山崎"}, {"until": 1598, "snap": "s_azuchi_1590", "overview": "天正十八 · 小田原与全国统一"}, {"until": 1603, "snap": "s_azuchi_1598", "overview": "庆长之役 · 五大老体制"}],"milestones":[
 {"year":1575,"headline":"长篠之战","note":"织田德川联军以铁炮队破武田骑马队，战国战法转向火器密集射击，城郭与军队编制随之革新。","site":"遠江国府","siteCoords":[[137.6,34.9]]},
 {"year":1582,"headline":"本能寺之变","note":"明智光秀弑织田信长于本能寺，羽柴秀吉自中国地方急返，山崎之战破光秀，承织田霸业。","site":"山城国府","siteCoords":[[135.75,35.0]]},
 {"year":1583,"headline":"贱岳之战","note":"秀吉破柴田胜家，织田旧部归附，畿内一统，大坂城筑成。","site":"安土城","siteCoords":[[136.1,35.4]]},

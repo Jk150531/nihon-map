@@ -1,6 +1,64 @@
 <!DOCTYPE html>
-<html lang="ja" data-build="nihon27">
+<html lang="ja" data-build="nihon28">
 <head>
+  <script>
+  /* 定时器调度器（gv1）：本站 30 多个脚本各自挂 setInterval（50~1700ms），
+     在小米平板 5 这类机器上就是几十路定时器轮番打断渲染。
+     这里把 <800ms 的间隔统一收进一个 220ms 调度器：
+       · 页面隐藏（切后台/息屏）时全部停；
+       · 手指按住屏幕拖动时（__PERF_BUSY__）跳过后台刷新，松手 120ms 后恢复；
+       · >=800ms 的间隔（播放器节拍等）仍走原生，动画节奏不受影响。
+     返回值改成长度很短的字符串句柄，clearInterval 原样兼容。 */
+  (function () {
+    try {
+      var W = window;
+      if (W.__PERF_GOVERNOR__) return;
+      W.__PERF_GOVERNOR__ = 'gv1';
+      var nativeSet = W.setInterval.bind(W), nativeClear = W.clearInterval.bind(W);
+      var timers = [], seq = 0, hidden = false, busyAt = 0;
+      var stats = { ticks: 0, runs: 0, skipped: 0 };
+      W.__PERF_BUSY__ = false;
+      W.__PERF_STATS__ = stats;
+      W.setInterval = function (fn, ms) {
+        var period = Number(ms) || 0;
+        if (typeof fn !== 'function' || period >= 800) return nativeSet(fn, period || 0);
+        var t = { id: ++seq, fn: fn, ms: Math.max(60, period), last: Date.now(), alive: true };
+        timers.push(t);
+        return 'gp' + t.id;
+      };
+      W.clearInterval = function (id) {
+        if (typeof id === 'string' && id.slice(0, 2) === 'gp') {
+          var n = Number(id.slice(2));
+          for (var i = 0; i < timers.length; i++) {
+            if (timers[i].id === n) { timers[i].alive = false; timers.splice(i, 1); return; }
+          }
+          return;
+        }
+        return nativeClear(id);
+      };
+      nativeSet(function () {
+        stats.ticks++;
+        if (W.__PERF_BUSY__ && busyAt && Date.now() - busyAt > 2500) W.__PERF_BUSY__ = false;
+        if (hidden || W.__PERF_BUSY__) { stats.skipped++; return; }
+        var now = Date.now();
+        for (var i = timers.length - 1; i >= 0; i--) {
+          var t = timers[i];
+          if (!t.alive) continue;
+          if (now - t.last >= t.ms) { t.last = now; stats.runs++; try { t.fn(); } catch (e) {} }
+        }
+      }, 220);
+      document.addEventListener('visibilitychange', function () { hidden = !!document.hidden; });
+      var down = function () { W.__PERF_BUSY__ = true; busyAt = Date.now(); };
+      var up = function () { setTimeout(function () { W.__PERF_BUSY__ = false; busyAt = 0; }, 120); };
+      W.addEventListener('pointerdown', down, { capture: true, passive: true });
+      W.addEventListener('touchstart', down, { capture: true, passive: true });
+      W.addEventListener('pointerup', up, { capture: true, passive: true });
+      W.addEventListener('pointercancel', up, { capture: true, passive: true });
+      W.addEventListener('touchend', up, { capture: true, passive: true });
+      W.addEventListener('touchcancel', up, { capture: true, passive: true });
+    } catch (e) {}
+  })();
+  </script>
   <script>
   /* 版本哨兵：任何旧缓存页面打开时，比对云端 version.json，不一致就自跳转强刷到新版本 */
   (function () {
@@ -214,7 +272,7 @@
 @keyframes bs-auto-hide{0%,88%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion: reduce){.bs-shimmer{animation:none;left:0;width:100%;background:rgba(181,69,47,.45)}}
 </style>
-<link rel="stylesheet" href="css/style.css?v=n25b" />
+<link rel="stylesheet" href="css/style.css?v=n28a" />
 <link rel="stylesheet" href="css/china_link.css?v=cn1" />
   <link rel="stylesheet" href="css/tiktok_link.css?v=tt4" />
   <!-- Analytics: Vercount & Cloudflare Web Analytics -->
@@ -813,8 +871,8 @@
   <script defer src="js/snapg_nihon.js?v=nihon3"></script>
 <script defer src="js/snapg_eras.js?v=n51"></script>
 <script defer src="js/snapg_meiji47.js?v=m1"></script>
-  <script defer src="js/nihon_override.js?v=ja5"></script>
-<script defer src="js/nihon_sengoku_extra.js?v=sg2"></script>
+  <script defer src="js/nihon_override.js?v=ja6"></script>
+<script defer src="js/nihon_sengoku_extra.js?v=sg3"></script>
   <script defer src="js/nihon_events_extra.js?v=e4"></script>
   <script defer src="js/nihon_dedup.js?v=d2"></script>
   <script defer src="js/nihon_settlements.js?v=n51"></script>
@@ -826,7 +884,7 @@
 <script defer src="js/nihon_gagaku.js?v=rec1"></script>
 <script defer src="js/nihon_zoomclamp.js?v=n61"></script>
   <script defer src="js/nihon_quizscale.js?v=q2"></script>
-<script defer src="js/nihon_labelcull.js?v=kc4"></script>
+<script defer src="js/nihon_labelcull.js?v=kc5"></script>
 <script defer src="js/nihon_labels_en.js?v=ja7"></script>
 <script defer src="js/lore_core.js?v=b12cbf38"></script>
   <script defer src="js/lore_detail.js?v=ja20"></script>
@@ -838,12 +896,13 @@
 <script defer src="js/nihon_neighbors.js?v=nb1"></script>
 <script defer id="atlas-app-script" src="js/app.js?v=n58" data-v-snapshots="sg6544acfb" data-v-i18n="nihonEN7" data-v-lore="ev1652a1" data-v-pinyin="93669289" data-v-hant="e97ea63f" data-v-quiz="q3" data-v-clause="cp1652b1"></script>
 <script defer src="js/nihon_loreclean.js?v=n53"></script>
-<script defer src="js/nihon_layers_plus.js?v=lp2"></script>
+<script defer src="js/nihon_layers_plus.js?v=lp3"></script>
 <script defer src="js/nihon_people.js?v=p234"></script>
   <script defer src="js/nihon_bio.js?v=b7"></script>
   <script defer src="js/nihon_bio_plus.js?v=pp12"></script>
 <script defer src="js/i18n_ja.js?v=ja3"></script>
-<script defer src="js/nihon_ja.js?v=ja48"></script>
+<script defer src="js/nihon_ja.js?v=ja51"></script>
+<script defer src="js/nihon_locale_fix.js?v=lf2"></script>
   <script defer src="js/nihon_aria_i18n.js?v=a2"></script>
   <script defer src="js/nihon_bio_ja.js?v=ja41d"></script>
 <script defer src="js/nihon_milestones_split.js?v=m1"></script>
@@ -932,14 +991,15 @@
 <!-- 中国大陆 → 中国历史地图（江山时序）：热区轮廓 + 点击跳转 -->
 <script defer src="js/nihon_china_path.js?v=cn1"></script>
 <script defer src="js/china_link.js?v=cn1"></script>
-<script defer src="js/nihon_ja_native.js?v=na11"></script>
+<script defer src="js/nihon_ja_native.js?v=na14"></script>
 <script defer src="js/nihon_bio_ja2.js?v=ja2d"></script>
   <div id="tiktok-qr-viewer" class="tiktok-qr-viewer is-hidden" role="dialog" aria-modal="true" aria-label="TikTok QR 大图">
     <button class="tiktok-qr-viewer-close" type="button" aria-label="閉じる">✕</button>
     <img data-src="assets/tiktok/tt_card_big.webp?v=tt1" alt="TikTok @jk150531 のQRコード" decoding="async" />
     <div class="tiktok-qr-viewer-hint">長押しで保存 · 右上の ✕ で閉じる</div>
   </div>
-  <script defer src="js/nihon_ja_final.js?v=jf9"></script>
+  <script defer src="js/nihon_ja_final.js?v=jf12"></script>
+<script defer src="js/nihon_perf.js?v=pf1"></script>
 </body>
 </html>
 

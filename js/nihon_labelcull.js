@@ -340,7 +340,15 @@
     if (window.atlasApp) { clearInterval(iv); patch(window.atlasApp); }
   }, 250);
   window.__NIHON_LABELCULL_RESET__ = function () { lastSig = ""; };
-  setInterval(cull, 700);
+  window.__NIHON_CULL__ = cull;
+  /* 原来 700ms 无条件排一次（每次都要给全部标签取屏幕矩形、算面积、做 24 向避让）。
+     现在改为：渲染/缩放事件驱动（patch 里的钩子）+ 2.4s 低频兜底 + 拖动期间跳过。 */
+  setInterval(function () {
+    if (window.__PERF_BUSY__) return;
+    var a = window.atlasApp;
+    if (a && (a.isScrubbing || a.isCameraMoving)) return;
+    cull();
+  }, 2400);
   window.addEventListener("resize", function () { lastSig = ""; });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lastSig = ""; cull(); });
 })();
