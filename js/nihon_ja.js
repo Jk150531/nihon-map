@@ -145,26 +145,28 @@
     curMode = next;
     a.searchIndex = null;
     if (next === "ja") {
-      if (!window.JA_LOCALE) return false;
+      if (!window.JA_LOCALE) { setLabel(next); closeMenu(); return false; }
       window.EN_LOCALE = window.JA_LOCALE;
       a.enLocale = window.JA_LOCALE;
       a._enDictReady = true;
       a._enLocalePromise = Promise.resolve(window.JA_LOCALE);
       a.locale = "en";
-      a.applyLocale();
+      /* applyLocale 内部可能因数据层异常抛错；无论成败都必须落定语言状态，
+         否则「切回日本語」会静默失败、按钮看起来没反应。 */
+      try { a.applyLocale(); } catch (eJ) { try { console.warn("applyLocale(ja) failed", eJ); } catch (x) {} }
       document.documentElement.lang = "ja";
       document.documentElement.setAttribute("data-locale", "ja");
     } else if (next === "en") {
       if (!EN_TABLE) { a._enLocalePromise = null; a._enDictReady = false; a.enLocale = null; }
       else { window.EN_LOCALE = EN_TABLE; a.enLocale = EN_TABLE; a._enDictReady = true; }
       a.locale = "en";
-      a.applyLocale();
+      try { a.applyLocale(); } catch (eE) { try { console.warn("applyLocale(en) failed", eE); } catch (x) {} }
       document.documentElement.lang = "en";
       document.documentElement.setAttribute("data-locale", "en");
     } else {
       if (EN_TABLE) { window.EN_LOCALE = EN_TABLE; a.enLocale = EN_TABLE; a._enDictReady = true; }
       a.locale = "zh";
-      a.applyLocale();
+      try { a.applyLocale(); } catch (eZ) { try { console.warn("applyLocale(zh) failed", eZ); } catch (x) {} }
       document.documentElement.lang = "zh-CN";
       document.documentElement.setAttribute("data-locale", "zh");
     }

@@ -55,9 +55,13 @@
         var keep = ya <= yb ? a : b;
         var drop = ya <= yb ? b : a;
         keep.year = Math.min(ya, yb) || keep.year;
-        keep.note = mergeNote(keep.note, drop.note);
-        if (!keep.site && drop.site) { keep.site = drop.site; keep.siteCoords = drop.siteCoords; }
-        if (!keep.text && drop.text) keep.text = drop.text;
+        /* plus 条目的 note/headline 是 getter-only（语言切换动态取值），直接赋值会抛
+           TypeError 并中断整轮 applyLocale（表现为「点日本語没反应」）。此处容错合并。 */
+        try { keep.note = mergeNote(keep.note, drop.note); } catch (eN) {}
+        try {
+          if (!keep.site && drop.site) { keep.site = drop.site; keep.siteCoords = drop.siteCoords; }
+          if (!keep.text && drop.text) keep.text = drop.text;
+        } catch (eS) {}
         list.splice(list.indexOf(drop), 1);
         removed++;
         log.push([tag, keep.year, keep.headline, "<==", drop.year, drop.headline, Math.round(s * 100) / 100]);

@@ -7386,3 +7386,78 @@ body::after {
   #act-tiktok { padding: 4px 7px !important; }
   .layers-trigger-btn .caret-mark { display: none !important; }
 }
+
+/* ===== nihon25: 图层补全（隣国・河川・鉄道） ===== */
+#grp-rivers.is-hidden,
+#grp-neighbors.is-hidden,
+#grp-railway.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+#grp-railway {
+  transition: opacity 0.25s;
+}
+.railway-line {
+  fill: none;
+  stroke: #9a6b4f;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-opacity: 0.72;
+  vector-effect: non-scaling-stroke;
+}
+.railway-line.is-open {
+  stroke-opacity: 0.92;
+  stroke-width: 1.45;
+}
+#atlas-svg.terrain-active .railway-line {
+  stroke: #8a5a3c;
+  stroke-opacity: 0.8;
+}
+.railway-station {
+  fill: #fbf6ec;
+  stroke: #9a6b4f;
+  stroke-width: 0.9;
+  vector-effect: non-scaling-stroke;
+}
+.layer-chip.is-empty {
+  opacity: 0.45;
+}
+
+/* 顶栏内浮层（图层/更多）在窄屏会被地图层压住：抬高页头与浮层层级 */
+#nav-bar {
+  z-index: 70;
+}
+.layers-popover {
+  z-index: 90;
+}
+@media (max-width: 900px) {
+  #nav-bar {
+    z-index: 80;
+  }
+  .layers-popover {
+    z-index: 95;
+  }
+}
+
+/* 关键：页头未定位时 z-index 无效，浮层会被 viewport-frame 内的搜索框(z=30)压住 */
+#nav-bar {
+  position: relative;
+  z-index: 80;
+}
+@media (max-width: 900px) {
+  #nav-bar {
+    position: relative;
+    z-index: 90;
+  }
+  .layers-popover {
+    z-index: 96;
+  }
+}
+
+/* 窄屏页头为两行布局设了 overflow:hidden，会把图层浮层裁掉；单独放开竖向溢出 */
+@media (max-width: 900px) {
+  #nav-bar {
+    overflow: visible;
+  }
+}

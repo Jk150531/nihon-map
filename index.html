@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-build="nihon24">
+<html lang="ja" data-build="nihon25">
 <head>
   <script>
   /* 版本哨兵：任何旧缓存页面打开时，比对云端 version.json，不一致就自跳转强刷到新版本 */
@@ -214,7 +214,7 @@
 @keyframes bs-auto-hide{0%,88%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion: reduce){.bs-shimmer{animation:none;left:0;width:100%;background:rgba(181,69,47,.45)}}
 </style>
-<link rel="stylesheet" href="css/style.css?v=ja49" />
+<link rel="stylesheet" href="css/style.css?v=n25b" />
 <link rel="stylesheet" href="css/china_link.css?v=cn1" />
   <link rel="stylesheet" href="css/tiktok_link.css?v=tt4" />
   <!-- Analytics: Vercount & Cloudflare Web Analytics -->
@@ -322,15 +322,17 @@
             <label class="layer-chip"><input type="checkbox" id="chk-settlements" checked /><span id="lbl-settlements">古地名</span></label>
             <label class="layer-chip" title="山城 · 关隘 · 街道"><input type="checkbox" id="chk-corridors" checked /><span id="lbl-corridors">山川关隘</span></label>
             <label class="layer-chip"><input type="checkbox" id="chk-milestones" checked /><span id="lbl-milestones">重大事件</span></label>
-            <label class="layer-chip" title="铁路站线（日本站暂不启用）"><input type="checkbox" id="chk-railway" checked /><span id="lbl-railway">铁路站线</span><span id="txt-railway-count" style="margin-left:6px;font-size:11px;opacity:.7"></span></label>
+            <label class="layer-chip" id="act-railway-tip" title="明治期の鉄道（1872–1911、開業年で表示）"><input type="checkbox" id="chk-railway" checked /><span id="lbl-railway">鉄道</span><span id="txt-railway-count" style="margin-left:6px;font-size:11px;opacity:.7"></span></label>
           </div>
         </div>
         <div class="layers-pop-section">
           <div class="layers-pop-heading" id="txt-layer-grp-mod">山川与现代参照</div>
           <div class="layers-pop-grid">
-            <label class="layer-chip"><input type="checkbox" id="chk-terrain" checked /><span id="lbl-terrain-chk">山川水系</span></label>
-            <label class="layer-chip"><input type="checkbox" id="chk-provinces" checked /><span id="lbl-provinces">现代县界</span></label>
-            <label class="layer-chip"><input type="checkbox" id="chk-prov-names" /><span id="lbl-prov-names">现代县名</span></label>
+            <label class="layer-chip"><input type="checkbox" id="chk-terrain" checked /><span id="lbl-terrain-chk">地形</span></label>
+            <label class="layer-chip"><input type="checkbox" id="chk-rivers" checked /><span id="lbl-rivers">河川</span></label>
+            <label class="layer-chip"><input type="checkbox" id="chk-provinces" checked /><span id="lbl-provinces">現代県界</span></label>
+            <label class="layer-chip"><input type="checkbox" id="chk-prov-names" /><span id="lbl-prov-names">県名</span></label>
+            <label class="layer-chip"><input type="checkbox" id="chk-neighbors" checked /><span id="lbl-neighbors">隣国</span></label>
           </div>
         </div>
       </div>
@@ -814,7 +816,7 @@
   <script defer src="js/nihon_override.js?v=ja5"></script>
 <script defer src="js/nihon_sengoku_extra.js?v=sg2"></script>
   <script defer src="js/nihon_events_extra.js?v=e4"></script>
-  <script defer src="js/nihon_dedup.js?v=d1"></script>
+  <script defer src="js/nihon_dedup.js?v=d2"></script>
   <script defer src="js/nihon_settlements.js?v=n51"></script>
 <script defer src="js/nihon_settlements_eras.js?v=n51"></script>
   <script defer src="js/nihon_hydro.js?v=ja23"></script>
@@ -832,13 +834,16 @@
 <script defer src="js/nihon_clan_eras.js?v=c1"></script>
 <script defer src="js/nihon_waves.js?v=w3"></script>
 
+<script defer src="js/nihon_pref47.js?v=p47a"></script>
+<script defer src="js/nihon_neighbors.js?v=nb1"></script>
 <script defer id="atlas-app-script" src="js/app.js?v=n58" data-v-snapshots="sg6544acfb" data-v-i18n="nihonEN7" data-v-lore="ev1652a1" data-v-pinyin="93669289" data-v-hant="e97ea63f" data-v-quiz="q3" data-v-clause="cp1652b1"></script>
 <script defer src="js/nihon_loreclean.js?v=n53"></script>
+<script defer src="js/nihon_layers_plus.js?v=lp2"></script>
 <script defer src="js/nihon_people.js?v=p234"></script>
   <script defer src="js/nihon_bio.js?v=b7"></script>
-  <script defer src="js/nihon_bio_plus.js?v=pp11"></script>
+  <script defer src="js/nihon_bio_plus.js?v=pp12"></script>
 <script defer src="js/i18n_ja.js?v=ja3"></script>
-<script defer src="js/nihon_ja.js?v=ja47"></script>
+<script defer src="js/nihon_ja.js?v=ja48"></script>
   <script defer src="js/nihon_aria_i18n.js?v=a2"></script>
   <script defer src="js/nihon_bio_ja.js?v=ja41d"></script>
 <script defer src="js/nihon_milestones_split.js?v=m1"></script>
