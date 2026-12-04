@@ -15,7 +15,7 @@
   function capW(app) {
     var s = app.svg, W = s && s.clientWidth, H = s && s.clientHeight;
     if (!(W > 0) || !(H > 0)) return MIN_W;
-    return Math.max(MIN_W, BASE_H * (W / H));
+    return Math.max(160, BASE_H * (W / H));
   }
 
   function clamp(app) {
