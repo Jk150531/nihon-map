@@ -79,6 +79,7 @@
     } catch (e) {}
     if (SHIN_RE) s = s.replace(SHIN_RE, function (ch) { return SHIN[ch] || ch; });
     s = s.replace(/迁/g, "遷");
+    s = s.replace(/，/g, "、").replace(/彌/g, "弥").replace(/徑/g, "径").replace(/冢/g, "塚");
     return s;
   }
 
@@ -176,6 +177,21 @@
       .replace(/(\d+)\s+key events?\b/g, "$1 件の史事")
       .replace(/(\d+)\s+eras?\b/g, "$1 時代")
       .replace(/\bkey events?\b/g, "件の史事")
+      .replace(/Capital in (\d+) mapped eras?/g, "図中 $1 朝建都")
+      .replace(/Chronicles\s*·\s*(\d+)/g, "史事紀要 · $1")
+      .replace(/All Dynasties/g, "歴代全覧")
+      .replace(/City Profile/g, "城池形勝")
+      .replace(/Historical Evolution/g, "歴代沿革")
+      .replace(/Historic\s+/g, "古称 ")
+      .replace(/Strategic municipality of ([^<]*?)(?=[.。<]|$)/g, "$1 の要沖")
+      .replace(/(\d+(?:\.\d+)?)°E,\s*(\d+(?:\.\d+)?)°N/g, "東経 $1°・北緯 $2°")
+      .replace(/Heian[- ]?ky(?:o|\u014d)/gi, "平安京")
+      .replace(/Fujiwara[- ]?ky(?:o|\u014d)/gi, "藤原京")
+      .replace(/Nagaoka[- ]?ky(?:o|\u014d)/gi, "長岡京")
+      .replace(/Kuni[- ]?ky(?:o|\u014d)/gi, "恭仁京")
+      .replace(/\((\d+)\s*km\)/g, "（$1 km）")
+      .replace(/\bCapital\b/g, "都")
+      .replace(/Within\s+([^<\s]+)/g, "$1 域内")
       .replace(/(\d{3,4})\s*BCE\b/g, "前$1年")
       .replace(/(\d{3,4})\s*CE\b/g, "$1年")
       .replace(/\bBCE\b/g, "年前")
@@ -193,6 +209,7 @@
     if (SHIN_RE) s = s.replace(SHIN_RE, function (ch) { return SHIN[ch] || ch; });
     /* zh_hant の逆写像で「遷」が簡体へ戻るのを防ぐ（変換後に確定） */
     s = s.replace(/迁/g, "遷");
+    s = s.replace(/，/g, "、").replace(/彌/g, "弥").replace(/徑/g, "径").replace(/冢/g, "塚");
     return s;
   }
 
@@ -249,6 +266,21 @@
       refreshPerson();
     }
   }
+
+  /* 沿革カードは innerHTML で即時に作られるので、開いた直後に日本語化する */
+  function wrapGenealogy() {
+    var a = window.atlasApp;
+    if (!a || a.__genWrapped || typeof a.openGenealogyAt !== "function") return false;
+    var orig = a.openGenealogyAt;
+    a.openGenealogyAt = function () {
+      var r = orig.apply(this, arguments);
+      try { fixUi(); } catch (e) {}
+      return r;
+    };
+    a.__genWrapped = true;
+    return true;
+  }
+  setInterval(function () { if (isJa()) wrapGenealogy(); }, 500);
 
   setInterval(check, 400);
 

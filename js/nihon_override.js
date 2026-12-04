@@ -81,7 +81,7 @@ window.DYNASTY_DATA = [
 
 {"key":"nihon","title":"江戸","badge":"幕藩","fromYear":1603,"toYear":1868,"focusYear":1868,"tint":"#7b8770","seat":"江戸（武蔵）· 大坂（摂津）· 京（山城）",
 "summary":"庆长八年德川家康开幕江户，至明治元年（1868）王政复古，二百六十余年间日本行幕藩体制。全国划五畿七道，置六十八国（含壹岐、对马），另虾夷地十国与琉球。国为律令制以来的古行政区分，实际治权归藩；幕末全国二百六十余藩，表高约四千万石。国界自大宝律令（701）厘定后大体沿袭至明治废藩置县，故以幕末为断代基准。",
-"phases":[{"until": 1700, "snap": "s_nihon_1603", "overview": "庆长八年 · 德川开幕，幕藩体制初立"}, {"until": 1780, "snap": "s_nihon_1700", "overview": "元禄 · 锁国秩序下的列岛"}, {"until": 1840, "snap": "s_nihon_1780", "overview": "天明 · 田沼时代与天明饥馑"}, {"until": 1867, "snap": "s_nihon_1840", "overview": "天保 · 内忧外患与海防论"}, {"until": 1868, "snap": "s_nihon_1868", "overview": "幕末 · 黑船来航与大政奉还"}],"milestones":[
+"phases":[{"until": 1700, "snap": "s_nihon_1603", "overview": "庆长八年 · 德川开幕，幕藩体制初立"}, {"until": 1780, "snap": "s_nihon_1700", "overview": "元禄 · 锁国秩序下的列岛"}, {"until": 1840, "snap": "s_nihon_1780", "overview": "天明 · 田沼时代与天明饥馑"}, {"until": 1867, "snap": "s_nihon_1840", "overview": "天保 · 内忧外患与海防论"}, {"until": 1868.5, "snap": "s_nihon_1868", "overview": "幕末 · 黑船来航与大政奉还"}],"milestones":[
 {"year":1600,"headline":"关原之战","note":"德川家康于关原破石田三成，西军瓦解，天下归于德川，诸大名改易与减封自此展开。","site":"美濃国府","siteCoords":[[136.35,35.37]]},
 {"year":1603,"headline":"江户开幕","note":"家康受封征夷大将军，江户幕府成立，幕藩体制与五畿七道六十八国之名并用。","site":"江戸","siteCoords":[[139.7,35.69]]},
 {"year":1639,"headline":"锁国完成","note":"幕府禁葡萄牙船来航，仅长崎一港对荷兰、中国通商，锁国体制确立二百余年。","site":"肥前国府","siteCoords":[[129.87,32.75]]},

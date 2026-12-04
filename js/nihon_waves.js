@@ -7,6 +7,7 @@
   window.__NIHON_WAVES__ = true;
 
   var NS = "http://www.w3.org/2000/svg";
+  var SEA = "#8CA6B6";
   var MERGE = { lonW: 120.94, lonE: 149.06, latS: 22.02, latN: 46.98, x: 180.12, y: 0.04, w: 639.76, h: 698.92 };
 
   function merc(lat) { return Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)); }
@@ -122,6 +123,76 @@
       crest.appendChild(img);
     }
     seaMasked.appendChild(crest);
+
+    /* 图幅之外的开阔海：把原来的方格纹收掉，改在相机组内铺同样的波線海，
+       这样缩放平移时图幅内外是同一种纹理，不会再出现「草稿纸」的观感 */
+    var fill = svg.querySelector("#ocean-weave-fill");
+    if (fill) fill.style.display = "none";
+    var bg = svg.querySelector("#ocean-bg");
+    if (bg && bg.style) bg.style.fill = SEA;
+    var far = document.createElementNS(NS, "g");
+    far.setAttribute("id", "grp-sea-far");
+    far.setAttribute("pointer-events", "none");
+    var farBase = document.createElementNS(NS, "rect");
+    farBase.setAttribute("x", "-2400"); farBase.setAttribute("y", "-2400");
+    farBase.setAttribute("width", "6800"); farBase.setAttribute("height", "6800");
+    farBase.setAttribute("fill", SEA);
+    far.appendChild(farBase);
+    var farWeave = document.createElementNS(NS, "rect");
+    farWeave.setAttribute("x", "-2400"); farWeave.setAttribute("y", "-2400");
+    farWeave.setAttribute("width", "6800"); farWeave.setAttribute("height", "6800");
+    farWeave.setAttribute("fill", "url(#nihon-seigaiha)");
+    farWeave.setAttribute("opacity", "0.78");
+    far.appendChild(farWeave);
+    rig.insertBefore(far, terrain);
+
+    /* 浮雕栅格与「唐土」栅格的接缝、浮雕右端与远海的接缝：
+       只给浮雕左右两端做透明度渐隐（不是盖一层颜色），左端让下层中国地形自然透上来，
+       右端化进远海，竖缝就不会再像一条直切边 */
+    var FW = 96;
+    function fadeGrad(id, x1, x2, fromW) {
+      var g = document.createElementNS(NS, "linearGradient");
+      g.setAttribute("id", id);
+      g.setAttribute("gradientUnits", "userSpaceOnUse");
+      g.setAttribute("x1", x1); g.setAttribute("y1", "0");
+      g.setAttribute("x2", x2); g.setAttribute("y2", "0");
+      var stops = fromW ? [["0", "#ffffff"], ["1", "#000000"]] : [["0", "#000000"], ["1", "#ffffff"]];
+      for (var i = 0; i < stops.length; i++) {
+        var s = document.createElementNS(NS, "stop");
+        s.setAttribute("offset", stops[i][0]);
+        s.setAttribute("stop-color", stops[i][1]);
+        g.appendChild(s);
+      }
+      holder.appendChild(g);
+      return g;
+    }
+    fadeGrad("nihon-fade-l", MERGE.x, MERGE.x + FW, false);
+    fadeGrad("nihon-fade-r", MERGE.x + MERGE.w - FW, MERGE.x + MERGE.w, true);
+
+    var mk = document.createElementNS(NS, "mask");
+    mk.setAttribute("id", "nihon-terrace-mask");
+    mk.setAttribute("maskUnits", "userSpaceOnUse");
+    mk.setAttribute("x", "-400"); mk.setAttribute("y", "-400");
+    mk.setAttribute("width", "2000"); mk.setAttribute("height", "1600");
+    var mrect = document.createElementNS(NS, "rect");
+    mrect.setAttribute("x", MERGE.x + FW); mrect.setAttribute("y", "-400");
+    mrect.setAttribute("width", MERGE.w - FW * 2); mrect.setAttribute("height", "1600");
+    mrect.setAttribute("fill", "#ffffff");
+    mk.appendChild(mrect);
+    var ml = document.createElementNS(NS, "rect");
+    ml.setAttribute("x", MERGE.x); ml.setAttribute("y", "-400");
+    ml.setAttribute("width", FW); ml.setAttribute("height", "1600");
+    ml.setAttribute("fill", "url(#nihon-fade-l)");
+    mk.appendChild(ml);
+    var mr = document.createElementNS(NS, "rect");
+    mr.setAttribute("x", MERGE.x + MERGE.w - FW); mr.setAttribute("y", "-400");
+    mr.setAttribute("width", FW); mr.setAttribute("height", "1600");
+    mr.setAttribute("fill", "url(#nihon-fade-r)");
+    mk.appendChild(mr);
+    holder.appendChild(mk);
+
+    var relief = svg.querySelector("#terrain-relief-img");
+    if (relief) relief.setAttribute("mask", "url(#nihon-terrace-mask)");
 
     terrain.parentNode.insertBefore(layer, terrain.nextSibling);
     return true;

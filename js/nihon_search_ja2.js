@@ -33,25 +33,39 @@
     return !!(a && typeof a._isMobileViewport === "function" && a._isMobileViewport());
   }
 
-  /* ---- 1. アプリ本体のメソッド差し替え ---- */
+  /* ---- 1. アプリ本体のメソッド差し替え ----
+     三个方法各自独立打补丁：任何一个还没挂上都不能拖住另外两个，
+     否则 patched 一旦为 false，后面 tick 全部空转（这正是日语模式里仍漏英文的原因）。 */
+  var done = { ph: false, sample: false, showcase: false };
+
   function patchApp() {
-    if (patched || !isJa()) return;
+    if (!isJa()) return;
     var a = window.atlasApp;
-    if (!a || typeof a._searchPlaceholder !== "function") return;
-    if (typeof a._getSearchSampleQueries !== "function" || typeof a._getSearchShowcasePool !== "function") return;
+    if (!a) return;
 
-    a._searchPlaceholder = function (focus) {
-      if (isNarrow()) return focus ? HINTS_MOBILE[0] : HINTS_MOBILE[hi % HINTS_MOBILE.length];
-      return focus ? HINT_FOCUS : HINTS[0];
-    };
-    a._getSearchSampleQueries = function () { return CHIPS.slice(); };
-    a._getSearchShowcasePool = function () { return []; };
-    patched = true;
+    if (!done.ph && typeof a._searchPlaceholder === "function") {
+      a._searchPlaceholder = function (focus) {
+        if (isNarrow()) return focus ? HINTS_MOBILE[0] : HINTS_MOBILE[hi % HINTS_MOBILE.length];
+        return focus ? HINT_FOCUS : HINTS[0];
+      };
+      done.ph = true;
+    }
+    if (!done.sample && typeof a._getSearchSampleQueries === "function") {
+      a._getSearchSampleQueries = function () { return CHIPS.slice(); };
+      done.sample = true;
+    }
+    if (!done.showcase && typeof a._getSearchShowcasePool === "function") {
+      /* 三人组示例行本身是英文人名，日语模式整行不出 */
+      a._getSearchShowcasePool = function () { return []; };
+      done.showcase = true;
+    }
 
-    /* 手机键盘一弹就开搜：先把索引在空闲时建好，避免聚焦瞬间只弹「索引準備中」卡 */
-    setTimeout(function () {
-      try { if (a && typeof a._ensureSearchIndex === "function" && (!a.searchIndex || !a.searchIndex.length)) a._ensureSearchIndex(); } catch (e) {}
-    }, 1200);
+    if (done.ph && !a.__srJaIndexWarm) {
+      a.__srJaIndexWarm = true;
+      setTimeout(function () {
+        try { if (typeof a._ensureSearchIndex === "function" && (!a.searchIndex || !a.searchIndex.length)) a._ensureSearchIndex(); } catch (e) {}
+      }, 1200);
+    }
   }
 
   /* ---- 2. 描画済み DOM の事後修正 ---- */
@@ -99,17 +113,24 @@
       if (!KANA.test(t)) q.textContent = /Exit|退出|\u9000\u51FA/.test(t) ? "クイズを終了 ×" : "古地名クイズ ›";
     }
 
-    var chips = document.querySelectorAll(".sr-guide-chips .sr-chip-btn");
+    var chips = document.querySelectorAll(".sr-chip-btn");
     for (var i = 0; i < chips.length; i++) {
       var b = chips[i], s = (b.textContent || "").trim();
       if (KANA.test(s)) continue;
       if (CHIPS[i]) b.textContent = CHIPS[i];
+      else b.style.display = "none";
     }
 
+    /* 三人组示例行（Try / e.g. / Cycle solo… / Quiz ›）整行是英文，直接收掉 */
     var rows = document.querySelectorAll(".sr-showcase-row");
     for (var j = 0; j < rows.length; j++) {
       if (KANA.test(rows[j].textContent || "")) continue;
       rows[j].style.display = "none";
+    }
+    var guides = document.querySelectorAll(".sr-search-guide");
+    for (var g = 0; g < guides.length; g++) {
+      var gs = guides[g].textContent || "";
+      if (/[A-Za-z]{2,}/.test(gs.replace(/[›×]/g, "")) && !KANA.test(gs)) guides[g].style.display = "none";
     }
 
     var subs = document.querySelectorAll("#map-search-results .sr-sub");
@@ -264,6 +285,17 @@
     new MutationObserver(function () { fixInput(inp); })
       .observe(inp, { attributes: true, attributeFilter: ["placeholder"] });
 
+    /* 本体は focus のたびに英語ヒントを書き戻す。この購読は本体より後に付くので
+       同じ focus の中で必ず後から走る（属性監視だけに頼らない保険）。 */
+    inp.addEventListener("focus", function () {
+      setTimeout(function () { fixInput(inp); }, 0);
+      setTimeout(function () { fixInput(inp); }, 120);
+    }, false);
+    inp.addEventListener("blur", function () {
+      setTimeout(function () { fixInput(inp); }, 60);
+    }, false);
+    inp.addEventListener("input", function () { fixInput(inp); }, false);
+
     var box = document.getElementById("map-search-box") || inp.parentElement;
     if (box) {
       new MutationObserver(function () { fixGuide(); fixInput(inp); killPending(); localizeResults(); })
@@ -274,12 +306,15 @@
       new MutationObserver(function () { killPending(); localizeResults(); })
         .observe(ul, { childList: true, subtree: true });
     }
+    /* 検索パネルは本体が随時作り直すので、作られた直後に一度だけ拾う
+       （文書全体を持続監視すると本体の再描画と噛み合って固まるので、間隔タイマ側で拾う） */
+
     window.addEventListener("resize", function () { fixInput(inp); }, { passive: true });
     fixGuide();
     killPending();
     fixIndexNames();
     localizeResults();
-    setInterval(tick, 800);
+    setInterval(tick, 500);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
