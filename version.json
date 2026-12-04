@@ -1,7 +1,7 @@
 {
-  "build": "nihon15",
+  "build": "nihon16",
   "snapshots": "sg6544acfb",
   "boot": "a946e6b3",
   "app": "02d8b91f",
-  "note": "沿革卡片修复（点击可开、现代府県解析）、日語面板零英文、势力细分+海面远海纹理"
+  "note": "TikTok 二维码弹层修复：点击必开、图片可点开大图、窄屏居中不被裁"
 }
