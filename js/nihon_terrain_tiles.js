@@ -1,7 +1,7 @@
 /* 局部高清地形贴片：富士山、日本阿尔卑斯、阿苏（SRTM 1″ 30m 实测算绘） */
 (function () {
   var B = { west: 120.94, east: 149.06, south: 22.02, north: 46.98 };
-  var X0 = 180.12, Y0 = 0.04, W = 639.76, H = 698.92, V = '?v=ja24';
+  var X0 = 180.12, Y0 = 0.04, W = 639.76, H = 698.92, V = '?v=ja25';
   function merc(lat) { return Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)); }
   var mN = merc(B.north), mS = merc(B.south);
   function px(lon) { return X0 + (lon - B.west) / (B.east - B.west) * W; }
@@ -30,10 +30,33 @@
       im.style.opacity = '1';
     });
   }
+  function chinaPatch() {
+    var ci = document.getElementById('terrain-china-img');
+    if (!ci) return;
+    var src = ci.getAttribute('data-src');
+    if (src && !ci.getAttribute('href')) ci.setAttribute('href', src);
+  }
+  function shown() {
+    var g = document.getElementById('grp-terrain');
+    if (!g) return false;
+    if (g.hidden || g.getAttribute('display') === 'none' || g.style.display === 'none') return false;
+    return g.getClientRects().length > 0;
+  }
+  function tick() {
+    if (shown()) { chinaPatch(); mount(); return true; }
+    return false;
+  }
+  function boot() {
+    if (tick()) return;
+    var n = 0, iv = setInterval(function () {
+      n++;
+      if (tick() || n > 90) clearInterval(iv);
+    }, 1000);
+  }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 300); });
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 300); });
   } else {
-    setTimeout(mount, 300);
+    setTimeout(boot, 300);
   }
 })();
 

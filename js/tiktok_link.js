@@ -139,6 +139,11 @@
   function open() {
     if (!ensureDom()) { setTimeout(open, 300); return; }
     var p = $(POP);
+    var qc = p.querySelector("img.tiktok-qr-card") || p.querySelector("img");
+    if (qc && !qc.getAttribute("src")) {
+      var qs = qc.getAttribute("data-src");
+      if (qs) qc.setAttribute("src", qs);
+    }
     p.classList.remove("is-hidden");
     var b = $(BTN);
     if (b) { b.classList.add("is-active"); b.setAttribute("aria-expanded", "true"); }

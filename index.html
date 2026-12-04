@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-build="nihon28">
+<html lang="ja" data-build="nihon29">
 <head>
   <script>
   /* 定时器调度器（gv1）：本站 30 多个脚本各自挂 setInterval（50~1700ms），
@@ -276,14 +276,9 @@
 <link rel="stylesheet" href="css/china_link.css?v=cn1" />
   <link rel="stylesheet" href="css/tiktok_link.css?v=tt4" />
   <!-- Analytics: Vercount & Cloudflare Web Analytics -->
-  <link rel="preload" as="script" href="js/atlas_boot.js?v=a946e6b3" />
-  <link rel="preload" as="script" href="js/map_data.js?v=a68a5716" />
-  <link rel="preload" as="script" href="js/lore_core.js?v=b12cbf38" />
-  <link rel="preload" as="script" href="js/atlas_trace.js?v=tr1" />
-  <link rel="preload" as="script" href="js/atlas_search.js?v=105ca730" />
-  <link rel="preload" as="script" href="js/atlas_api.js?v=e28d0136" />
-  <link rel="preload" as="script" href="js/event_theater.js?v=b0cb0936" />
-<link rel="preload" as="script" href="js/app.js?v=n58" />
+  <link rel="preload" as="script" href="js/n29_data.gz.js?v=n29d" />
+  <link rel="preload" as="script" href="js/n29_app.gz.js?v=n29d" />
+  <link rel="preload" as="script" href="js/n29_glue.js?v=n29d" />
 </head>
 <body>
 <!-- 首屏骨架屏：纯 CSS，不加载任何脚本/图片；即使主脚本失败也会在 9 秒后自动淡出 -->
@@ -367,7 +362,7 @@
 
       <div id="tiktok-qr-popover" class="tiktok-qr-popover is-hidden" role="dialog" aria-label="TikTok QR">
         <button class="tiktok-qr-close" type="button" aria-label="閉じる">×</button>
-        <img src="assets/tiktok/tt_card.webp?v=tt1" alt="TikTok @jk150531 のQRコード" width="196" height="288" decoding="async" />
+        <img data-src="assets/tiktok/tt_card.webp?v=tt2" alt="TikTok @jk150531 のQRコード" width="196" height="288" decoding="async" />
         <div class="tiktok-qr-hint">TikTok アプリでスキャン<br />開いたらフォローをタップ</div>
         <button class="tiktok-qr-save" id="act-tiktok-qr-open" type="button">大きく表示・長押し保存</button>
       </div>
@@ -395,7 +390,6 @@
         </div>
       </div>
 
-      
 
       <!-- 二维码大图预览：纯页面内浮层，不做任何跳转/下载，避免手机 webview 被图片顶掉后无返回 -->
       
@@ -448,8 +442,8 @@
                   <!-- 底图分两档：默认 1160x780（112 KB），符合窄屏和 iPhone 的物理像素，
                        高 dpr 宽屏再换成 2320x1560（279 KB）。见下方 terrain-relief-hidpi 脚本。 -->
                   <!-- 中国东南沿海地形贴片（104–120.98E / 16–42N, SRTM z8 重采样），补上鉴真东渡所经的江淮—浙闽—岭南—海南一带陆地 -->
-                  <image id="terrain-china-img" href="assets/terrain/china_se.webp?v=se4" x="-205.28" y="158.77" width="423.17" height="684.92" preserveAspectRatio="none" pointer-events="none" />
-                  <image id="terrain-relief-img" href="assets/nihon_relief_merc.webp?v=ja22" x="180.12" y="0.04" width="639.76" height="698.92" preserveAspectRatio="none" />
+                  <image id="terrain-china-img" data-src="assets/terrain/china_se.webp?v=se5" x="-205.28" y="158.77" width="423.17" height="684.92" preserveAspectRatio="none" pointer-events="none" />
+                  <image id="terrain-relief-img" data-hidpi="assets/nihon_relief.webp?v=ja23" data-lodpi="assets/nihon_relief_merc.webp?v=ja23" x="180.12" y="0.04" width="639.76" height="698.92" preserveAspectRatio="none" />
                   <g id="grp-terrain-tiles"></g>
                   <g id="grp-paleo-sea"></g>
                 </g>
@@ -483,9 +477,10 @@
               var img = document.getElementById('terrain-relief-img');
               if (!img) return;
               var dpr = window.devicePixelRatio || 1;
-              if (dpr >= 1.5 && window.innerWidth >= 900) {
-                img.setAttribute('href', 'assets/nihon_relief.webp?v=ja22');
-              }
+              var wide = window.innerWidth >= 900;
+              var hi = dpr >= 1.5 && wide;
+              img.setAttribute('href', hi ? (img.getAttribute('data-hidpi') || img.getAttribute('data-lodpi'))
+                                          : (img.getAttribute('data-lodpi') || img.getAttribute('data-hidpi')));
             } catch (e) {}
           })();
         </script>
@@ -865,58 +860,33 @@
 </ul></section>
 </nav>
 
-          
-          <script defer src="js/atlas_boot.js?v=a946e6b3"></script>
-<script defer src="js/map_data.js?v=a68a5716"></script>
-  <script defer src="js/snapg_nihon.js?v=nihon3"></script>
-<script defer src="js/snapg_eras.js?v=n51"></script>
-<script defer src="js/snapg_meiji47.js?v=m1"></script>
-  <script defer src="js/nihon_override.js?v=ja7"></script>
-<script defer src="js/nihon_sengoku_extra.js?v=sg3"></script>
-  <script defer src="js/nihon_events_extra.js?v=e4"></script>
-  <script defer src="js/nihon_dedup.js?v=d2"></script>
-  <script defer src="js/nihon_settlements.js?v=n51"></script>
-<script defer src="js/nihon_settlements_eras.js?v=n51"></script>
-  <script defer src="js/nihon_hydro.js?v=ja23"></script>
-  <script defer src="js/nihon_terrain_tiles.js?v=ja24"></script>
-  <script defer src="js/nihon_haiku.js?v=n51"></script>
+          <script defer src="js/n29_data.gz.js?v=n29d"></script>
+<script defer src="js/n29_app.gz.js?v=n29d"></script>
+<script defer src="js/n29_glue.js?v=n29d"></script>
 <!-- 和楽音源：Wikimedia Commons 实录（箏曲「六段の調」「古今の月」・箏/三味線実演，CC BY-SA / PD），pipeline 见 _tools/mk_audio.ps1 -->
-<script defer src="js/nihon_gagaku.js?v=rec1"></script>
-<script defer src="js/nihon_zoomclamp.js?v=n61"></script>
-  <script defer src="js/nihon_quizscale.js?v=q2"></script>
-<script defer src="js/nihon_labelcull.js?v=kc5"></script>
-<script defer src="js/nihon_labels_en.js?v=ja7"></script>
-<script defer src="js/lore_core.js?v=b12cbf38"></script>
-  <script defer src="js/lore_detail.js?v=ja20"></script>
-<script defer src="js/nihon_clan_palette.js?v=kc2"></script>
-<script defer src="js/nihon_clan_eras.js?v=c1"></script>
-<script defer src="js/nihon_waves.js?v=w3"></script>
 
-<script defer src="js/nihon_pref47.js?v=p47a"></script>
-<script defer src="js/nihon_neighbors.js?v=nb1"></script>
-<script defer id="atlas-app-script" src="js/app.js?v=n58" data-v-snapshots="sg6544acfb" data-v-i18n="nihonEN7" data-v-lore="ev1652a1" data-v-pinyin="93669289" data-v-hant="e97ea63f" data-v-quiz="q3" data-v-clause="cp1652b1"></script>
-<script defer src="js/nihon_loreclean.js?v=n53"></script>
-<script defer src="js/nihon_layers_plus.js?v=lp3"></script>
-<script defer src="js/nihon_people.js?v=p234"></script>
-  <script defer src="js/nihon_bio.js?v=b7"></script>
-  <script defer src="js/nihon_bio_plus.js?v=pp12"></script>
-<script defer src="js/i18n_ja.js?v=ja3"></script>
-<script defer src="js/nihon_ja.js?v=ja51"></script>
-<script defer src="js/nihon_locale_fix.js?v=lf2"></script>
-  <script defer src="js/nihon_aria_i18n.js?v=a2"></script>
-  <script defer src="js/nihon_bio_ja.js?v=ja41d"></script>
-<script defer src="js/nihon_milestones_split.js?v=m1"></script>
-  <script defer src="js/nihon_search_ja2.js?v=ja7"></script>
-  <script defer src="js/nihon_search_safe.js?v=sf1"></script>
-  <script defer src="js/tiktok_link.js?v=tt3"></script>
-<script defer src="js/nihon_era.js?v=n74"></script>
-<script defer src="js/nihon_scrubthumb.js?v=st2"></script>
-<script defer src="js/atlas_trace.js?v=tr1"></script>
+  
 
 
-<script defer src="js/atlas_search.js?v=105ca730"></script>
-<script defer src="js/atlas_api.js?v=e28d0136"></script>
-<script defer src="js/event_theater.js?v=b0cb0936"></script>
+
+
+
+
+
+
+
+  
+
+
+
+  
+
+  
+
+
+
+
+
 
 
   
@@ -937,9 +907,7 @@
       } catch (e) {}
     });
   </script>
-  
-  
-  
+
   
 
   <script>
@@ -987,24 +955,18 @@
     })();
   </script>
 
-<script defer src="js/nihon_phasecard.js?v=n69"></script>
 <!-- 中国大陆 → 中国历史地图（江山时序）：热区轮廓 + 点击跳转 -->
-<script defer src="js/nihon_china_path.js?v=cn1"></script>
-<script defer src="js/china_link.js?v=cn1"></script>
-<script defer src="js/nihon_ja_native.js?v=na14"></script>
-<script defer src="js/nihon_bio_ja2.js?v=ja2d"></script>
+
+
+
   <div id="tiktok-qr-viewer" class="tiktok-qr-viewer is-hidden" role="dialog" aria-modal="true" aria-label="TikTok QR 大图">
     <button class="tiktok-qr-viewer-close" type="button" aria-label="閉じる">✕</button>
     <img data-src="assets/tiktok/tt_card_big.webp?v=tt1" alt="TikTok @jk150531 のQRコード" decoding="async" />
     <div class="tiktok-qr-viewer-hint">長押しで保存 · 右上の ✕ で閉じる</div>
   </div>
-  <script defer src="js/nihon_ja_final.js?v=jf12"></script>
-<script defer src="js/nihon_perf.js?v=pf1"></script>
+
 </body>
 </html>
-
-
-
 
 
 
