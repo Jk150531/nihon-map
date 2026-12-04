@@ -34,7 +34,7 @@
       var el = heads[i];
       var tx = el.textContent || "";
       if (tx.indexOf("Stage ") >= 0) {
-        el.textContent = tx.replace(/\s*Stage\s*(\d+)\s*\/\s*(\d+)/g, " · 第 $1/$2 期");
+        el.textContent = tx.replace(/\s*Stage\s*(\d+)\s*\/\s*(\d+)/g, "第 $1/$2 期").replace(/・/g, "·").replace(/·\s*/g, "· ").replace(/\s+/g, " ").trim();
       }
     }
     // 日文模式：辞書に無い HTML 直書きボタン（再描画で中国語へ戻るもの）

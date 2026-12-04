@@ -1,0 +1,26 @@
+/* 中国大陆 → 中国历史地图（js/china_link.js）
+   与 japan_link.js（江山时序 → 本站）同一套交互语言：
+   悬停整块陆块浮起、点击同期跳转。独立文件，避免污染 style.css。 */
+#cn-link-layer { pointer-events: none; }
+
+#cn-link-hit {
+  fill: rgba(0, 0, 0, 0);
+  stroke: none;
+  pointer-events: all;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: fill 0.18s ease, filter 0.18s ease;
+}
+
+#cn-link-hit:hover {
+  fill: rgba(170, 108, 58, 0.26);
+  filter: drop-shadow(0 3px 6px rgba(92, 58, 26, 0.38));
+}
+
+#cn-link-hit:focus,
+#cn-link-hit:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  -webkit-tap-highlight-color: transparent;
+}
