@@ -125,6 +125,19 @@
       };
       proto.__stPatched = true;
     }
+    // jumpToYear 内部（渲染/快照）一旦抛错，尾部同步会被整段跳过 —— 这里兜住并补一次落位
+    if (proto && typeof proto.jumpToYear === 'function' && !proto.__stJumpPatched) {
+      var oj = proto.jumpToYear;
+      proto.jumpToYear = function () {
+        try {
+          return oj.apply(this, arguments);
+        } catch (e) {
+          if (window.console && console.warn) console.warn('[scrubthumb] jumpToYear failed', e);
+          try { this._syncScrubberUi(); } catch (_) {}
+        }
+      };
+      proto.__stJumpPatched = true;
+    }
     if (!document.getElementById('st-css')) {
       var css = document.createElement('style');
       css.id = 'st-css';
