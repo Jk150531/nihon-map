@@ -119,12 +119,122 @@
     }
   }
 
+  /* ---- 3. 検索結果の英語ラベルを日本語化 ----
+     本体会話の locale は "en" のまま描画され、検索ドロップダウンの
+     分類タグ・件数・現在地名だけ英語で残る（Figure / 2 events / Now 京都市）。 */
+  var KIND = {
+    "Figure": "人物", "Event": "史事", "Storyline": "始末", "Quiz": "雅集",
+    "Dynasty": "時代", "Regime": "政権", "Era": "年号", "City": "古城",
+    "Pass": "要衝", "Landmark": "名所", "Prefecture": "国府",
+    "Circuit/Prov": "道", "Poem": "詩", "Book of Songs": "国風",
+    "Intersect": "交会", "All Eras": "全時代"
+  };
+  var MAIN_KANA = {
+    "Heian-kyo": "平安京", "Nara": "奈良", "Fujiwara-kyo": "藤原京",
+    "Asuka": "飛鳥", "Edo": "江戸", "Osaka": "大坂"
+  };
+  var EN = /[A-Za-z]{2,}/;
+
+  function setText(el, txt) {
+    if (!el || (el.textContent || "") === txt) return;
+    el.textContent = txt;
+  }
+
+  function fixTag(el) {
+    var t = (el.textContent || "").trim();
+    if (!EN.test(t)) return;
+    var parts = t.split(/\s*[·・]\s*/), hit = false;
+    for (var i = 0; i < parts.length; i++) {
+      if (KIND[parts[i]]) { parts[i] = KIND[parts[i]]; hit = true; }
+    }
+    if (hit) setText(el, parts.join(" · "));
+  }
+
+  function fixSubText(el) {
+    var t = el.textContent || "";
+    if (!EN.test(t)) return;
+    if (/^\s*No matching/i.test(t)) {
+      setText(el, "該当する地名・年号・史事はありません");
+      return;
+    }
+    if (/^\s*Keep typing/i.test(t)) {
+      setText(el, "入力を続けてください（漢字・かな）");
+      return;
+    }
+    var o = t
+      .replace(/(\d+)\s+chronicle\s+events?\b/gi, "史事$1件")
+      .replace(/(\d+)\s+chronicle\s+places?\b/gi, "$1地点")
+      .replace(/(\d+)\s+events?\b/g, "史事$1件")
+      .replace(/(\d+)\s+places?\b/g, "$1地点")
+      .replace(/(\d+)\s+stops?\b/g, "$1地点")
+      .replace(/^\s*Now\s+/, "現 ");
+    if (o !== t) setText(el, o);
+  }
+
+  /* ---- 2.5 索引里被国府名污染的条目修正 ----
+     gazetteer / city 条目的 titleEn 有若干条被写成了别的令制国府名
+     （本能寺 → 山城国府、桶狭间 → 尾張国府…），中日英三语都显示错地方。
+     国府名集合取自 SETTLEMENTS_DATA，命中即认作污染，改回本地名。 */
+  var JA_GAZ = {
+    "严岛": "厳島", "桶狭间": "桶狭間", "长篠": "長篠", "广岛城": "広島城",
+    "长崎出岛": "長崎出島", "浦贺": "浦賀", "下关": "下関", "姬路": "姫路",
+    "天目山": "天目山", "一乗谷": "一乗谷", "春日山城": "春日山城",
+    "本能寺": "本能寺", "宇喜多": "宇喜多", "松山": "松山"
+  };
+
+  function fixIndexNames() {
+    var a = window.atlasApp;
+    if (!a || !a.searchIndex || !a.searchIndex.length) return;
+    if (a.__srNameFixed === a.searchIndex) return;
+
+    var S = window.SETTLEMENTS_DATA && window.SETTLEMENTS_DATA.nihon;
+    var set = {};
+    var rows = (S && S.d) || [];
+    for (var r = 0; r < rows.length; r++) if (rows[r] && rows[r][0]) set[rows[r][0]] = 1;
+    if (!rows.length) return;
+
+    var idx = a.searchIndex, n = 0;
+    for (var i = 0; i < idx.length; i++) {
+      var e = idx[i];
+      if (!e || (e.kind !== "gazetteer" && e.kind !== "city")) continue;
+      var en = e.titleEn || "", zh = e.titleZh || "";
+      if (!en || en === zh || !set[en]) continue;
+      e.titleEn = JA_GAZ[zh] || zh;
+      if (e.keywords) e.keywords = e.keywords.split(en).join(" ").replace(/\s+/g, " ");
+      n++;
+    }
+    if (n) a.searchIndex = idx.slice();
+    a.__srNameFixed = a.searchIndex;
+  }
+
+  function localizeResults() {
+    if (!isJa()) return;
+    fixIndexNames();
+    var ul = document.getElementById("map-search-results");
+    if (!ul) return;
+
+    var tags = ul.querySelectorAll(".sr-tag");
+    for (var i = 0; i < tags.length; i++) fixTag(tags[i]);
+
+    var subs = ul.querySelectorAll(".sr-sub");
+    for (var j = 0; j < subs.length; j++) fixSubText(subs[j]);
+
+    var mains = ul.querySelectorAll(".sr-main");
+    for (var k = 0; k < mains.length; k++) {
+      var m = (mains[k].textContent || "").trim();
+      if (!/^[A-Za-z][A-Za-z\- ]+$/.test(m)) continue;
+      if (MAIN_KANA[m]) setText(mains[k], MAIN_KANA[m]);
+    }
+  }
+
   function tick() {
     patchApp();
+    fixIndexNames();
     var inp = document.getElementById("inp-map-search");
     fixInput(inp);
     fixGuide();
     killPending();
+    localizeResults();
   }
 
   function bind() {
@@ -138,17 +248,19 @@
 
     var box = document.getElementById("map-search-box") || inp.parentElement;
     if (box) {
-      new MutationObserver(function () { fixGuide(); fixInput(inp); killPending(); })
+      new MutationObserver(function () { fixGuide(); fixInput(inp); killPending(); localizeResults(); })
         .observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     }
     var ul = document.getElementById("map-search-results");
     if (ul) {
-      new MutationObserver(function () { killPending(); })
+      new MutationObserver(function () { killPending(); localizeResults(); })
         .observe(ul, { childList: true, subtree: true });
     }
     window.addEventListener("resize", function () { fixInput(inp); }, { passive: true });
     fixGuide();
     killPending();
+    fixIndexNames();
+    localizeResults();
     setInterval(tick, 800);
   }
 

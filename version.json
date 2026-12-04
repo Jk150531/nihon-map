@@ -1,7 +1,7 @@
 {
-  "build": "nihon12",
+  "build": "nihon13",
   "snapshots": "sg6544acfb",
   "boot": "a946e6b3",
   "app": "02d8b91f",
-  "note": "手机端：锁定 text-size-adjust 治字体膨胀、搜索浮层压图例、窄屏题名截断、短提示"
+  "note": "日语模式搜索下拉：类型标签/件数/现地名全线日文化，并修正被令制国府名污染的16条地名(本能寺→山城国府)"
 }
