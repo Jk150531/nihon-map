@@ -134,6 +134,7 @@
     "Asuka": "飛鳥", "Edo": "江戸", "Osaka": "大坂"
   };
   var EN = /[A-Za-z]{2,}/;
+  var CJK = /[\u4e00-\u9fff]/;
 
   function setText(el, txt) {
     if (!el || (el.textContent || "") === txt) return;
@@ -182,29 +183,46 @@
     "本能寺": "本能寺", "宇喜多": "宇喜多", "松山": "松山"
   };
 
+  function toHant(s) {
+    var c = window.ZH_HANT_CONV;
+    if (c && typeof c.toHant === "function") return c.toHant(s);
+    return s;
+  }
+
   function fixIndexNames() {
     var a = window.atlasApp;
     if (!a || !a.searchIndex || !a.searchIndex.length) return;
-    if (a.__srNameFixed === a.searchIndex) return;
+    var ja = isJa();
+    if (a.__srNameFixed === a.searchIndex && a.__srNameJa === ja) return;
 
     var S = window.SETTLEMENTS_DATA && window.SETTLEMENTS_DATA.nihon;
     var set = {};
     var rows = (S && S.d) || [];
     for (var r = 0; r < rows.length; r++) if (rows[r] && rows[r][0]) set[rows[r][0]] = 1;
-    if (!rows.length) return;
 
     var idx = a.searchIndex, n = 0;
     for (var i = 0; i < idx.length; i++) {
       var e = idx[i];
-      if (!e || (e.kind !== "gazetteer" && e.kind !== "city")) continue;
+      if (!e) continue;
       var en = e.titleEn || "", zh = e.titleZh || "";
-      if (!en || en === zh || !set[en]) continue;
-      e.titleEn = JA_GAZ[zh] || zh;
-      if (e.keywords) e.keywords = e.keywords.split(en).join(" ").replace(/\s+/g, " ");
-      n++;
+
+      /* 国府名污染：名所/古城条目的英文名被写成了别的令制国府 */
+      if ((e.kind === "gazetteer" || e.kind === "city") && en && en !== zh && set[en]) {
+        e.titleEn = JA_GAZ[zh] || zh;
+        if (e.keywords) e.keywords = e.keywords.split(en).join(" ").replace(/\s+/g, " ");
+        n++;
+        continue;
+      }
+
+      /* 日语模式：人物条目还是罗马字（Takenaka Hanbei），换回汉字姓名 */
+      if (ja && e.kind === "person" && zh && CJK.test(zh) && !CJK.test(en) && /[A-Za-z]/.test(en)) {
+        e.titleEn = toHant(zh);
+        n++;
+      }
     }
     if (n) a.searchIndex = idx.slice();
     a.__srNameFixed = a.searchIndex;
+    a.__srNameJa = ja;
   }
 
   function localizeResults() {
