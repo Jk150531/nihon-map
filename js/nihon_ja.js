@@ -11,6 +11,22 @@
 
   function app() { return window.atlasApp; }
 
+  /* 史事同年重複の整理：年キー辞書（dynasty:year）は同年複数史事を同じ日本語に
+     畳んでしまう。同一「年＋見出し」が二度目以降に出たら行を隠す（index は保つ）。 */
+  function dedupeChronicle() {
+    if (document.documentElement.getAttribute("data-locale") !== "ja") return;
+    var list = document.getElementById("milestone-list");
+    if (!list || !list.children) return;
+    var seen = {}, ch = list.children;
+    for (var i = 0; i < ch.length; i++) {
+      var li = ch[i];
+      var t = (li.textContent || "").replace(/\s+/g, " ").trim();
+      var key = t.replace(/[\s\u3000]/g, "");
+      if (!key) continue;
+      if (seen[key]) { if (li.style.display !== "none") li.style.display = "none"; }
+      else { seen[key] = 1; if (li.style.display === "none") li.style.display = ""; }
+    }
+  }
   function fixHint() {
     var de = document.documentElement;
     if (de.getAttribute("data-locale") !== "ja") return;
@@ -50,7 +66,7 @@
       if (tBtn.title !== tt) { tBtn.title = tt; tBtn.setAttribute("aria-label", "編年側欄を畳む・開く"); }
     }
   }
-  setInterval(fixHint, 900);
+  setInterval(function () { fixHint(); dedupeChronicle(); }, 900);
   setInterval(function () {
     var de = document.documentElement;
     var lg = de.getAttribute("data-locale");
@@ -177,6 +193,7 @@
       if (lblPoem) lblPoem.textContent = "俳句つなぎ";
       fixHint();
     }
+
     var sup = document.querySelector("details.disclaimer-box summary");
     var disc = document.getElementById("txt-disclaimer");
     if (next === "en") {
