@@ -50,7 +50,7 @@ window.DYNASTY_DATA = [
 {"year":1281,"headline":"弘安之役","note":"元再兴大军来袭，于博多湾外遭台风覆没，日本免于登陆战；此后神国思想与御家人制财政危机并起。","site":"博多","siteCoords":[[130.4,33.59]]},
 {"year":1333,"headline":"镰仓陷落","note":"新田义贞自稻村崎攻入镰仓，北条高时自尽，得宗政权灭亡，建武新政启幕。","site":"鎌倉","siteCoords":[[139.55,35.32]]}]},
 
-{"key":"nanbokucho","title":"南北朝","badge":"両朝","fromYear":1336,"toYear":1467,"focusYear":1350,"tint":"#9fa9bc","seat":"京都（山城）· 吉野（大和）",
+{"key":"nanbokucho","title":"南北朝","badge":"两朝","fromYear":1336,"toYear":1467,"focusYear":1350,"tint":"#9fa9bc","seat":"京都（山城）· 吉野（大和）",
 "summary":"足利尊氏另立北朝于京都，后醍醐奔吉野，两朝并立近六十年。观应扰乱中幕府内讧，守护领国化；应永年间南北朝合一，足利义满掌权，管领细川、斯波、畠山三家轮执。",
 "phases":[{"until": 1400, "snap": "s_nanboku_1350", "overview": "南北朝并立 · 观应之扰"}, {"until": 1467, "snap": "s_muromachi_1400", "overview": "応永 · 室町安定期与守护领国"}],"milestones":[
 {"year":1336,"headline":"南北朝分立","note":"足利尊氏入京立光明天皇，后醍醐奔吉野开南朝，两朝对峙近六十年。","site":"平安京","siteCoords":[[135.76,35.01]]},
@@ -59,7 +59,7 @@ window.DYNASTY_DATA = [
 {"year":1404,"headline":"日明勘合贸易","note":"足利义满受明册封为「日本国王」，勘合贸易开通，铜钱与宋明文物输入，北山文化兴盛。","site":"花の御所","siteCoords":[[135.76,35.03]]},
 {"year":1467,"headline":"应仁之乱","note":"细川胜元与山名宗全以将军继嗣之争开战，京都化为焦土，守护大名领国化，战国时代启幕。","site":"平安京","siteCoords":[[135.76,35.01]]}]},
 
-{"key":"sengoku","title":"戦国","badge":"乱世","fromYear":1467,"toYear":1573,"focusYear":1560,"tint":"#c29f7e","seat":"京都（山城）· 各据其国",
+{"key":"sengoku","title":"战国","badge":"乱世","fromYear":1467,"toYear":1573,"focusYear":1560,"tint":"#c29f7e","seat":"京都（山城）· 各据其国",
 "summary":"应仁之乱后幕府权威尽失，守护代与国人崛起，下克上成风。细川、大内、尼子、武田、北条诸氏各据一方；永禄三年织田信长破今川义元于桶狭间，天正元年追放足利义昭，室町幕府终结。",
 "phases":[{"until": 1493, "snap": "s_sengoku_1467", "overview": "应仁 · 应仁之乱与守护领国化"}, {"until": 1502, "snap": "s_sengoku_1493", "overview": "明应 · 明应之政变"}, {"until": 1520, "snap": "s_sengoku_1500", "overview": "永正 · 战国乱世与下克上"}, {"until": 1545, "snap": "s_sengoku_1520", "overview": "大永 · 管领失坠与群雄割据"}, {"until": 1560, "snap": "s_sengoku_1545", "overview": "天文 · 铁炮传来与下克上"}, {"until": 1568, "snap": "s_sengoku_1560", "overview": "永禄 · 桶狭间与群雄并立"}, {"until": 1573, "snap": "s_sengoku_1568", "overview": "永禄十一年 · 信長入京"}],"milestones":[
 {"year":1493,"headline":"明应政变","note":"细川政元废将军义材，改立义澄，幕府沦为管领傀儡，战国乱世全面展开。","site":"平安京","siteCoords":[[135.76,35.01]]},
@@ -69,7 +69,7 @@ window.DYNASTY_DATA = [
 {"year":1568,"headline":"信长入京","note":"织田信长拥足利义昭入京都，挟将军以号令诸国，天下布武之局初成。","site":"平安京","siteCoords":[[135.76,35.01]]},
 {"year":1573,"headline":"足利义昭追放","note":"信长逐足利义昭出京，室町幕府灭亡，安土桃山时代启幕。","site":"山城国府","siteCoords":[[135.75,35.01]]}]},
 
-{"key":"azuchi","title":"安土桃山","badge":"統一","fromYear":1573,"toYear":1603,"focusYear":1590,"tint":"#cba377","seat":"安土（近江）· 大坂（摂津）· 伏見（山城）",
+{"key":"azuchi","title":"安土桃山","badge":"统一","fromYear":1573,"toYear":1603,"focusYear":1590,"tint":"#cba377","seat":"安土（近江）· 大坂（摂津）· 伏見（山城）",
 "summary":"信长荡平畿内，毛利、武田、北条犹为劲敌；天正十年本能寺之变，羽柴秀吉中国大返还继承其业。天正十八年平定小田原，全国统一；庆长三年秀吉殁，五大老五奉行并立，德川家康移封关东。",
 "phases":[{"until": 1582, "snap": "s_sengoku_1573", "overview": "天正 · 织田畿内一统"}, {"until": 1585, "snap": "s_azuchi_1575", "overview": "天正三年 · 长篠之战"}, {"until": 1590, "snap": "s_azuchi_1582", "overview": "天正十年 · 本能寺与山崎"}, {"until": 1598, "snap": "s_azuchi_1590", "overview": "天正十八 · 小田原与全国统一"}, {"until": 1603, "snap": "s_azuchi_1598", "overview": "庆长之役 · 五大老体制"}],"milestones":[
 {"year":1575,"headline":"长篠之战","note":"织田德川联军以铁炮队破武田骑马队，战国战法转向火器密集射击，城郭与军队编制随之革新。","site":"遠江国府","siteCoords":[[137.6,34.9]]},
