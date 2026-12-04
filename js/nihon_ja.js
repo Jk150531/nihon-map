@@ -143,6 +143,7 @@
     if (!a || typeof a.applyLocale !== "function") return false;
     mode = next;
     curMode = next;
+    try { localStorage.setItem("atlas-locale", next === "zh" ? "zh" : next); } catch (e) {}
     a.searchIndex = null;
     if (next === "ja") {
       if (!window.JA_LOCALE) return false;
@@ -251,13 +252,26 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
   }
 
+  function wantLang() {
+    var q = null;
+    try { q = new URLSearchParams(location.search).get("lang"); } catch (e) {}
+    if (q === "ja" || q === "en" || q === "zh" || q === "zh-tw") return q;
+    /* 默认语言：日文（本站面向日本读者）。localStorage 里记的用户选择优先 */
+    try {
+      var saved = localStorage.getItem("atlas-locale");
+      if (saved === "ja" || saved === "en" || saved === "zh") return saved;
+    } catch (e) {}
+    return "ja";
+  }
+
   function afterReady() {
     var a = app();
     EN_TABLE = EN_TABLE || window.EN_LOCALE || null;
-    var q = null;
-    try { q = new URLSearchParams(location.search).get("lang"); } catch (e) {}
     wire(a);
-    if (q === "ja" && window.JA_LOCALE) { setMode("ja"); return; }
+    var want = wantLang();
+    if (want === "ja" && window.JA_LOCALE) { setMode("ja"); return; }
+    if (want === "en") { setMode("en"); return; }
+    if (want === "zh" || want === "zh-tw") { setMode("zh"); return; }
     mode = a.locale === "en" ? "en" : "zh";
     var btn = document.getElementById("act-locale");
     if (btn) { btn.textContent = LABEL[mode]; btn.title = "简体 / English / 日本語"; }
@@ -268,7 +282,8 @@
     if (!a || typeof a.applyLocale !== "function" || typeof a.jumpToYear !== "function") {
       setTimeout(boot, 150); return;
     }
-    if (!window.EN_LOCALE) {
+    /* 默认/指定日语时不必等英语词典（日文词典是本地内联的），否则会被外部请求拖慢首屏 */
+    if (!window.EN_LOCALE && !(window.JA_LOCALE && wantLang() === "ja")) {
       if (typeof a._ensureEnglishLocale === "function") {
         a._ensureEnglishLocale().then(function () {
           EN_TABLE = window.EN_LOCALE || null;

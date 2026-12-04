@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-build="nihon2">
+<html lang="ja" data-build="nihon2">
 <head>
   <script>
   /* 版本哨兵：任何旧缓存页面打开时，比对云端 version.json，不一致就自跳转强刷到新版本 */
@@ -25,9 +25,9 @@
   <meta charset="UTF-8" />
   <meta name="atlas-lore-shard-ver" content="s1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>日本 · 令制国 · 倭国至明治 · 五畿七道（历史地图）</title>
-  <meta name="description" id="meta-description" content="交互式日本历史地图时间轴（公元250年倭国古坟时代至1912年明治终结）：10个断代31帧，五畿七道85令制国、明治47都道府县、地形晕渲、国府与河流湖泊、俳句接句与雅乐，支持时间轴播放与古今地名对照。" />
-  <meta name="keywords" content="日本历史地图,令制国地图,五畿七道,幕末八十五国,明治都道府县,日本战国地图,江户幕府地图,邪马台国,平安京,日本地形图,历史地图时间轴" />
+  <title>日本歴史地図 · 倭から明治（五畿七道・令制国）</title>
+  <meta name="description" id="meta-description" content="倭250年から明治1912年までを10期31図で辿る、インタラクティブな日本歴史地図。五畿七道八十五令制国・明治四十七都道府県・地形陰影・国府と河湖水系・俳句つなぎと雅楽を収録し、年表再生と古今地名の対照に対応します。" />
+  <meta name="keywords" content="日本歴史地図,令制国,五畿七道,八十五国,明治都道府県,戦国地図,江戸幕府,邪馬台国,平安京,日本地形図,歴史地図年表" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="applicable-device" content="pc,mobile" />
   <meta http-equiv="Cache-Control" content="no-transform" />
@@ -38,16 +38,17 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/app_icon_3d_192.png?v=ico2" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/app_icon_3d_180.png?v=ico2" />
   <link rel="canonical" id="lnk-canonical" href="https://jk150531.github.io/nihon-map/" />
-  <link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/" />
+  <link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?lang=zh" />
   <link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?lang=en" />
   <link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="日本令制国 · 历史地图时间轴" />
-  <meta property="og:title" id="og-title" content="日本令制国 · 倭国至明治历史地图（250—1912）" />
-  <meta property="og:description" id="og-description" content="从倭国古坟时代到明治：10个断代、31帧疆域与政区快照、五畿七道85令制国、明治47都道府县、地形晕渲与俳句雅乐。" />
+  <meta property="og:site_name" content="日本令制国 · 歴史地図年表" />
+  <meta property="og:title" id="og-title" content="日本令制国 · 倭から明治へ（250—1912）" />
+  <meta property="og:description" id="og-description" content="倭の古墳時代から明治まで。10期31図の領域・行政区画、五畿七道八十五令制国、明治四十七都道府県、地形陰影と俳句・雅楽。" />
   <meta property="og:url" id="og-url" content="https://jk150531.github.io/nihon-map/" />
   <meta property="og:image" content="https://jk150531.github.io/nihon-map/assets/nihon_relief_merc.webp" />
-  <meta property="og:image:alt" content="日本令制国 · 历史地图时间轴预览" />
+  <meta property="og:image:alt" content="日本令制国 · 歴史地図年表のプレビュー" />
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:locale:alternate" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -203,8 +204,8 @@
 /* 骨架屏样式内联在 head：不依赖外链 css/style.css，随 HTML 首个字节就能画出来 */
 #boot-skeleton{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 0%,#f7f2e8 0%,#f3eee4 45%,#ebe4d6 100%);transition:opacity .55s ease;animation:bs-auto-hide 12s ease forwards}
 #boot-skeleton.is-gone{opacity:0;pointer-events:none;animation:none}
-.bs-inner{text-align:center;font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",serif;color:#2b2622;padding:0 24px}
-.bs-seal{display:inline-block;padding:10px 16px;border:1px solid rgba(181,69,47,.55);border-radius:4px;color:#b5452f;font-family:"STKaiti","KaiTi","Songti SC",serif;font-size:26px;letter-spacing:.18em;text-indent:.18em;background:rgba(255,255,255,.35)}
+.bs-inner{text-align:center;font-family:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP","Source Han Serif JP",serif;color:#2b2622;padding:0 24px}
+.bs-seal{display:inline-block;padding:10px 16px;border:1px solid rgba(181,69,47,.55);border-radius:4px;color:#b5452f;font-family:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif;font-size:26px;letter-spacing:.18em;text-indent:.18em;background:rgba(255,255,255,.35)}
 .bs-sub{margin-top:14px;font-size:13px;letter-spacing:.16em;text-indent:.16em;color:#5d554c}
 .bs-bar{position:relative;width:148px;height:2px;margin:22px auto 0;border-radius:2px;background:rgba(43,38,34,.12);overflow:hidden}
 .bs-shimmer{position:absolute;top:0;left:-40%;width:40%;height:100%;background:linear-gradient(90deg,rgba(181,69,47,0) 0%,rgba(181,69,47,.85) 50%,rgba(181,69,47,0) 100%);animation:bs-shimmer 1.5s ease-in-out infinite}
@@ -227,14 +228,33 @@
 </head>
 <body>
 <!-- 首屏骨架屏：纯 CSS，不加载任何脚本/图片；即使主脚本失败也会在 9 秒后自动淡出 -->
-<div id="boot-skeleton" aria-hidden="true">
+<div id="boot-skeleton" aria-hidden="true" lang="ja">
   <div class="bs-inner">
     <div class="bs-seal">日本令制国</div>
-    <div class="bs-sub">五畿七道 · 国八十五</div>
+    <div class="bs-sub" id="bs-sub">五畿七道・八十五国</div>
     <div class="bs-bar"><span class="bs-shimmer"></span></div>
-    <div class="bs-hint">正在铺开列岛…</div>
+    <div class="bs-hint" id="bs-hint">列島をひらいています…</div>
   </div>
 </div>
+<script>
+/* 骨架屏跟随语言：默认日文；?lang=zh / ?lang=en 时换成对应文案（在任何绘制之前执行） */
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    if (q !== "zh" && q !== "zh-tw" && q !== "en") return;
+    var sub = document.getElementById("bs-sub"), hint = document.getElementById("bs-hint"), sk = document.getElementById("boot-skeleton");
+    if (q === "en") {
+      if (sub) sub.textContent = "Five Home Provinces & Seven Circuits \u00b7 85 Provinces";
+      if (hint) hint.textContent = "Unfolding the archipelago\u2026";
+      if (sk) sk.lang = "en";
+    } else {
+      if (sub) sub.textContent = "\u4e94\u757f\u4e03\u9053 \u00b7 \u56fd\u516b\u5341\u4e94";
+      if (hint) hint.textContent = "\u6b63\u5728\u94fa\u5f00\u5217\u5c9b\u2026";
+      if (sk) sk.lang = "zh-CN";
+    }
+  } catch (e) {}
+})();
+</script>
   <div id="atlas-shell">
     <header id="nav-bar">
       <div class="brand-group">
@@ -800,7 +820,7 @@
 <script defer src="js/nihon_people.js?v=p234"></script>
   <script defer src="js/nihon_bio.js?v=b7"></script>
 <script defer src="js/i18n_ja.js?v=ja3"></script>
-<script defer src="js/nihon_ja.js?v=ja45"></script>
+<script defer src="js/nihon_ja.js?v=ja46"></script>
   <script defer src="js/nihon_aria_i18n.js?v=a2"></script>
   <script defer src="js/nihon_bio_ja.js?v=ja40"></script>
 <script defer src="js/nihon_era.js?v=n74"></script>
