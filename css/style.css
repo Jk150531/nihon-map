@@ -7083,3 +7083,9 @@ html[data-locale="ja"] #phase-lower .pl-note { display: none !important; }
   .brand-group .home-link { min-width: 0; display: flex; }
   .brand-group .seal-mark { display: inline-block; font-size: 21px; max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* 日本站 · 底图边缘羽化：relief 贴图边界与 #ocean-bg 同色渐隐，缩放补齐后不露硬边 */
+#terrain-relief-img {
+  -webkit-mask-image: radial-gradient(118% 112% at 50% 50%, #000 74%, rgba(0,0,0,0.55) 90%, rgba(0,0,0,0) 100%);
+  mask-image: radial-gradient(118% 112% at 50% 50%, #000 74%, rgba(0,0,0,0.55) 90%, rgba(0,0,0,0) 100%);
+}
