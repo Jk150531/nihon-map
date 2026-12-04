@@ -7089,3 +7089,19 @@ html[data-locale="ja"] #phase-lower .pl-note { display: none !important; }
   -webkit-mask-image: radial-gradient(118% 112% at 50% 50%, #000 74%, rgba(0,0,0,0.55) 90%, rgba(0,0,0,0) 100%);
   mask-image: radial-gradient(118% 112% at 50% 50%, #000 74%, rgba(0,0,0,0.55) 90%, rgba(0,0,0,0) 100%);
 }
+
+/* === 应用标识：十六瓣八重表菊 crest（题头纹章） === */
+.brand-group .crest-mark {
+  height: 1.95em;
+  width: auto;
+  flex: 0 0 auto;
+  margin-right: .40em;
+  vertical-align: -.10em;
+  opacity: .96;
+  filter: none;
+}
+@media (prefers-color-scheme: dark) {
+  .brand-group .crest-mark { opacity: .9; }
+}
+
+
