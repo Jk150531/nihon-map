@@ -1,7 +1,7 @@
 {
   "snapshots": "sg6544acfb",
-  "build": "nihon18",
+  "build": "nihon19",
   "app": "02d8b91f",
   "boot": "a946e6b3",
-  "note": "修 iPhone 点搜索框整页卡死：根因是日语搜索补丁对 #map-search-box 整棵树做 MutationObserver，空查询重绘时与应用自身重绘互相触发成死循环；改为只盯结果列表 + 500ms 轮询兜底，并去掉 :has() 整树失效、iOS 关毛玻璃、手机端去宽度动画、先展开再 preventScroll 聚焦"
+  "note": "修手机窄屏顶栏重叠：TikTok 组 position:sticky right:0 压在「和楽」键与「俳句」键上（z-index 2 盖住点不到）；<=620px 顶栏改两行（题名一行、控制条整行展开），取消贴边 sticky，按钮加高 30px 均分，<=330px 极窄屏只留图标"
 }

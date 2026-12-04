@@ -175,7 +175,16 @@
 }
 
 @media (max-width: 720px) {
-  /* 控制条横向滚动时，TikTok 组贴在右边固定，避免二维码按钮被裁到视口外点不到 */
+  .tiktok-qr-popover {
+    max-width: calc(100vw - 20px);
+  }
+  .tiktok-qr-viewer img {
+    max-width: min(88vw, 380px);
+  }
+}
+
+/* n19: <=620px 顶栏改两行，控制条已整行展开，贴边 sticky 只会盖住「和楽」键，这里只保留平板宽度 */
+@media (min-width: 621px) and (max-width: 720px) {
   .tiktok-pill-group {
     position: sticky;
     right: 0;
@@ -183,11 +192,5 @@
     flex: 0 0 auto;
     background: rgba(243, 238, 228, 0.96);
     box-shadow: -9px 0 9px -7px rgba(60, 40, 20, 0.22);
-  }
-  .tiktok-qr-popover {
-    max-width: calc(100vw - 20px);
-  }
-  .tiktok-qr-viewer img {
-    max-width: min(88vw, 380px);
   }
 }

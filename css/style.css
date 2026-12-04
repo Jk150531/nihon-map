@@ -7337,3 +7337,52 @@ body::after {
     font-size: 16px;
   }
 }
+
+
+/* === n19: 手机窄屏顶栏改两行 + 取消 TikTok 组贴边覆盖 ===
+   问题：<=720px 时 .tiktok-pill-group 用 position:sticky right:0 贴在控制条右缘，
+   而控制条宽度不足，右侧内容溢出，结果 TikTok 组直接压在「和楽」键和「俳句」键上
+   （z-index:2 盖住，点不到也看不见）。改为窄屏顶栏两行：第一行题名，第二行完整控制条。 */
+@media (max-width: 620px) {
+  #nav-bar {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 6px;
+    padding: 5px 9px 5px;
+    overflow: hidden;
+  }
+  .brand-group {
+    flex: 0 0 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .control-strip {
+    flex: 1 1 100%;
+    width: 100%;
+    gap: 5px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 1px;
+  }
+  .tiktok-pill-group {
+    position: static !important;
+    right: auto !important;
+    z-index: auto !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .control-strip .action-btn { flex: 0 0 auto; }
+
+  /* 手机两行版：按钮加高到 30px 触摸区，整行均分，不靠猜点 */
+  .control-strip { justify-content: space-between; }
+  .control-strip .action-btn { min-height: 30px; }
+  .control-strip .music-btn { padding: 6px 9px; }
+  .tiktok-qr-popover { top: 68px !important; }
+}
+
+@media (max-width: 330px) {
+  .control-strip { gap: 3px; }
+  #lbl-tiktok { display: none !important; }
+  #act-tiktok { padding: 4px 7px !important; }
+  .layers-trigger-btn .caret-mark { display: none !important; }
+}
