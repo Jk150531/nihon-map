@@ -7105,3 +7105,76 @@ html[data-locale="ja"] #phase-lower .pl-note { display: none !important; }
 }
 
 
+
+/* === n71: 浮动件互压修复（窄屏/手机） =================================== */
+/* 1) 图例卡标题被「图例▴」按钮压住：badge 允许收缩并换行，按钮独立占位 */
+@media (max-width: 900px) {
+  .key-phase-bar {
+    min-width: 0;
+    align-items: flex-start;
+  }
+  .key-phase-badge {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.28;
+  }
+  .key-mobile-toggle { align-self: flex-start; margin-top: 1px; }
+
+  /* 2) 比例尺与时间轴「史志·事件」按钮争右下角，窄屏收起 */
+  #scale-bar-box { display: none; }
+}
+
+/* 3) 题头菊徽压住题名：纹章降到与题名同高 */
+@media (max-width: 760px) {
+  .brand-group .crest-mark {
+    height: 1.30em;
+    margin-right: .50em;
+    vertical-align: -.06em;
+  }
+}
+
+/* === n72: 提高优先级压过 #map-key:not(.is-mobile-expanded) 的 nowrap 链 === */
+@media (max-width: 900px) {
+  #map-key .key-phase-bar { min-width: 0; align-items: flex-start; }
+  #map-key .key-phase-bar .key-phase-badge {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.28;
+    word-break: break-word;
+  }
+  #map-key .key-mobile-toggle { align-self: flex-start; margin-top: 1px; }
+  #map-key { width: min(56vw, 210px); max-width: calc(100% - 190px); }
+}
+
+/* === n73: 时间轴窄格文字外溢 / 极窄屏题头挤压 === */
+#dynasty-bands .band-cell { overflow: hidden; }
+#dynasty-bands .band-label { max-width: 100%; overflow: hidden; white-space: nowrap; }
+@media (max-width: 520px) {
+  /* 375 级宽度一格只剩 20-30px，断代名一律不显示，靠年份气泡识别 */
+  #dynasty-bands .band-label { display: none; }
+  .band-phase-tick { display: none; }
+}
+@media (max-width: 420px) {
+  .brand-group .seal-mark { font-size: 19px; }
+  .brand-group .crest-mark { height: 1.15em; margin-right: .42em; }
+}
+
+/* === n74: 窄屏顶栏按钮溢出视口（en 双语长标签） === */
+@media (max-width: 760px) {
+  #nav-bar { overflow: hidden; }
+  .control-strip {
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .control-strip::-webkit-scrollbar { display: none; }
+  .control-strip .action-btn { flex: 0 0 auto; white-space: nowrap; }
+}
