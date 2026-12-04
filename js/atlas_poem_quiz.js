@@ -5,6 +5,14 @@
   var ROUND_SIZE = 10;
   var PAIRS = null;
 
+  /* 日本語モード判定：nihon_ja.js は lang="ja" を立てる */
+  function isJa() {
+    return document.documentElement.lang === 'ja' || document.documentElement.getAttribute('data-locale') === 'ja';
+  }
+  function T(zh, ja) {
+    return isJa() ? ja : zh;
+  }
+
   function norm(s) {
     return String(s == null ? '' : s).replace(/\s+/g, '').trim();
   }
@@ -140,17 +148,17 @@
     q.answered = false;
 
     var kicker = document.getElementById('txt-challenge-kicker');
-    if (kicker) kicker.textContent = '俳句接龙';
+    if (kicker) kicker.textContent = T('俳句接龙', '俳句つなぎ');
     var step = document.getElementById('challenge-step');
-    if (step) step.textContent = '第 ' + (q.index + 1) + ' / ' + q.deck.length + ' 句';
+    if (step) step.textContent = T('第 ' + (q.index + 1) + ' / ' + q.deck.length + ' 句', '第 ' + (q.index + 1) + '／' + q.deck.length + ' 句');
     var pts = document.getElementById('challenge-points');
-    if (pts) pts.textContent = '得分 ' + q.score;
+    if (pts) pts.textContent = T('得分 ' + q.score, '得点 ' + q.score);
 
     var qEl = document.getElementById('challenge-question');
     if (qEl) {
       qEl.innerHTML =
-        '<div class="poem-ask">上句（五・七）：<b>' + esc(pair.up) + '</b></div>' +
-        '<div class="poem-hint">选出末句（五音）</div>';
+        '<div class="poem-ask">' + T('上句（五・七）：', '上の句（五・七）：') + '<b>' + esc(pair.up) + '</b></div>' +
+        '<div class="poem-hint">' + T('选出末句（五音）', '下の句（五音）を選ぶ') + '</div>';
     }
 
     var box = ensureChoicesBox();
@@ -204,18 +212,20 @@
     if (verdict) {
       var srcTag = pair.src ? '<span class="poem-src">· ' + esc(pair.src) + '</span>' : '';
       verdict.innerHTML = correct
-        ? '答对了——末句是 <b>' + esc(pair.down) + '</b>' + srcTag
-        : '这一句是 <b>' + esc(pair.down) + '</b>' + srcTag;
+        ? T('答对了——末句是 <b>', '正解 —— 下の句は <b>') + esc(pair.down) + '</b>' + srcTag
+        : T('这一句是 <b>', '下の句は <b>') + esc(pair.down) + '</b>' + srcTag;
     }
     var res = document.getElementById('challenge-result');
     if (res) res.classList.remove('is-hidden');
     var pts = document.getElementById('challenge-points');
-    if (pts) pts.textContent = '得分 ' + q.score;
+    if (pts) pts.textContent = T('得分 ' + q.score, '得点 ' + q.score);
 
     var next = document.getElementById('act-next-round');
     if (next) {
       next.classList.remove('is-hidden');
-      next.textContent = q.index + 1 >= q.deck.length ? '查看成绩 ›' : '下一句 ›';
+      next.textContent = q.index + 1 >= q.deck.length
+        ? T('查看成绩 ›', '成績を見る ›')
+        : T('下一句 ›', '次の一句 ›');
       next.onclick = function () {
         next.onclick = null;
         advance(app);
@@ -239,8 +249,15 @@
     if (!q) return;
     var total = q.deck.length;
     var right = Math.round(q.score / 100);
-    var rank =
-      q.score >= 900
+    var rank = isJa()
+      ? q.score >= 900
+        ? '俳聖の門人'
+        : q.score >= 700
+          ? '蕉門の高弟'
+          : q.score >= 400
+            ? '俳諧の初学'
+            : '『七部集』を誦む'
+      : q.score >= 900
         ? '俳圣门人'
         : q.score >= 700
           ? '蕉门高足'
@@ -250,19 +267,21 @@
     var qEl = document.getElementById('challenge-question');
     if (qEl) {
       qEl.innerHTML =
-        '<div class="poem-ask">答对 <b>' + right + '</b> / ' + total + ' 句 · 得分 <b>' + q.score + '</b></div>' +
-        '<div class="poem-hint">封号「' + rank + '」</div>';
+        '<div class="poem-ask">' +
+        T('答对 <b>', '正解 <b>') + right + '</b> / ' + total +
+        T(' 句 · 得分 <b>', ' 句 · 得点 <b>') + q.score + '</b></div>' +
+        '<div class="poem-hint">' + T('封号「', '称号「') + rank + '」</div>';
     }
     var box = document.getElementById('poem-choices');
     if (box) box.innerHTML = '';
     var verdict = document.getElementById('challenge-verdict');
-    if (verdict) verdict.innerHTML = '可再来一局，或点右上角 × 回到舆图。';
+    if (verdict) verdict.innerHTML = T('可再来一局，或点右上角 × 回到舆图。', 'もう一局できます。右上の × で地図に戻ります。');
     var res = document.getElementById('challenge-result');
     if (res) res.classList.remove('is-hidden');
     var next = document.getElementById('act-next-round');
     if (next) {
       next.classList.remove('is-hidden');
-      next.textContent = '再来一局';
+      next.textContent = T('再来一局', 'もう一局');
       next.onclick = function () {
         next.onclick = null;
         startPoemQuiz(app);
@@ -279,7 +298,7 @@
     var box = document.getElementById('poem-choices');
     if (box) box.innerHTML = '';
     var kicker = document.getElementById('txt-challenge-kicker');
-    if (kicker) kicker.textContent = '舆图寻址';
+    if (kicker) kicker.textContent = T('舆图寻址', '地図当て');
     var res = document.getElementById('challenge-result');
     if (res) res.classList.add('is-hidden');
     var next = document.getElementById('act-next-round');
@@ -295,9 +314,9 @@
       card.classList.remove('is-poem-quiz');
     }
     var step = document.getElementById('challenge-step');
-    if (step) step.textContent = '第 1 / 10 题';
+    if (step) step.textContent = T('第 1 / 10 题', '第 1／10 問');
     var pts = document.getElementById('challenge-points');
-    if (pts) pts.textContent = '得分 0';
+    if (pts) pts.textContent = T('得分 0', '得点 0');
   }
 
   function startPoemQuiz(app) {
@@ -369,8 +388,11 @@
     btn.id = 'act-poem-quiz';
     btn.type = 'button';
     btn.className = 'action-btn subtle poem-quiz-btn';
-    btn.title = '俳句接龙：我给上两句（五・七），你选第三句（五）';
-    btn.innerHTML = '<span id="lbl-poem-quiz">俳句 · 接句</span>';
+    btn.title = T(
+      '俳句接龙：我给上两句（五・七），你选第三句（五）',
+      '俳句つなぎ：上の句（五・七）を示します。下の句（五）を選んでください'
+    );
+    btn.innerHTML = '<span id="lbl-poem-quiz">' + T('俳句 · 接句', '俳句つなぎ') + '</span>';
     btn.addEventListener('click', function () {
       if (app.poemQuiz) {
         endPoemQuiz(app);

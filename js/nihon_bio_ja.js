@@ -54,6 +54,7 @@
     "緣": "縁", "總": "総", "繪": "絵", "繼": "継", "續": "続", "膽": "胆", "腳": "脚",
     "臉": "顔", "衆": "衆", "眞": "真", "稅": "税", "說": "説", "譯": "訳", "錢": "銭",
     "會": "会", "體": "体", "與": "与", "團": "団", "圖": "図", "權": "権", "歡": "歓",
+    "臺": "台", "灣": "湾", "邊": "辺", "變": "変", "龍": "竜", "藝": "芸",
     "氣": "気", "學": "学", "覺": "覚", "觀": "観", "國": "国", "戰": "戦", "單": "単",
     "傳": "伝", "產": "産", "驗": "験", "麥": "麦", "醫": "医", "藥": "薬", "橫": "横",
     "黃": "黄", "齊": "斉", "齒": "歯", "萬": "万", "對": "対", "屆": "届", "從": "従",
@@ -77,6 +78,7 @@
       if (C && typeof C.toHant === "function") s = C.toHant(s);
     } catch (e) {}
     if (SHIN_RE) s = s.replace(SHIN_RE, function (ch) { return SHIN[ch] || ch; });
+    s = s.replace(/迁/g, "遷");
     return s;
   }
 
@@ -181,6 +183,19 @@
     return out;
   }
 
+  function hantShin(s) {
+    if (!s) return s;
+    try {
+      if (window.ZH_HANT_CONV && typeof window.ZH_HANT_CONV.toHant === "function") {
+        s = window.ZH_HANT_CONV.toHant(s);
+      }
+    } catch (e) {}
+    if (SHIN_RE) s = s.replace(SHIN_RE, function (ch) { return SHIN[ch] || ch; });
+    /* zh_hant の逆写像で「遷」が簡体へ戻るのを防ぐ（変換後に確定） */
+    s = s.replace(/迁/g, "遷");
+    return s;
+  }
+
   function fixText(root) {
     if (!root) return;
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
@@ -190,7 +205,11 @@
       var t = nodes[i].nodeValue;
       if (!t || t.length > 400) continue;
       var v = t;
+      if (/[\u4e00-\u9fff]/.test(v)) v = hantShin(v);
       if (/[A-Za-z]{2}/.test(v)) v = jaText(v);
+      v = v.replace(/Historical Map\s*\(([^)]*)\)/g, "歴史地図（$1）")
+           .replace(/(^|\s)—\s*Capital:\s*/g, "$1— 都：")
+           .replace(/\s·\s(?=[\u4e00-\u9fff])/g, "・");
       v = v.replace(/太閣/g, "太閤").replace(/([\u4e00-\u9fff」』])\s*:\s+/g, "$1：");
       if (v !== t) nodes[i].nodeValue = v;
     }
@@ -235,16 +254,29 @@
 
   /* パネルは毎回 innerHTML で作り直されるので MutationObserver で追従 */
   var pending = null;
+  var UI_SEL = "#genealogy-card, #scrubber-dock, #events-list, #dynasty-card, " +
+    "#challenge-card, #challenge-question, #challenge-verdict, .legend-list, " +
+    "#legend-panel, .layer-popover, #milestone-balloon, #stage-caption, #poem-choices";
+  function fixUi() {
+    try {
+      var els = document.querySelectorAll(UI_SEL);
+      for (var i = 0; i < els.length; i++) fixText(els[i]);
+    } catch (e) {}
+  }
   function scheduleFix() {
     if (!isJa() || pending) return;
     pending = setTimeout(function () {
       pending = null;
-      var card = document.getElementById("genealogy-card");
-      if (card) fixText(card);
-      var tl = document.getElementById("scrubber-dock");
-      if (tl) fixText(tl);
+      fixUi();
     }, 160);
   }
+
+  /* イベント一覧・年表など動的領域の取りこぼしを低頻度で回収 */
+  setInterval(function () {
+    if (!isJa()) return;
+    if (document.visibilityState && document.visibilityState !== "visible") return;
+    fixText(document.body);
+  }, 900);
 
   function startObserver() {
     if (!document.body) { setTimeout(startObserver, 200); return; }

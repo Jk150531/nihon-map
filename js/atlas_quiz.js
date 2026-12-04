@@ -6,6 +6,11 @@
   let escHtml = null;
   const DEG_TO_RAD = Math.PI / 180;
 
+  /* 日本語ロケール判定（nihon_ja.js が lang="ja" を立てる） */
+  function jaOn() {
+    return document.documentElement.lang === 'ja';
+  }
+
   class AtlasQuizMixin {
     _sanitizeChallengeClue(text, settlement, displayAncient) {
       if (!text) return '';
@@ -213,7 +218,7 @@
       const lblChal = this._id('lbl-challenge') || actChal;
       if (lblChal) {
         lblChal.textContent =
-          this.locale === 'en' ? 'Quiz Active · Click to Exit' : '挑战进行中 · 点击退出';
+          this.locale === 'en' && !jaOn() ? 'Quiz Active · Click to Exit' : jaOn() ? '出題中 · クリックで終了' : '挑战进行中 · 点击退出';
       }
       this.svg.classList.add('is-crosshair');
       this.grpSettlements.classList.add('is-hidden');
@@ -243,8 +248,11 @@
       if (actChal) actChal.classList.remove('is-active');
       const lblChal = this._id('lbl-challenge') || actChal;
       if (lblChal) {
-        lblChal.textContent =
-          this.locale === 'en' ? 'Map Pinpoint · Ancient Place Quiz' : '舆图寻址 · 古地名小试';
+        lblChal.textContent = jaOn()
+          ? '地図当て · 古地名クイズ'
+          : this.locale === 'en'
+            ? 'Map Pinpoint · Ancient Place Quiz'
+            : '舆图寻址 · 古地名小试';
       }
       this.svg.classList.remove('is-crosshair');
       const chkSettle = this._id('chk-settlements');
@@ -273,8 +281,9 @@
       const q = this.challenge;
       if (!q || q.index >= q.deck.length) return;
       const cur = q.deck[q.index];
-      this._id('challenge-step').textContent =
-        this.locale === 'en'
+      this._id('challenge-step').textContent = jaOn()
+        ? `第 ${q.index + 1}／${q.deck.length} 問`
+        : this.locale === 'en'
           ? `Q ${q.index + 1} / ${q.deck.length}`
           : `第 ${q.index + 1} / ${q.deck.length} 题`;
       this._id('challenge-points').textContent = `${this.uiStr('quiz_score', '得分')} ${q.score}`;
@@ -286,21 +295,25 @@
           ? this.trModernCity(cur.settlement.ancient)
           : this.trTerm(cur.settlement.ancient);
       const displayAncientEn = this._stripPromptParenthetical(rawAncientEn);
-      const displayTarget = this.locale === 'en' ? displayAncientEn : displayAncientZh;
+      const displayTarget = this.locale === 'en' && !jaOn() ? displayAncientEn : displayAncientZh;
 
       const rawBaseClue = cur.settlement.isPass
-        ? this.locale === 'en'
+        ? this.locale === 'en' && !jaOn()
           ? cur.settlement.remarkEn || cur.settlement.remark
           : cur.settlement.remark
         : cur.settlement.remark
           ? this.trTerm(cur.settlement.remark)
           : cur.settlement.isCapital
-            ? this.locale === 'en'
-              ? 'Imperial / Dynastic Capital'
-              : '当朝都城'
-            : this.locale === 'en'
-              ? 'Strategic Prefecture & Hub'
-              : '当朝重镇州府';
+            ? jaOn()
+              ? '当時の都'
+              : this.locale === 'en'
+                ? 'Imperial / Dynastic Capital'
+                : '当朝都城'
+            : jaOn()
+              ? '当時の重鎮・要地'
+              : this.locale === 'en'
+                ? 'Strategic Prefecture & Hub'
+                : '当朝重镇州府';
       let baseClue = this._sanitizeChallengeClue(rawBaseClue, cur.settlement, displayTarget);
 
       const placeEvents = this._collectPlaceEventsForDynasty(
@@ -314,7 +327,7 @@
         const nb = String(b || '').replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, '').toLowerCase();
         if (!na || !nb) return false;
         if (na.includes(nb) || nb.includes(na)) return true;
-        const win = this.locale === 'en' ? 18 : 5;
+        const win = jaOn() ? 6 : this.locale === 'en' ? 18 : 5;
         if (na.length < win || nb.length < win) return false;
         for (let i = 0; i <= na.length - win; i++) {
           if (nb.includes(na.slice(i, i + win))) return true;
@@ -327,7 +340,7 @@
         let firstClean = null;
         for (const ev of placeEvents) {
           const yrLbl =
-            this.locale === 'en'
+            this.locale === 'en' && !jaOn()
               ? this.formatYear(ev.year)
               : `${ev.year <= 0 ? '前' + -ev.year : ev.year}年`;
           const cleanEv = this._sanitizeChallengeClue(ev.text, cur.settlement, displayTarget);
@@ -337,7 +350,7 @@
             break;
           }
         }
-        const sep = this.locale === 'en' ? ': ' : '：';
+        const sep = this.locale === 'en' && !jaOn() ? ': ' : '：';
         if (chosenEv) {
           extraEventStr = ` · ${chosenEv.yrLbl}${sep}${chosenEv.cleanEv}`;
         } else if (
@@ -350,19 +363,27 @@
       }
 
       const clueTag = cur.settlement.isPass
-        ? this.locale === 'en'
-          ? 'Strategic Pass'
-          : '雄关形胜'
-        : this.locale === 'en'
-          ? 'Historical Clue'
-          : '当朝掌故';
-      const promptHtml = cur.settlement.isPass
-        ? this.locale === 'en'
-          ? `Click on the map to pinpoint <b>${this.dynastyName(cur.dynasty)}</b>’s strategic pass <b>“${escHtml(displayAncientEn)}”</b>`
-          : `请在舆图上标定 <b>【${this.dynastyName(cur.dynasty)}】</b> 时期的天下名关 <b>「${escHtml(displayAncientZh)}」</b>`
-        : this.locale === 'en'
-          ? `Click on the map to pinpoint <b>${this.dynastyName(cur.dynasty)}</b>’s <b>“${escHtml(displayAncientEn)}”</b>`
-          : `请在舆图上标定 <b>【${this.dynastyName(cur.dynasty)}】</b> 时期的 <b>「${escHtml(displayAncientZh)}」</b>`;
+        ? jaOn()
+          ? '要衝'
+          : this.locale === 'en'
+            ? 'Strategic Pass'
+            : '雄关形胜'
+        : jaOn()
+          ? '当時の逸話'
+          : this.locale === 'en'
+            ? 'Historical Clue'
+            : '当朝掌故';
+      const promptHtml = jaOn()
+        ? cur.settlement.isPass
+          ? `地図上で <b>【${this.dynastyName(cur.dynasty)}】</b> 期の名関 <b>「${escHtml(displayAncientZh)}」</b> を指してください`
+          : `地図上で <b>【${this.dynastyName(cur.dynasty)}】</b> 期の <b>「${escHtml(displayAncientZh)}」</b> を指してください`
+        : cur.settlement.isPass
+          ? this.locale === 'en'
+            ? `Click on the map to pinpoint <b>${this.dynastyName(cur.dynasty)}</b>’s strategic pass <b>“${escHtml(displayAncientEn)}”</b>`
+            : `请在舆图上标定 <b>【${this.dynastyName(cur.dynasty)}】</b> 时期的天下名关 <b>「${escHtml(displayAncientZh)}」</b>`
+          : this.locale === 'en'
+            ? `Click on the map to pinpoint <b>${this.dynastyName(cur.dynasty)}</b>’s <b>“${escHtml(displayAncientEn)}”</b>`
+            : `请在舆图上标定 <b>【${this.dynastyName(cur.dynasty)}】</b> 时期的 <b>「${escHtml(displayAncientZh)}」</b>`;
 
       this._id('challenge-question').innerHTML =
         `<div>${promptHtml}</div>` +
@@ -484,7 +505,7 @@
       q.pendingGuess = [svgX, svgY];
       this.grpChallenge.innerHTML = '';
       this._drawQuizMark(svgX, svgY, false);
-      this._setQuizChip(this.locale === 'en' ? 'Confirm ↵' : '确认 ↵');
+      this._setQuizChip(jaOn() ? '確定 ↵' : this.locale === 'en' ? 'Confirm ↵' : '确认 ↵');
       this._rescaleSvgTypography();
       if (this.locale === 'zh-tw') this._applyZhHantDom(this.grpChallenge);
     }
@@ -501,8 +522,9 @@
           ? this.trModernCity(cur.settlement.ancient)
           : this.trTerm(cur.settlement.ancient);
       const ansModEn = cur.settlement.modernEn || this.trModernCity(cur.settlement.modern);
-      const aLabelText =
-        this.locale === 'en'
+      const aLabelText = jaOn()
+        ? `${cur.settlement.ancient}（今 ${cur.settlement.modern}）`
+        : this.locale === 'en'
           ? `${ansAncEn} (${ansModEn})`
           : `${cur.settlement.ancient}（今${cur.settlement.modern}）`;
       if (this.grpChallenge) {
@@ -521,8 +543,9 @@
                 ? this.uiStr('verdict_25', '稍有点远。')
                 : this.uiStr('verdict_0', '偏离较远。');
 
-      this._id('challenge-verdict').innerHTML =
-        this.locale === 'en'
+      this._id('challenge-verdict').innerHTML = jaOn()
+        ? `${comment} 誤差 <b>${km} km</b>（+${pts} 点）· 正解：${escHtml(cur.settlement.ancient)}（今 ${escHtml(cur.settlement.modern)}）`
+        : this.locale === 'en'
           ? `${comment} Off by <b>${km} km</b> (+${pts} pts) · Answer: ${escHtml(ansAncEn)} (${escHtml(ansModEn)})`
           : `${comment} 偏差 <b>${km} 公里</b>（+${pts} 分）· 答案：${escHtml(cur.settlement.ancient)}（今${escHtml(cur.settlement.modern)}）`;
 
@@ -530,9 +553,11 @@
       this._setQuizChip(
         q.index + 1 >= q.deck.length
           ? `${this.uiStr('quiz_see_result', '查看成绩')} ›`
-          : this.locale === 'en'
-            ? 'Next ›'
-            : '下一题 ›'
+          : jaOn()
+            ? '次へ ›'
+            : this.locale === 'en'
+              ? 'Next ›'
+              : '下一题 ›'
       );
       this._rescaleSvgTypography();
       this._id('challenge-result').classList.remove('is-hidden');
@@ -652,8 +677,9 @@
           ? this.trModernCity(cur.settlement.ancient)
           : this.trTerm(cur.settlement.ancient);
       const ansModEn = cur.settlement.modernEn || this.trModernCity(cur.settlement.modern);
-      aLabel.textContent =
-        this.locale === 'en'
+      aLabel.textContent = jaOn()
+        ? `${cur.settlement.ancient}（今 ${cur.settlement.modern}）`
+        : this.locale === 'en'
           ? `${ansAncEn} (${ansModEn})`
           : `${cur.settlement.ancient}（今${cur.settlement.modern}）`;
 
@@ -677,8 +703,9 @@
               : this.uiStr('title_0', '江湖行客 · 不妨多逛逛时间轴');
 
       this._id('challenge-points').textContent = `${this.uiStr('quiz_score', '得分')} ${q.score}`;
-      this._id('challenge-question').innerHTML =
-        this.locale === 'en'
+      this._id('challenge-question').innerHTML = jaOn()
+        ? `挑戦終了！総得点 <b>${q.score} / ${total}</b> —— 称号：<b>「${escHtml(rank)}」</b>`
+        : this.locale === 'en'
           ? `Challenge complete! Total score <b>${q.score} / ${total}</b> — Rank: <b>${escHtml(rank)}</b>`
           : `挑战结束！总分 <b>${q.score} / ${total}</b> —— 封号：<b>「${escHtml(rank)}」</b>`;
       this._id('challenge-verdict').textContent = this.uiStr(

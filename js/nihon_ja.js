@@ -150,6 +150,15 @@
       else if (next === "ja") { inp.placeholder = "事件・国名・国府・年号を検索"; inp.setAttribute("aria-label", "事件・国名・国府・年号を検索"); }
       else { inp.placeholder = "搜事件 / 国名 / 国府 / 年号"; inp.setAttribute("aria-label", "搜索历史事件（如：关原之战）、令制国名、国府与年号"); }
     }
+    if (next === "ja") {
+      /* 音楽ボタンなど、辞書に無いラベルの日本語化 */
+      var lblMusic = document.getElementById("lbl-music");
+      if (lblMusic) lblMusic.textContent = "雅楽";
+      var actMusic = document.getElementById("act-music");
+      if (actMusic) actMusic.title = "雅楽を再生 / 停止（笙・篳篥・龍笛・尺八・箏・三味線・太鼓、全十二曲）";
+      var lblPoem = document.getElementById("lbl-poem-quiz");
+      if (lblPoem) lblPoem.textContent = "俳句つなぎ";
+    }
     var sup = document.querySelector("details.disclaimer-box summary");
     var disc = document.getElementById("txt-disclaimer");
     if (next === "en") {
