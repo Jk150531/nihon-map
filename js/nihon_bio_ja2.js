@@ -43,7 +43,7 @@
       }
       for (j = 0; j < bio.length && j < ja.length; j++) {
         var b = bio[j];
-        if (!b) continue;
+        if (!b || b.__plus) continue;
         if (b.headline !== ja[j]) { b.headline = ja[j]; n++; }
         if (typeof b.titleEn === "string" && b.titleEn !== ja[j]) b.titleEn = ja[j];
         if (typeof b.textJa === "string" && b.textJa !== ja[j]) b.textJa = ja[j];
@@ -64,6 +64,7 @@
       var ms = (dd && dd.bioMilestones) || [];
       for (i = 0; i < ms.length; i++) {
         var m = ms[i];
+        if (!m || m.__plus) continue;
         var pr = byName[m.personZh] || byName[norm(m.personZh)] || byName[m.personEn];
         if (!m.__origHead) m.__origHead = m.headline || "";
         var ja2 = pr && BIO[pr.key];
