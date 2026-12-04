@@ -15,6 +15,30 @@
   var lastSig = "";
   var MEIJI_KEEP = ["北海道","青森","岩手","宮城","宫城","秋田","山形","新潟","新泻","長野","长野","石川","静岡","静冈","愛知","爱知","広島","广岛","岡山","冈山","福岡","福冈","熊本","鹿児島","鹿儿岛","東京","东京","大阪","京都"];
 
+  /* 地图上用的短名（图例仍是全名，data-full 保留原样） */
+  var SHORT = {
+    "北条氏（後北条）": "後北条氏",
+    "朝倉氏（残）": "朝倉氏",
+    "織田氏（残）": "織田氏",
+    "長尾氏（上杉）": "長尾氏",
+    "大和朝廷（倭王）": "大和朝廷",
+    "大和朝廷（邪馬台）": "大和朝廷",
+    "朝廷（国司）": "朝廷",
+    "朝廷（院政）": "朝廷",
+    "豊臣政権": "豊臣",
+    "江戸幕府": "幕府",
+    "鎌倉幕府（残）": "鎌倉幕府",
+    "明治政府（府藩県三治）": "明治政府",
+    "明治政府（府県）": "明治政府",
+    "大日本帝国（廃藩置県）": "大日本帝国",
+    "旧幕府・天領": "幕府領"
+  };
+  function shortOf(t) {
+    if (SHORT[t]) return SHORT[t];
+    var s2 = t.replace(/（[^）]*）/g, "").replace(/\([^)]*\)/g, "").trim();
+    return s2 || t;
+  }
+
   function rectOf(el) { return el.getBoundingClientRect(); }
   function hidden(el) {
     var cs = getComputedStyle(el);
@@ -79,6 +103,11 @@
     for (var z = 0; z < labels.length; z++) {
       var lz = labels[z];
       var tz = (lz.textContent || "").trim();
+      if (!lz.getAttribute("data-full")) lz.setAttribute("data-full", tz);
+      var full0 = lz.getAttribute("data-full");
+      var short0 = shortOf(full0);
+      if ((lz.textContent || "").trim() !== short0) lz.textContent = short0;
+      tz = full0;
       var fz = fontSizeFor(areas[tz] || 0, zoomed);
       if (lz.style.fontSize !== fz + "px") lz.style.fontSize = fz + "px";
       if (fz <= 11.5) {
@@ -197,7 +226,7 @@
           var dx = DIRS[di][0] * (r.width / 2 + 6) * RADII[ri];
           var dy = DIRS[di][1] * (r.height + 4) * RADII[ri];
           var d = Math.abs(dx) + Math.abs(dy);
-          if (d > 96) continue;
+          if (d > (zoomed ? 96 : 40)) continue;
           var nr = { left: r.left + dx, right: r.right + dx, top: r.top + dy, bottom: r.bottom + dy };
           if (nr.left < vp.left + 2 || nr.right > vp.right - 2) continue;
           if (nr.top < vp.top + 2 || nr.bottom > vp.bottom - 2) continue;
