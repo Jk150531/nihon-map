@@ -213,7 +213,7 @@
 @keyframes bs-auto-hide{0%,88%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion: reduce){.bs-shimmer{animation:none;left:0;width:100%;background:rgba(181,69,47,.45)}}
 </style>
-<link rel="stylesheet" href="css/style.css?v=ja34" />
+<link rel="stylesheet" href="css/style.css?v=ja35" />
   <!-- Analytics: Vercount & Cloudflare Web Analytics -->
   <link rel="preload" as="script" href="js/atlas_boot.js?v=a946e6b3" />
   <link rel="preload" as="script" href="js/map_data.js?v=a68a5716" />
@@ -324,20 +324,25 @@
               </filter>
               <linearGradient id="terrain-fade-h" x1="0" y1="0" x2="1" y2="0">
                 <stop offset="0%" class="terrain-edge-stop" />
-                <stop offset="4.5%" class="terrain-edge-stop" stop-opacity="0" />
-                <stop offset="94.5%" class="terrain-edge-stop" stop-opacity="0" />
+                <stop offset="9%" class="terrain-edge-stop" stop-opacity="0" />
+                <stop offset="91%" class="terrain-edge-stop" stop-opacity="0" />
                 <stop offset="100%" class="terrain-edge-stop" />
               </linearGradient>
               <linearGradient id="terrain-fade-v" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" class="terrain-edge-stop" />
-                <stop offset="4.5%" class="terrain-edge-stop" stop-opacity="0" />
-                <stop offset="94.5%" class="terrain-edge-stop" stop-opacity="0" />
+                <stop offset="9%" class="terrain-edge-stop" stop-opacity="0" />
+                <stop offset="91%" class="terrain-edge-stop" stop-opacity="0" />
                 <stop offset="100%" class="terrain-edge-stop" />
               </linearGradient>
               <!-- The snapshot's own polities; prefecture and first-level region lines are clipped to them. -->
               <clipPath id="prefecture-clip" clipPathUnits="userSpaceOnUse"><path id="prefecture-clip-path" /></clipPath>
+              <!-- Chart-weave: only visible outside the relief raster, so the open ocean reads as chart graticule, not a flat plate. -->
+              <pattern id="ocean-weave" width="36" height="36" patternUnits="userSpaceOnUse">
+                <path d="M36 0 L0 0 L0 36" fill="none" stroke="#eaf3f5" stroke-opacity="0.30" stroke-width="0.9" />
+              </pattern>
             </defs>
             <rect id="ocean-bg" x="-2000" y="-2000" width="6000" height="6000" />
+            <rect id="ocean-weave-fill" x="-2000" y="-2000" width="6000" height="6000" fill="url(#ocean-weave)" pointer-events="none" />
             <g id="camera-rig">
               <g id="grp-terrain">
                 <!-- Opacity lives on the wrapper so opaque detail tiles cover the base relief instead of double-blending with it. -->

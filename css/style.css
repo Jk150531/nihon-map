@@ -558,7 +558,7 @@ h2 {
   position: relative;
   min-width: 0;
   overflow: hidden;
-  background: var(--water-fill);
+  background: #93a7b3;
   border-right: 1px solid var(--hairline);
 }
 
