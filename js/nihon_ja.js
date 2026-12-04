@@ -107,32 +107,35 @@
     if (!btn) return;
     var box = document.createElement("div");
     box.id = MENU_ID;
-    var items = [["zh", "简体中文", "Chinese"], ["en", "English", "英语"], ["ja", "日本語", "Japanese"]];
+    var items = [["zh", "简体中文"], ["en", "English"], ["ja", "日本語"]];
     for (var i = 0; i < items.length; i++) {
-      (function (code, name, sub) {
+      (function (code, name) {
         var row = document.createElement("button");
         row.type = "button";
         row.className = "locale-item" + (code === curMode ? " is-active" : "");
         var n = document.createElement("span");
         n.className = "li-name";
         n.textContent = name;
-        var d = document.createElement("span");
-        d.className = "li-sub";
-        d.textContent = sub;
         row.appendChild(n);
-        row.appendChild(d);
         row.addEventListener("click", function (ev) {
           ev.preventDefault();
           ev.stopPropagation();
           setMode(code);
         });
         box.appendChild(row);
-      })(items[i][0], items[i][1], items[i][2]);
+      })(items[i][0], items[i][1]);
     }
     document.body.appendChild(box);
     var r = btn.getBoundingClientRect();
-    box.style.top = Math.round(r.bottom + 8) + "px";
-    box.style.right = Math.max(12, Math.round(window.innerWidth - r.right)) + "px";
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var bw = box.offsetWidth, bh = box.offsetHeight;
+    var left = Math.min(Math.max(8, Math.round(r.left)), Math.max(8, vw - bw - 8));
+    var top = Math.round(r.bottom + 6);
+    if (top + bh > vh - 8) top = Math.max(8, Math.round(r.top - bh - 6));
+    box.style.left = left + "px";
+    box.style.top = top + "px";
+    box.style.right = "auto";
   }
 
   function toggleMenu() {

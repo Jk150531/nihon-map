@@ -7025,7 +7025,10 @@ html[data-locale="ja"] #phase-lower .pl-note { display: none !important; }
 #locale-menu {
   position: fixed;
   z-index: 40;
-  min-width: 176px;
+  min-width: 132px;
+  width: auto;
+  max-width: calc(100vw - 16px);
+  white-space: nowrap;
   padding: 6px;
   background: rgba(250, 246, 237, 0.98);
   border: 1px solid rgba(181, 69, 47, 0.30);
@@ -7053,10 +7056,10 @@ html[data-locale="ja"] #phase-lower .pl-note { display: none !important; }
 #locale-menu .locale-item:hover { background: rgba(181, 69, 47, 0.08); }
 #locale-menu .locale-item.is-active { background: rgba(181, 69, 47, 0.12); }
 #locale-menu .locale-item.is-active .li-name { color: var(--vermilion, #b3271e); font-weight: 600; }
-#locale-menu .li-name { font-size: 13.5px; }
+#locale-menu .li-name { font-size: 14.5px; letter-spacing: .01em; }
 #locale-menu .li-sub { font-size: 10.5px; letter-spacing: .06em; color: rgba(90, 80, 66, 0.65); }
 @media (max-width: 1080px) {
-  #locale-menu { min-width: 160px; }
+  #locale-menu { min-width: 132px; }
 }
 /* JA11-HIDE-CAPHINT 教学气泡（cap-hint）在窄岛图上必压近畿/关东标签：整体隐藏 */
 #grp-settlements .cap-hint-tag,
@@ -7509,3 +7512,41 @@ body::after {
     backdrop-filter: none !important;
   }
 }
+
+
+/* ===================== 港口图层（nihon_ports.js · pt1） ===================== */
+/* 旧「街道・関所」层停用：开关改由港口层承担 */
+#grp-corridors { display: none !important; }
+
+.port-node { cursor: help; }
+.port-node .dot {
+  fill: #eef4f8;
+  stroke: #2f5f8a;
+  stroke-width: 1.05;
+}
+.port-node .port-ring {
+  fill: none;
+  stroke: #2f5f8a;
+  stroke-width: 0.7;
+  opacity: 0.45;
+}
+.port-node .name {
+  font-family: var(--serif-stack);
+  font-size: 8.6px;
+  font-weight: 700;
+  fill: #21445f;
+  paint-order: stroke fill;
+  stroke: rgba(249, 244, 234, 0.94);
+  stroke-width: 2.2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.port-node:hover .dot { fill: #cfe0ec; }
+.port-node:hover .name { fill: #7a1c0e; }
+html.is-mobile-lite .port-node .name { font-size: 8.2px; }
+
+#grp-ports.is-hidden { display: none; }
+
+.port-node.is-crowded .name { display: none; }
+.port-node.is-crowded:hover .name { display: block; }

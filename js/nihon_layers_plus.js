@@ -121,7 +121,7 @@
     "lbl-polities": { ja: "国・勢力", zh: "历史疆域", en: "Realms" },
     "lbl-prefectures": { ja: "行政区画", zh: "州道政区", en: "Provinces" },
     "lbl-settlements": { ja: "国府・港", zh: "古地名", en: "Capitals & ports" },
-    "lbl-corridors": { ja: "街道・関所", zh: "山川关隘", en: "Roads & passes" },
+    "lbl-corridors": { ja: "港", zh: "港口", en: "Ports" },
     "lbl-milestones": { ja: "事件", zh: "重大事件", en: "Events" },
     "lbl-railway": { ja: "鉄道", zh: "铁路", en: "Railways" },
     "lbl-terrain-chk": { ja: "地形", zh: "地形", en: "Terrain" },
