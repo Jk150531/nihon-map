@@ -114,3 +114,13 @@
     window.addEventListener('load', reg);
   }
 })();
+
+/* 交互性能层：手势期间关闭毛玻璃与地图滤镜，减少 iPhone 上的合成开销 */
+(function () {
+  if (document.getElementById('nihon-perf-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-perf-loader';
+  s.src = 'js/nihon_perf.js?v=pf1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
