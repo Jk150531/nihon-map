@@ -1,0 +1,42 @@
+name: patch-label-lift
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-label-lift.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch neighbor_era
+        run: |
+          python3 - <<'PY'
+          p = 'js/nihon_neighbor_era.js'
+          s = open(p, encoding='utf-8').read()
+          if 'ni-moving' in s:
+              print('already patched')
+              raise SystemExit(0)
+          old = "          if (rec.type === 'attributes') { poke(); return; }"
+          new = ("          if (rec.type === 'attributes') {\n"
+                 "            /* 相机 transform 每帧都在变：手势中不重排标签，等 pointerup 再跑 */\n"
+                 "            var svgEl = document.getElementById('atlas-svg');\n"
+                 "            if (document.documentElement.classList.contains('ni-moving')) return;\n"
+                 "            if (svgEl && svgEl.classList.contains('is-camera-moving')) return;\n"
+                 "            poke(); return;\n"
+                 "          }")
+          if old not in s:
+              raise SystemExit('marker not found')
+          s = s.replace(old, new, 1)
+          open(p, 'w', encoding='utf-8').write(s)
+          print('patched')
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add js/nihon_neighbor_era.js
+          git diff --cached --quiet || git commit -m 'perf(nihon37): 手势期间停止标签重排（相机 transform 不再触发 poke）'
+          git push
