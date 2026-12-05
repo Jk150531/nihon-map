@@ -1,7 +1,7 @@
 /* 局部高清地形贴片：富士山、日本阿尔卑斯、阿苏（SRTM 1″ 30m 实测算绘） */
 (function () {
   var B = { west: 120.94, east: 149.06, south: 22.02, north: 46.98 };
-  var X0 = 180.12, Y0 = 0.04, W = 639.76, H = 698.92, V = '?v=ja25';
+  var X0 = 180.12, Y0 = 0.04, W = 639.76, H = 698.92, V = '?v=ja26';
   function merc(lat) { return Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)); }
   var mN = merc(B.north), mS = merc(B.south);
   function px(lon) { return X0 + (lon - B.west) / (B.east - B.west) * W; }
@@ -53,10 +53,14 @@
       if (tick() || n > 90) clearInterval(iv);
     }, 1000);
   }
+  function idle(cb){
+    if (window.requestIdleCallback) requestIdleCallback(cb, { timeout: 2500 });
+    else setTimeout(cb, 800);
+  }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 300); });
+    document.addEventListener('DOMContentLoaded', function () { idle(boot); });
   } else {
-    setTimeout(boot, 300);
+    idle(boot);
   }
 })();
 
