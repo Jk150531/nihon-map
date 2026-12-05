@@ -1,0 +1,54 @@
+name: rename-title-strings
+on:
+  push:
+    paths:
+      - '.github/workflows/rename-title-strings.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix dynamic titles inside app bundle
+        run: |
+          python3 - <<'PY'
+          import re, base64, zlib, pathlib
+          app = pathlib.Path('js/n29_app.js')
+          s = app.read_text(encoding='utf-8')
+          pairs = [
+            ('"Japanese Historical Atlas · Wa 250 to Meiji 1912"', '"Ōyashima Zufu · Wa 250 to Meiji 1912"'),
+            ('"日本歴史地図 · 倭から明治（五畿七道・令制国）"', '"大八洲図譜 · 倭から明治（五畿七道・令制国）"'),
+            ('"日本历史地图 · 倭国至明治（五畿七道 · 令制国）"', '"大八洲図譜 · 倭国至明治（五畿七道 · 令制国）"'),
+            ('title:"日本歴史地図 · 令制国から府県へ"', 'title:"大八洲図譜 · 令制国から府県へ"'),
+          ]
+          hit = 0
+          for a, b in pairs:
+              if a in s:
+                  s = s.replace(a, b); hit += 1
+              else:
+                  print('miss:', a)
+          app.write_text(s, encoding='utf-8')
+          print('replaced', hit, 'of', len(pairs))
+
+          raw = s.encode('utf-8')
+          co = zlib.compressobj(9, zlib.DEFLATED, -15)
+          b64 = base64.b64encode(co.compress(raw) + co.flush()).decode('ascii')
+          gz = pathlib.Path('js/n29_app.gz.js')
+          gz.write_text('window.__NI_GZ_A="' + b64 + '";\n', encoding='utf-8')
+          m = re.search(r'__NI_GZ_A="([^"]+)"', gz.read_text(encoding='utf-8'))
+          assert zlib.decompress(base64.b64decode(m.group(1)), -15).decode('utf-8') == s
+
+          sw = pathlib.Path('sw.js')
+          sw.write_text(sw.read_text(encoding='utf-8').replace("const VER = 'v38';", "const VER = 'v39';"), encoding='utf-8')
+          pathlib.Path('version.json').write_text('{"note":"动态标题同步更名（nihon39）","build":"nihon39"}\n', encoding='utf-8')
+          print('done')
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'brand: 动态标题（document.title 三语）同步更名，SW v39'
+          git push
