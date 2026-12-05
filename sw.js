@@ -11,6 +11,7 @@ const PRECACHE = [
   'js/n29_glue.js?v=n29h',
   'js/nihon_ports.js?v=p6',
   'js/nihon_more.js?v=m2',
+  'js/nihon_neighbor_era.js?v=e1',
   'assets/nihon_wave_crest.webp?v=w5',
   'assets/nihon_sea_foam.webp?v=w4',
   'assets/nihon_sea_mask.webp?v=w4',
