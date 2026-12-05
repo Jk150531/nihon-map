@@ -51,7 +51,7 @@
   function feedbackUrl() {
     var y = "";
     try { y = window.atlasApp ? String(window.atlasApp.year || "") : ""; } catch (e) {}
-    var t = "【勘误 / 建议】日本令制国 · 历史地图";
+    var t = "【勘误 / 建议】大八洲図譜 · 历史地图";
     var b = [
       "页面：" + location.href,
       "断代 / 年份：" + (y || "（请填写）"),
@@ -122,5 +122,14 @@
   s.id = 'nihon-perf-loader';
   s.src = 'js/nihon_perf.js?v=pf1';
   s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
+
+/* 站名兜底：接管 document.title，防止 app 包里的旧名回写 */
+(function () {
+  if (document.getElementById('nihon-brand-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-brand-loader';
+  s.src = 'js/nihon_brand.js?v=bd1';
   (document.head || document.documentElement).appendChild(s);
 })();
