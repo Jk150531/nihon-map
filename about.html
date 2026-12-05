@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja" data-locale="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>この地図について · 使い方と出典｜日本令制国 · 歴史地図</title>
+<meta name="description" content="日本令制国・歴史地図の使い方、レイヤーの意味、データの出典とライセンス、免責事項。" />
+<style>
+  :root{--bg:#f3eee4;--card:#fbf8f1;--ink:#2b2622;--muted:#6f6455;--ver:#b5452f;--hair:#d9cbb2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP","Source Han Serif JP",serif;line-height:1.85}
+  .wrap{max-width:760px;margin:0 auto;padding:34px 20px 70px}
+  .back{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);text-decoration:none;border:1px solid var(--hair);border-radius:999px;padding:5px 12px;background:rgba(255,255,255,.6)}
+  .back:hover{color:var(--ver);border-color:rgba(181,69,47,.45)}
+  h1{font-size:26px;margin:22px 0 4px;font-weight:600;letter-spacing:.04em}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:26px}
+  h2{font-size:17px;margin:30px 0 10px;padding-left:10px;border-left:3px solid var(--ver)}
+  p,li{font-size:14.5px}
+  ul{padding-left:1.2em}
+  .card{background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:16px 18px;margin:14px 0;box-shadow:0 6px 18px rgba(43,38,34,.06)}
+  .k{display:inline-block;min-width:74px;color:var(--muted);font-size:13px}
+  .tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--hair);color:var(--muted);margin-right:6px}
+  a{color:#8b4a35}
+  hr{border:none;border-top:1px dashed var(--hair);margin:34px 0}
+  .en,.zh{font-family:-apple-system,"Segoe UI","Noto Sans",sans-serif;line-height:1.75}
+  .foot{color:var(--muted);font-size:12px;margin-top:34px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← 地図に戻る · 返回地图</a>
+  <h1>この地図について · 使い方</h1>
+  <div class="sub">日本令制国 · 歴史地図 ／ 独立プロジェクト（非公式）</div>
+
+  <h2>操作</h2>
+  <div class="card">
+    <ul>
+      <li><span class="k">時間</span>下段の年表をドラッグ、または <b>695年 · 朱鳥10年</b> の年代札をタップして年を選ぶ。左右の矢印で前後の事件へ。</li>
+      <li><span class="k">地図</span>ホイール／二本指で拡大縮小、ドラッグで平移。右下「視点を戻す」で全体表示。</li>
+      <li><span class="k">地名</span>国名・国府・港をタップすると、その場所の沿革と現在地名。</li>
+      <li><span class="k">レイヤー</span>「レイヤー」で疆域・州道政区・古地名・港口・重大事件・鉄道・地形・河川などを個別に切り替え。</li>
+      <li><span class="k">言語</span>右上「日」から 日本語 / English / 简体中文。選択は URL の <code>?lang=</code> に残る。</li>
+    </ul>
+  </div>
+
+  <h2>レイヤーの意味</h2>
+  <div class="card">
+    <p><span class="tag">港口</span>各時代に実在した港を海図の錨記号で示す。低倍では密集地（畿内など）を間引き、拡大すると分かれて現れる。港名は他の港名・都邑名と重なるとき一旦隠れ、ホバー／タップで読める。</p>
+    <p><span class="tag">古地名</span>国府・都邑・関所。明治期は県庁所在地も含む。</p>
+    <p><span class="tag">州道政区</span>五畿七道と明治の都道府県。令制国境は旧国・旧郡の境界データを加工。</p>
+  </div>
+
+  <h2>データの出典とライセンス</h2>
+  <div class="card">
+    <ul>
+      <li>令制国境・旧郡：『旧国・旧郡境界データセット』（CODH 制作）／「幕末明治地勢地図境界データ」（人間文化研究機構 制作）を加工。原データは <b>CC BY-NC</b> 条件のため、本サイトも非商業利用に限る。</li>
+      <li>地形陰影：公開 DEM（国土地理院・NASA SRTM 等）を合成・再投影して生成。</li>
+      <li>コード骨組み：<a href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">DeanChensj / jiangshan-map</a>（GNU GPL-3.0）を参考にし、本プロジェクトも <b>GPL-3.0</b> で公開。</li>
+      <li>俳句・和歌、雅楽音源はパブリックドメイン作品および自製編曲。</li>
+    </ul>
+    <p>本サイトは第三者の独立プロジェクトであり、いかなる公式サイトでもありません。国境・海岸線・国府位置は史料に基づく近似で、測量精度はありません。</p>
+  </div>
+
+  <h2>ご意見・史料の訂正</h2>
+  <div class="card">
+    <p>年・国名・港・地名の誤りを見つけたら、右上「⋯」→「訪問者の声 · 史料訂正」からお知らせください。根拠となる史料やリンクがあると助かります。頂いた指摘は次の版で反映します。</p>
+  </div>
+
+  <hr />
+
+  <div class="zh">
+    <h2>简体中文 · 使用说明</h2>
+    <p>拖动底部年表或点击年份牌切换年代，左右箭头逐事件跳转；滚轮／双指缩放，拖拽平移，右下「视角复位」回到全图。点国名、国府、港口可查沿革与今地名。右上角图层开关可分别控制疆域、州道政区、古地名、港口、重大事件、铁路、地形、河川。</p>
+    <p><b>数据来源：</b>令制国界与旧郡取自『旧国・旧郡境界データセット』（CODH）与「幕末明治地勢地図境界データ」（人间文化研究机构）加工，原数据为 CC BY-NC，本站仅作非商业使用；地形晕渲由公开 DEM 合成；代码框架参考 DeanChensj / jiangshan-map（GPL-3.0），本站同样以 GPL-3.0 发布。本站为第三方独立项目，非任何官方站点，边界与点位均为史料近似。</p>
+    <p><b>勘误反馈：</b>右上「⋯」→「访客留言 · 史料勘误」，可提交预填好页面、年代、语言与浏览器信息的工单，附上史料链接更好。</p>
+  </div>
+
+  <div class="en">
+    <h2>English · How to use</h2>
+    <p>Drag the timeline or tap the year plaque to change era; the arrows step through events. Wheel or pinch to zoom, drag to pan, and “Reset view” returns to the full archipelago. Tapping a province, capital or port opens its genealogy and modern name. The Layers panel toggles polities, provinces, settlements, ports, milestones, railways, terrain and rivers.</p>
+    <p><b>Sources:</b> province and district boundaries are derived from the CODH “Old Provinces and Districts” dataset and the “Bakumatsu–Meiji terrain boundary data” (NIHU), both CC BY-NC, so this site is non-commercial only; hillshade is generated from public DEMs; the code framework follows DeanChensj / jiangshan-map (GPL-3.0) and this project is also GPL-3.0. This is an independent third-party project, not an official site; borders and points are scholarly approximations.</p>
+    <p><b>Corrections:</b> use “⋯” → “Visitor notes · Corrections” to file a pre-filled issue; citing a source helps.</p>
+  </div>
+
+  <div class="foot">日本令制国 · 歴史地図 ／ 最終更新 2026-12</div>
+</div>
+</body>
+</html>

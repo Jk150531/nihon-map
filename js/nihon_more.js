@@ -1,0 +1,103 @@
+/* nihon_more.js — 右上角「⋯」菜单（#act-more-menu / #more-popover）的本地化与反馈链接
+   开合由 app.js 负责；本文件只做：按界面语言改写四项文案、生成预填好的勘误工单链接。 */
+(function () {
+  "use strict";
+  if (window.__NIHON_MORE__) return;
+  window.__NIHON_MORE__ = 1;
+
+  var REPO = "https://github.com/Jk150531/nihon-map";
+  var I18N = {
+    ja: {
+      title: "この地図について · その他",
+      items: [
+        ["この地図について · 使い方", "操作・レイヤー・データ出典と声明", "about.html"],
+        ["制作ノート · 舞台裏", "独立プロジェクトとして作った理由", "story.html"],
+        ["作者の作品 · TikTok", "@jk150531", "https://www.tiktok.com/@jk150531"],
+        ["訪問者の声 · 史料訂正", "ご意見・誤りのご指摘はこちら", "feedback"]
+      ]
+    },
+    zh: {
+      title: "关于本站 · 更多",
+      items: [
+        ["关于本站 · 玩法指南", "快捷操作 · 图层 · 数据来源与声明", "about.html?lang=zh"],
+        ["创作手记 · 幕后故事", "为什么另做一套独立项目", "story.html?lang=zh"],
+        ["作者主页 · 更多作品", "TikTok @jk150531", "https://www.tiktok.com/@jk150531"],
+        ["访客留言 · 史料勘误", "留言交流 · 纠错与建议反馈", "feedback"]
+      ]
+    },
+    en: {
+      title: "About · More",
+      items: [
+        ["About this atlas · How to use", "Shortcuts · layers · sources & licence", "about.html?lang=en"],
+        ["Making notes · Behind the scenes", "Why an independent project", "story.html?lang=en"],
+        ["Author · More works", "TikTok @jk150531", "https://www.tiktok.com/@jk150531"],
+        ["Visitor notes · Corrections", "Feedback · errors in sources", "feedback"]
+      ]
+    }
+  };
+  var IDS = ["guide", "story", "about", "contact"];
+
+  function loc() {
+    var d = document.documentElement.getAttribute("data-locale");
+    if (d === "ja" || d === "en" || d === "zh") return d;
+    try {
+      var a = window.atlasApp;
+      if (a && (a.locale === "ja" || a.locale === "en" || a.locale === "zh")) return a.locale;
+    } catch (e) {}
+    var m = /[?&]lang=(ja|en|zh)/.exec(location.search);
+    return m ? m[1] : "ja";
+  }
+
+  function feedbackUrl() {
+    var y = "";
+    try { y = window.atlasApp ? String(window.atlasApp.year || "") : ""; } catch (e) {}
+    var t = "【勘误 / 建议】日本令制国 · 历史地图";
+    var b = [
+      "页面：" + location.href,
+      "断代 / 年份：" + (y || "（请填写）"),
+      "界面语言：" + loc(),
+      "浏览器：" + navigator.userAgent,
+      "",
+      "问题描述（哪一处国界、国府、港口、地名或年代不对）：",
+      "",
+      "可依据的史料或链接（如有）："
+    ].join("\n");
+    return REPO + "/issues/new?title=" + encodeURIComponent(t) + "&body=" + encodeURIComponent(b);
+  }
+
+  function localize() {
+    var btn = document.getElementById("act-more-menu");
+    var pop = document.getElementById("more-popover");
+    if (!btn || !pop) return;
+    var d = I18N[loc()] || I18N.ja;
+    btn.title = d.title;
+    btn.setAttribute("aria-label", d.title);
+    pop.setAttribute("aria-label", d.title);
+    for (var i = 0; i < d.items.length; i++) {
+      var it = d.items[i], lid = IDS[i];
+      var a = document.getElementById("lnk-more-" + lid);
+      if (!a) continue;
+      var href = it[2] === "feedback" ? feedbackUrl() : it[2];
+      a.setAttribute("href", href);
+      if (/^https?:/.test(href)) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer"); }
+      var t = document.getElementById("lbl-more-" + lid);
+      var s = document.getElementById("sub-more-" + lid);
+      if (t) t.textContent = it[0];
+      if (s) s.textContent = it[1];
+    }
+  }
+
+  var lastLoc = "";
+  function tick() {
+    var l = loc();
+    if (l !== lastLoc) { lastLoc = l; localize(); }
+  }
+  function boot() {
+    localize();
+    lastLoc = loc();
+    setInterval(tick, 900);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+  setTimeout(boot, 1200);
+})();

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja" data-locale="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>制作ノート · 舞台裏｜日本令制国 · 歴史地図</title>
+<meta name="description" content="为什么另做一套独立的日本历史地图：从课本插图、旧国旧郡边界数据到十期三十一图的做法与取舍。" />
+<style>
+  :root{--bg:#f3eee4;--card:#fbf8f1;--ink:#2b2622;--muted:#6f6455;--ver:#b5452f;--hair:#d9cbb2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP","Source Han Serif JP",serif;line-height:1.9}
+  .wrap{max-width:720px;margin:0 auto;padding:34px 20px 70px}
+  .back{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);text-decoration:none;border:1px solid var(--hair);border-radius:999px;padding:5px 12px;background:rgba(255,255,255,.6)}
+  .back:hover{color:var(--ver);border-color:rgba(181,69,47,.45)}
+  h1{font-size:25px;margin:22px 0 4px;font-weight:600;letter-spacing:.04em}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:26px}
+  h2{font-size:16.5px;margin:32px 0 8px;padding-left:10px;border-left:3px solid var(--ver)}
+  p{font-size:14.5px;margin:0 0 14px;text-indent:2em}
+  blockquote{margin:18px 0;padding:10px 16px;border-left:2px solid var(--hair);color:var(--muted);font-size:13.5px;background:rgba(255,255,255,.45)}
+  hr{border:none;border-top:1px dashed var(--hair);margin:34px 0}
+  .en,.zh{font-family:-apple-system,"Segoe UI","Noto Sans",sans-serif;line-height:1.8}
+  .zh p,.en p{text-indent:0}
+  .foot{color:var(--muted);font-size:12px;margin-top:34px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← 地図に戻る · 返回地图</a>
+  <h1>制作ノート · 舞台裏</h1>
+  <div class="sub">独立プロジェクトとして作った理由 ／ 2026-12</div>
+
+  <h2>きっかけ</h2>
+  <p>教科書の日本史地図は、一つの時代を一枚の図で済ませてしまう。飛鳥の頃に磐井の乱があり、奈良に都が移り、平安に坂東へ堺が広がり、明治に令制国が県へ畳まれる——その途中の姿は、たいてい図の外に置かれている。年表を少しずつ動かすだけで、その「途中」が続けて見えたらどうなるか、というのが出発点だった。</p>
+
+  <h2>なぜ独立の版を作ったか</h2>
+  <p>骨組みは <a href="https://github.com/DeanChensj/jiangshan-map" target="_blank" rel="noopener noreferrer">jiangshan-map（江山时序）</a> を参考にしている。中国史のための地図を、日本の令制国・五畿七道・明治県制に合わせて作り替えるのは、単なる翻訳ではなく、境界データの組み替えそのものだった。そこで、上流の公式サイトとは別の独立プロジェクトとして、出典と免責を明記したうえで公開している。</p>
+  <blockquote>本サイトは第三者の独立プロジェクトです。上流の「江山时序 / Chronicles of the Realm」公式サイトではありません。</blockquote>
+
+  <h2>十期三十一図</h2>
+  <p>古坟・飞鸟・奈良・平安・镰仓・室町・安土桃山・江户・幕末・明治の十期を、三十一の断面に分けた。断面は原則として政権交替か、領域・政区が大きく動いた年に置いている。年表上の点は事件、帯は時代の長さを示す。</p>
+  <p>令制国の境界は『旧国・旧郡境界データセット』と「幕末明治地勢地図境界データ」を加工して作った。史料によって国境の解釈が割れる場所（伊賀と伊勢、武蔵と相模の国境など）は、江戸期の郷帳・絵図に寄せ、断層の直線化は避けた。</p>
+
+  <h2>地形と海</h2>
+  <p>地形陰影は公開 DEM を合成して独自に再投影した。海岸線は現在のものを使うが、明治以前の埋立地や河口の三角洲は、当時の絵図に見える形へできるだけ戻した。海は青海波の意匠で、深さではなく「海だったこと」を示す背景として扱っている。</p>
+
+  <h2>港口という層</h2>
+  <p>山川関隘の層を港へ入れ替えたのは、海上交通が令制国の成立と衰亡を動かしたからだ。難波津・住吉津・大輪田泊・博多津・敦賀津・坊津・厳島・尾道・堺・長崎・横浜——各時代に実在した港を、海図の錨記号で置いた。低倍で重なる畿内の港は間引き、拡大すると分かれて現れる。</p>
+
+  <h2>俳句と雅楽</h2>
+  <p>年表の下に俳句を継ぐ遊びと、雅楽の音を添えた。歴史地図は調べる道具である前に、眺めるものだと思っている。音と句は、その眺めの速度を落とすために入れた。</p>
+
+  <h2>これから</h2>
+  <p>誤りは残っている。国府の位置、港の年代、国境の解釈、鉄道の開通年。見つけたら右上「⋯」→「訪問者の声 · 史料訂正」から知らせてほしい。次の版で直す。</p>
+
+  <hr />
+
+  <div class="zh">
+    <h2>简体中文 · 创作手记</h2>
+    <p>课本上的日本史地图，往往一个时代只给一张图。飞鸟有磐井之乱，奈良迁都，平安时坂东的堺在扩张，明治令制国被折进县制——这些「中途」通常被放在图外。把年表一点点拖动，就能连续看到中途的样子，这是做这套图的起点。</p>
+    <p>代码骨架参考了 jiangshan-map（江山时序）。把为中国史做的地图改成日本的令制国、五畿七道与明治县制，不是翻译，而是把边界数据整体重组，所以做成独立项目，并明确写出出处与免责：本站不是江山时序的官方站点。</p>
+    <p>十期三十一图：古坟、飞鸟、奈良、平安、镰仓、室町、安土桃山、江户、幕末、明治，断面放在政权交替或疆域、政区大变的年份。令制国界由『旧国・旧郡境界データセット』与「幕末明治地勢地図境界データ」加工；史料解释不一的地方（伊贺与伊势、武藏与相模）以江户期乡帐、绘图为准，不把边界拉成直线。地形晕渲由公开 DEM 合成；海岸线用现代，但明治以前的填海与河口三角洲尽量按当时绘图还原。</p>
+    <p>「港口」层替换了原来的山川关隘：海上交通推动了令制国的兴衰。难波津、住吉津、大轮田泊、博多津、敦贺津、坊津、厳岛、尾道、堺、长崎、横滨等按年代出现，低倍时畿内密集处自动间苗，放大分开。俳句接句与雅乐是为了让看图的速度慢下来。</p>
+    <p>错还很多：国府位置、港口年代、国界解释、铁路通车年。请从右上「⋯」→「访客留言 · 史料勘误」告诉我们。</p>
+  </div>
+
+  <div class="en">
+    <h2>English · Making notes</h2>
+    <p>School atlases give one map per era, leaving the in-between unshown: the Jinshin disorder, the move to Nara, the spread of warrior holdings in the Kanto, the folding of provinces into prefectures in Meiji. Dragging a timeline through those middles is what this atlas is for.</p>
+    <p>The code framework follows jiangshan-map (Chronicles of the Realm). Adapting a China-focused atlas to Japan's provinces, circuits and Meiji prefectures meant rebuilding boundary data rather than translating labels, so this is published as an independent project with sources and disclaimers stated: it is not the official Jiangshan site.</p>
+    <p>Ten eras, thirty-one snapshots, placed at regime changes or major territorial/administrative shifts. Province borders derive from the CODH old-province/district dataset and the Bakumatsu–Meiji boundary data; where sources disagree (Iga–Ise, Musashi–Sagami) we follow Edo-period cadastral maps rather than drawing straight lines. Hillshade is composited from public DEMs; coastlines are modern, with pre-Meiji reclamation and deltas restored where old maps show them.</p>
+    <p>The Ports layer replaced roads-and-passes: maritime traffic drove the rise and fall of the provinces. Naniwa, Sumiyoshi, Owada, Hakata, Tsuruga, Bofu, Itsukushima, Onomichi, Sakai, Nagasaki, Yokohama and others appear by era; the dense Kinai cluster is thinned at low zoom and separates as you zoom in. Haiku-linking and gagaku are there to slow the viewing down.</p>
+    <p>Errors remain — capital seats, port dates, border readings, railway openings. Tell us via “⋯” → “Visitor notes · Corrections”.</p>
+  </div>
+
+  <div class="foot">日本令制国 · 歴史地図 ／ 制作ノート 2026-12</div>
+</div>
+</body>
+</html>
