@@ -1,0 +1,62 @@
+name: rename-brand
+on:
+  push:
+    paths:
+      - '.github/workflows/rename-brand.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename brand to 大八洲図譜
+        run: |
+          python3 - <<'PY'
+          import re, base64, zlib, pathlib
+          OLD, NEW = '日本令制国', '大八洲図譜'
+          KEEP = '日本令制国界'
+          def rep(t):
+              return t.replace(KEEP, '\x00K\x00').replace(OLD, NEW).replace('\x00K\x00', KEEP)
+
+          if pathlib.Path('index.html').read_text(encoding='utf-8').find(NEW) >= 0:
+              print('already renamed'); raise SystemExit(0)
+
+          for p in ['index.html', 'about.html', 'story.html', 'manifest.webmanifest']:
+              f = pathlib.Path(p)
+              f.write_text(rep(f.read_text(encoding='utf-8')), encoding='utf-8')
+
+          f = pathlib.Path('index.html')
+          s = f.read_text(encoding='utf-8')
+          s = s.replace('<title>日本歴史地図 · 倭から明治（五畿七道・令制国）</title>',
+                        '<title>大八洲図譜 · 倭から明治（五畿七道・令制国）</title>')
+          s = s.replace('data-build="nihon36"', 'data-build="nihon38"')
+          f.write_text(s, encoding='utf-8')
+
+          app = pathlib.Path('js/n29_app.js')
+          src = rep(app.read_text(encoding='utf-8'))
+          app.write_text(src, encoding='utf-8')
+
+          raw = src.encode('utf-8')
+          co = zlib.compressobj(9, zlib.DEFLATED, -15)
+          b64 = base64.b64encode(co.compress(raw) + co.flush()).decode('ascii')
+          gz = pathlib.Path('js/n29_app.gz.js')
+          gz.write_text('window.__NI_GZ_A="' + b64 + '";\n', encoding='utf-8')
+
+          m = re.search(r'__NI_GZ_A="([^"]+)"', gz.read_text(encoding='utf-8'))
+          back = zlib.decompress(base64.b64decode(m.group(1)), -15).decode('utf-8')
+          assert back == src, 'gz roundtrip mismatch'
+
+          sw = pathlib.Path('sw.js')
+          sw.write_text(sw.read_text(encoding='utf-8').replace("const VER = 'v37';", "const VER = 'v38';"), encoding='utf-8')
+          pathlib.Path('version.json').write_text('{"note":"全站更名为 大八洲図譜（nihon38）","build":"nihon38"}\n', encoding='utf-8')
+          print('rename ok')
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'brand: 全站更名 大八洲図譜（title/OG/JSON-LD/印章/manifest/about/story/app 包），SW v38'
+          git push
