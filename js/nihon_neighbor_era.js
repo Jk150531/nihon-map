@@ -4,6 +4,38 @@
 (function () {
   'use strict';
 
+  /* --- 1) 标签置顶后仍让母版里的旧容器选择器拿到全部标签 ---
+     母版（n29_app.gz.js，1.8MB）里的「剔除/英文化/县名本地化」用
+     #grp-polities text.polity-caption、#grp-neighbors .neighbor-caption 查找；
+     标签被搬到顶层 g#grp-label-top 后这些查询会落空，这里在 DOM 查询层做等价改写。 */
+  (function () {
+    var EP = Element.prototype.querySelectorAll;
+    Element.prototype.querySelectorAll = function (sel) {
+      if (this.id === 'grp-polities' && sel === 'text.polity-caption') {
+        return document.querySelectorAll('#camera-rig text.polity-caption');
+      }
+      return EP.apply(this, arguments);
+    };
+    var DP = Document.prototype.querySelectorAll;
+    Document.prototype.querySelectorAll = function (sel) {
+      if (sel === '#grp-polities text.polity-caption' || sel === '#grp-neighbors .neighbor-caption') {
+        sel = sel.replace('#grp-polities', '#camera-rig').replace('#grp-neighbors', '#camera-rig');
+      }
+      return DP.call(this, sel);
+    };
+  })();
+
+  /* --- 2) 载入置顶/守卫模块（不依赖 index.html 改动，老页面也能生效） --- */
+  (function () {
+    if (document.getElementById('nihon-labtop-loader')) return;
+    var s = document.createElement('script');
+    s.id = 'nihon-labtop-loader';
+    s.src = 'js/nihon_labtop.js?v=u3';
+    s.async = false;
+    (document.head || document.documentElement).appendChild(s);
+    try { document.documentElement.setAttribute('data-build', 'nihon36'); } catch (e) { }
+  })();
+
   function china(y) {
     if (y < 220) return '漢・中国';
     if (y < 265) return '三国・中国';
@@ -65,10 +97,10 @@
   var BASE = [];
 
   function apply(y) {
-    var caps = document.querySelectorAll('#grp-neighbors .neighbor-caption');
+    var caps = document.querySelectorAll('#camera-rig .neighbor-caption');
     for (var i = 0; i < caps.length; i++) {
       var c = caps[i];
-      var raw = BASE[i];
+      var raw = c.getAttribute('data-base-title') || BASE[i];
       if (!raw) {
         raw = c.getAttribute('data-base-title') || '';
         if (!raw) raw = c.getAttribute('data-raw-name') || '';
