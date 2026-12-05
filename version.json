@@ -1,4 +1,1 @@
-{
-  "note": "标签置顶层 + 边缘/浮层/遮挡清理（nihon36）",
-  "build": "nihon36"
-}
+{"note":"触屏交互性能层 + 手势期间标签降级（nihon37）","build":"nihon37"}

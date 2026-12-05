@@ -1,4 +1,4 @@
-const VER = 'v36';
+const VER = 'v37';
 const CORE = 'nihon-core-' + VER;
 const RUNTIME = 'nihon-rt-' + VER;
 const PRECACHE = [
@@ -9,6 +9,7 @@ const PRECACHE = [
   'js/n29_glue.js?v=n29h',
   'js/nihon_ports.js?v=p6',
   'js/nihon_more.js?v=m2',
+  'js/nihon_perf.js?v=pf1',
   'js/nihon_neighbor_era.js?v=e1',
   'assets/nihon_wave_crest.webp?v=w5',
   'assets/nihon_sea_foam.webp?v=w4',
