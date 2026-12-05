@@ -110,18 +110,66 @@
     var box = g.getBoundingClientRect ? g : null;
     while (g.firstChild) g.removeChild(g.firstChild);
     var vis = 0, placed = [];
+    /* 手机窄屏按 1.0 倍、桌面稍大 1.1 倍，保证两种屏幕上都不压地名 */
+    var S = (window.innerWidth || document.documentElement.clientWidth || 1280) >= 900 ? 1.1 : 1;
+    /* 都邑／国府名占着的方块，港口锚标不压字：落在字里的点位本帧不画，放大后自动出现 */
+    var labelRects = [], padX = 8, padY = 5;
+    try {
+      var m = a.svg.getScreenCTM();
+      var sc = (m && m.a) || 1;
+      padX = 8 / sc; padY = 5 / sc;
+      var sts = a.svg.querySelectorAll("text.name");
+      for (var k = 0; k < sts.length; k++) {
+        if (sts[k].closest && sts[k].closest("#grp-ports")) continue;
+        var rc = sts[k].getBoundingClientRect();
+        if (rc.width > 1 && rc.height > 1) {
+          labelRects.push({
+            left: (rc.left - m.e) / m.a, right: (rc.right - m.e) / m.a,
+            top: (rc.top - m.f) / m.d, bottom: (rc.bottom - m.f) / m.d
+          });
+        }
+      }
+    } catch (eR) {}
     for (var i = 0; i < P.length; i++) {
       var p = P[i];
       if (y < p[5] || y > p[6]) continue;
       var xy;
       try { xy = a.projector.toScreen(p[3], p[4]); } catch (e) { continue; }
       if (!isFinite(xy[0]) || !isFinite(xy[1])) continue;
+      var onLabel = false;
+      for (var lr = 0; lr < labelRects.length; lr++) {
+        var R = labelRects[lr];
+        if (xy[0] > R.left - padX && xy[0] < R.right + padX && xy[1] > R.top - padY && xy[1] < R.bottom + padY) { onLabel = true; break; }
+      }
+      /* 压在地名上时先试着让开半格，实在让不开（四周都是字）本帧不画，放大后重现 */
+      if (onLabel) {
+        var pu = 1 / ((a.svg.getScreenCTM() || { a: 1 }).a || 1);
+        var offs = [[0, -7 * pu], [-9 * pu, 0], [9 * pu, 0], [0, 7 * pu], [-9 * pu, -7 * pu], [9 * pu, -7 * pu]];
+        var moved = false;
+        for (var oi = 0; oi < offs.length && !moved; oi++) {
+          var tx = xy[0] + offs[oi][0], ty = xy[1] + offs[oi][1], hitL = false;
+          for (var lj = 0; lj < labelRects.length; lj++) {
+            var R2 = labelRects[lj];
+            if (tx > R2.left - padX && tx < R2.right + padX && ty > R2.top - padY && ty < R2.bottom + padY) { hitL = true; break; }
+          }
+          if (!hitL) { xy = [tx, ty]; moved = true; }
+        }
+        if (!moved) continue;
+      }
+      /* 同一点位附近多港（如难波津／住吉津／大轮田泊）在低倍视图下会叠死：
+         屏幕距离不足 10px 时只保留先出现的一处，放大后自然分开重现。 */
+      var tooClose = false;
+      for (var q = 0; q < placed.length; q++) {
+        var ddx = placed[q].x - xy[0], ddy = placed[q].y - xy[1];
+        if (ddx * ddx + ddy * ddy < 100) { tooClose = true; break; }
+      }
+      if (tooClose) continue;
       var nod = document.createElementNS(NS, "g");
       nod.setAttribute("class", "port-node");
       nod.setAttribute("transform", "translate(" + xy[0].toFixed(1) + "," + xy[1].toFixed(1) + ")");
       nod.setAttribute("data-name", p[0]);
-      /* 世界通用的海图锚形：环 + 锚杆 + 锚横杆 + 锚爪，线稿风格 */
-      var AD = "M0,-6.2A1.1,1.1 0 1 0 0,-4A1.1,1.1 0 1 0 0,-6.2M0,-4V4.25M-2.95,-2.5H2.95M-3.95,2.25Q0,5.7 3.95,2.25M-3.95,2.25L-3.33,0.58M3.95,2.25L3.33,0.58";
+      /* 世界通用的海图锚形：环 + 锚杆 + 锚横杆 + 锚爪，线稿风格（约 8.5px 高） */
+      var AD = "M0,-4.45A0.85,0.85 0 1 0 0,-2.75A0.85,0.85 0 1 0 0,-4.45M0,-2.75V3M-2.1,-1.75H2.1M-2.8,1.6Q0,4.05 2.8,1.6M-2.8,1.6L-2.36,0.4M2.8,1.6L2.36,0.4";
       var halo = document.createElementNS(NS, "path");
       halo.setAttribute("class", "anchor-halo");
       halo.setAttribute("d", AD);
@@ -130,14 +178,18 @@
       anc.setAttribute("class", "anchor");
       anc.setAttribute("d", AD);
       nod.appendChild(anc);
+      if (S !== 1) {
+        halo.setAttribute("transform", "scale(" + S + ")");
+        anc.setAttribute("transform", "scale(" + S + ")");
+      }
       var hit = document.createElementNS(NS, "circle");
       hit.setAttribute("class", "hit");
-      hit.setAttribute("r", "5.2");
+      hit.setAttribute("r", (3.8 * S).toFixed(2));
       nod.appendChild(hit);
       var t = document.createElementNS(NS, "text");
       t.setAttribute("class", "name");
       t.setAttribute("text-anchor", "middle");
-      t.setAttribute("dy", "-8.9");
+      t.setAttribute("dy", (-6.4 * S).toFixed(1));
       t.textContent = nameOf(p);
       nod.appendChild(t);
       var tip = document.createElementNS(NS, "title");
@@ -147,11 +199,11 @@
       placed.push({ x: xy[0], y: xy[1], t: t });
       vis++;
     }
-    /* 标签防重叠：两港屏幕距离过近时只留圆点，鼠标悬停再显名 */
+    /* 标签防重叠：两港屏幕距离过近时只留锚标，鼠标悬停再显名 */
     for (var m = 0; m < placed.length; m++) {
       for (var n = m + 1; n < placed.length; n++) {
         var dx = placed[m].x - placed[n].x, dy = placed[m].y - placed[n].y;
-        if (dx * dx + dy * dy < 1156) placed[n].t.classList.add("is-crowded");
+        if (dx * dx + dy * dy < 1450) placed[n].t.classList.add("is-crowded");
       }
     }
     var cnt = el("txt-ports-count");
