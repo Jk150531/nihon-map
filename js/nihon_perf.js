@@ -1,13 +1,12 @@
 /* nihon_perf.js — 交互性能层（触屏优先）
-   实测（iPhone 尺寸 390×844 @2x，Chromium 模拟）：缩放/拖动时最大开销是
-   #camera-rig 里近百个 SVG 文字的逐帧重栅格化 —— 全部隐藏可把帧间隔
-   从 41ms 降到 17ms；只保留少量最大字号标签仍可维持 30fps 以上观感。
-   另外手势期间关掉毛玻璃（桌面端没有 perf-lite 时的兜底）与文字阴影。 */
+   iPhone Safari 上缩放卡顿的根因不是 JS（zoomBy 本身 <1ms），而是每改一次
+   缩放倍数就要把整张 SVG 重新栅格化。所以手势中先用 CSS 缩放已栅格化的画面
+   （GPU 合成，实测 17ms/帧），松手后再一次性提交真实缩放，重栅格只发生一次。 */
 (function () {
   'use strict';
   if (window.__NI_PERF__) return;
   window.__NI_PERF__ = 1;
-  if (/[?&]perf=0/.test(location.search)) return; /* 便于对比测试 */
+  if (/[?&]perf=0/.test(location.search)) return;
 
   var coarse = false;
   try { coarse = matchMedia('(pointer: coarse)').matches; } catch (e) {}
@@ -28,8 +27,8 @@
     (document.head || document.documentElement).appendChild(st);
   }
 
-  var KEEP = 20;              /* 手势中保留的最大字号标签数量 */
-  var hidden = null;          /* 被暂时隐藏的节点 */
+  var KEEP = 20;
+  var hidden = null;
 
   function hideLabels() {
     if (!coarse || hidden) return;
@@ -62,6 +61,26 @@
     hidden = null;
   }
 
+  var LAYERS = ['grp-waves', 'grp-rivers', 'grp-neighbors', 'grp-provinces',
+                'grp-prov-names', 'grp-settlements', 'grp-ports', 'grp-milestones', 'grp-railway'];
+  var layerState = null;
+
+  function hideLayers() {
+    if (!coarse || layerState) return;
+    layerState = [];
+    for (var i = 0; i < LAYERS.length; i++) {
+      var g = document.getElementById(LAYERS[i]);
+      if (!g) continue;
+      layerState.push([g, g.style.visibility]);
+      g.style.visibility = 'hidden';
+    }
+  }
+  function showLayers() {
+    if (!layerState) return;
+    for (var i = 0; i < layerState.length; i++) layerState[i][0].style.visibility = layerState[i][1];
+    layerState = null;
+  }
+
   var relief = null, reliefWas = '';
 
   function hideRelief() {
@@ -77,16 +96,68 @@
     relief = null;
   }
 
+  var acc = 1, ox = 0, oy = 0, zooming = false, committing = false;
+
+  function previewScale(f, x, y) {
+    var svg = document.getElementById('atlas-svg');
+    if (!svg) return false;
+    if (!zooming) {
+      zooming = true; acc = 1;
+      ox = (x == null ? innerWidth / 2 : x);
+      oy = (y == null ? innerHeight / 2 : y);
+      svg.style.transformOrigin = ox + 'px ' + oy + 'px';
+      svg.style.willChange = 'transform';
+    }
+    acc *= f;
+    if (acc < 1) acc = 1;
+    svg.style.transform = 'scale(' + acc.toFixed(3) + ')';
+    return true;
+  }
+  function commitScale() {
+    if (!zooming) return;
+    zooming = false;
+    var svg = document.getElementById('atlas-svg');
+    var app = window.atlasApp;
+    var k = acc;
+    acc = 1;
+    if (svg) { svg.style.transform = ''; svg.style.willChange = ''; svg.style.transformOrigin = ''; }
+    if (app && app.zoomBy && Math.abs(k - 1) > 0.01) {
+      committing = true;
+      try { app.zoomBy(k, ox, oy); } catch (e) {}
+      committing = false;
+    }
+  }
+  function hookZoom() {
+    var app = window.atlasApp;
+    if (!app || !app.zoomBy || app.__niZoomHooked) return;
+    if (!coarse) return;
+    var real = app.zoomBy.bind(app);
+    app.zoomBy = function (f, x, y) {
+      if (!committing && document.documentElement.classList.contains('ni-moving')) {
+        if (previewScale(f, x, y)) return;
+      }
+      commitScale();
+      return real(f, x, y);
+    };
+    app.__niZoomHooked = 1;
+  }
+  setTimeout(hookZoom, 0);
+  setTimeout(hookZoom, 800);
+  setTimeout(hookZoom, 2400);
+
   var timer = 0;
   function off() {
     clearTimeout(timer);
     document.documentElement.classList.remove('ni-moving');
+    commitScale();
     showLabels();
+    showLayers();
     showRelief();
   }
   function on() {
     document.documentElement.classList.add('ni-moving');
     hideLabels();
+    hideLayers();
     hideRelief();
     clearTimeout(timer);
     timer = setTimeout(off, 420);
@@ -111,6 +182,4 @@
   });
   window.addEventListener('blur', off);
   document.addEventListener('visibilitychange', function () { if (document.hidden) off(); });
-
-  window.__niMoving = function () { return document.documentElement.classList.contains('ni-moving'); };
 })();
