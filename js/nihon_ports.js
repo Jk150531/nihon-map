@@ -206,6 +206,31 @@
         if (dx * dx + dy * dy < 1450) placed[n].t.classList.add("is-crowded");
       }
     }
+    /* 港名若被都邑大字压住（HTML 地名层在 SVG 之上），依次试「翻到下方」「挪到右侧」，都不行才收起 */
+    var sc2 = (a.svg.getScreenCTM() || { a: 1 }).a || 1;
+    function nameHit(px, py, w, h) {
+      for (var lk = 0; lk < labelRects.length; lk++) {
+        var RL = labelRects[lk];
+        if (px + w > RL.left && px < RL.right && py + h > RL.top && py < RL.bottom) return true;
+      }
+      return false;
+    }
+    for (var v2 = 0; v2 < placed.length; v2++) {
+      var pv = placed[v2];
+      var tw = pv.t.getComputedTextLength ? pv.t.getComputedTextLength() : 20;
+      var th = 10 / sc2;
+      if (!nameHit(pv.x - tw / 2, pv.y - 6.4 * S - 7 / sc2, tw, th)) continue;
+      pv.t.setAttribute("dy", (11 * S).toFixed(1));
+      if (!nameHit(pv.x - tw / 2, pv.y + 11 * S - 7 / sc2, tw, th)) continue;
+      pv.t.setAttribute("text-anchor", "start");
+      pv.t.setAttribute("dx", (9 * S).toFixed(1));
+      pv.t.setAttribute("dy", (-2 * S).toFixed(1));
+      if (!nameHit(pv.x + 9 * S, pv.y - 2 * S - 7 / sc2, tw, th)) continue;
+      pv.t.setAttribute("dx", "0");
+      pv.t.setAttribute("dy", (-6.4 * S).toFixed(1));
+      pv.t.setAttribute("text-anchor", "middle");
+      pv.t.classList.add("is-crowded");
+    }
     var cnt = el("txt-ports-count");
     if (cnt) cnt.textContent = vis ? "（" + vis + "）" : "";
     sync();
