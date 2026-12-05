@@ -58,11 +58,11 @@
       '<stop offset="1" stop-color="#1a344b" stop-opacity="0.26"/>' +
       "</radialGradient>" +
       '<mask id="nihon-sea-mask" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2000" height="1600">' +
-      '<image href="assets/nihon_sea_mask.webp?v=w4" x="' + MERGE.x + '" y="' + MERGE.y +
+      '<image href="assets/nihon_sea_mask.webp?v=w5" x="' + MERGE.x + '" y="' + MERGE.y +
       '" width="' + MERGE.w + '" height="' + MERGE.h + '" preserveAspectRatio="none"/>' +
       "</mask>" +
       '<mask id="nihon-foam-mask" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2000" height="1600">' +
-      '<image href="assets/nihon_sea_foam.webp?v=w4" x="' + MERGE.x + '" y="' + MERGE.y +
+      '<image href="assets/nihon_sea_foam.webp?v=w5" x="' + MERGE.x + '" y="' + MERGE.y +
       '" width="' + MERGE.w + '" height="' + MERGE.h + '" preserveAspectRatio="none"/>' +
       "</mask>";
     defs.appendChild(holder);
@@ -109,7 +109,7 @@
     for (var i = 0; i < CRESTS.length; i++) {
       var c = CRESTS[i], p = px(c.lon, c.lat);
       var img = document.createElementNS(NS, "image");
-      img.setAttribute("href", "assets/nihon_wave_crest.webp?v=w4");
+      img.setAttribute("href", "assets/nihon_wave_crest.webp?v=w5");
       img.setAttribute("x", p[0] - c.w / 2);
       img.setAttribute("y", p[1] - (c.w * 0.906) / 2);
       img.setAttribute("width", c.w);

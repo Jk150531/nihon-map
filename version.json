@@ -1,4 +1,4 @@
 {
-  "note": "移动端提速：图片总量 941→约 430 KB、地形贴片改空闲加载、app 包换 n29i、新增 Service Worker 缓存壳",
-  "build": "nihon33"
+  "note": "SW 注册移入 more.js 并在 1.2s 后触发；浪头 560px 更清晰；图片总量约 448 KB",
+  "build": "nihon34"
 }

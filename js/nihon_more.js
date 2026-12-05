@@ -101,3 +101,16 @@
   else boot();
   setTimeout(boot, 1200);
 })();
+
+
+/* service worker: 首屏资源本地缓存，二次打开直接命中 */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  function reg() {
+    navigator.serviceWorker.register('sw.js?v=33').catch(function () {});
+  }
+  setTimeout(reg, 1200);
+  if (document.readyState !== 'complete') {
+    window.addEventListener('load', reg);
+  }
+})();
