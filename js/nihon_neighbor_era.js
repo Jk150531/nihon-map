@@ -250,7 +250,13 @@
         for (var i = 0; i < recs.length; i++) {
           var rec = recs[i];
           if (rec.target && rec.target.id === 'grp-label-top') continue;
-          if (rec.type === 'attributes') { poke(); return; }
+          if (rec.type === 'attributes') {
+            /* 相机 transform 每帧都在变：手势中不重排标签，等 pointerup 再跑 */
+            var svgEl = document.getElementById('atlas-svg');
+            if (document.documentElement.classList.contains('ni-moving')) return;
+            if (svgEl && svgEl.classList.contains('is-camera-moving')) return;
+            poke(); return;
+          }
           var nodes = rec.addedNodes || [];
           for (var j = 0; j < nodes.length; j++) {
             var n = nodes[j];
