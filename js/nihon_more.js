@@ -1,5 +1,4 @@
-/* nihon_more.js — 右上角「⋯」菜单（#act-more-menu / #more-popover）的本地化与反馈链接
-   开合由 app.js 负责；本文件只做：按界面语言改写四项文案、生成预填好的勘误工单链接。 */
+/* nihon_more.js — 右上角「⋯」菜单的本地化与反馈链接；另挂 SW 注册与两个注入层 */
 (function () {
   "use strict";
   if (window.__NIHON_MORE__) return;
@@ -121,6 +120,16 @@
   var s = document.createElement('script');
   s.id = 'nihon-perf-loader';
   s.src = 'js/nihon_gest.js?v=g1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
+
+/* 首屏加载层：摘掉晕渲的 SVG mask（Safari 会分块绘制）+ 加载遮罩 */
+(function () {
+  if (document.getElementById('nihon-load-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-load-loader';
+  s.src = 'js/nihon_load.js?v=l1';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
