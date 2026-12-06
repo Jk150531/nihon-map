@@ -1,1 +1,1 @@
-{"note":"撤掉 4×4 分块（安卓被它拖累）+ 统一收缩超大底板矩形，bbox 6800→1280（nihon52）","build":"nihon52"}
+{"note":"iPhone 卡在首屏：去掉全树 getBBox 扫描（iOS 上会卡死主线程）+ 遮罩 3s/7s 兜底撤除 + 新增 ?noboot=1（nihon53）","build":"nihon53"}

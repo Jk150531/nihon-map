@@ -1,10 +1,10 @@
-/* nihon_load.js — 首屏：去晕渲 CSS mask/filter、手机 lodpi、加载遮罩、?diag=1 诊断 */
+/* nihon_load.js — 首屏：去晕渲 CSS mask/filter、手机 lodpi、收缩超大底板矩形、加载遮罩 */
 (function () {
   'use strict';
   if (window.__NI_LOAD__) return;
   window.__NI_LOAD__ = 1;
 
-  /* ?nosw=1：把 service worker 与本地缓存全部卸掉，用来排除 SW 干扰 */
+  /* ?nosw=1：卸掉 service worker 与本地缓存，用来排除 SW 干扰 */
   if (/[?&]nosw=1/.test(location.search)) {
     try {
       if (navigator.serviceWorker) {
@@ -54,102 +54,69 @@
   pickLodpi();
 
   try {
-    new MutationObserver(function () { stripMask(); pickLodpi(); syncTiles(); }).observe(document.body, {
+    new MutationObserver(function () { stripMask(); pickLodpi(); }).observe(document.body, {
       childList: true, subtree: true, attributes: true, attributeFilter: ['mask', 'id', 'href']
     });
   } catch (e) {}
 
-  /* ---- 3b. 4×4 分块（默认关闭：安卓上反而拖累，只在 ?tiles=1 时用） ---- */
-  var NS = 'http://www.w3.org/2000/svg';
-  function tileTerrain() {
-    var img = document.getElementById('terrain-relief-img');
-    if (!img || !img.parentNode) return;
-    if (document.getElementById('terrain-tiles')) return;
-    var W = parseFloat(img.getAttribute('width')), H = parseFloat(img.getAttribute('height'));
-    var X = parseFloat(img.getAttribute('x')), Y = parseFloat(img.getAttribute('y'));
-    if (!W || !H || isNaN(X) || isNaN(Y)) return;
-    var N = 4, tw = W / N, th = H / N;
-    var g = document.createElementNS(NS, 'g');
-    g.setAttribute('id', 'terrain-tiles');
-    for (var j = 0; j < N; j++) {
-      for (var i = 0; i < N; i++) {
-        var cv = document.createElementNS(NS, 'svg');
-        cv.setAttribute('x', X + tw * i);
-        cv.setAttribute('y', Y + th * j);
-        cv.setAttribute('width', tw);
-        cv.setAttribute('height', th);
-        cv.setAttribute('viewBox', '0 0 ' + tw + ' ' + th);
-        cv.setAttribute('preserveAspectRatio', 'none');
-        cv.setAttribute('overflow', 'hidden');
-        cv.style.overflow = 'hidden';
-        var im = document.createElementNS(NS, 'image');
-        im.setAttribute('class', 'terrain-tile-img');
-        im.setAttribute('x', -tw * i);
-        im.setAttribute('y', -th * j);
-        im.setAttribute('width', W);
-        im.setAttribute('height', H);
-        im.setAttribute('preserveAspectRatio', 'none');
-        im.setAttribute('href', img.getAttribute('href'));
-        cv.appendChild(im);
-        g.appendChild(cv);
-      }
-    }
-    img.parentNode.insertBefore(g, img.nextSibling);
-    img.style.display = 'none';
-    window.__NI_TILED__ = 1;
+  /* ---- 3. 收缩超大底板矩形（只按属性判断，绝不逐元素 getBBox）----
+     海色底 / 青海波 / 波纹底这些「铺满整个世界」的 rect 是 6000×6000、6800×6800、2000×1600，
+     会把 #atlas-svg 的包围盒撑到上万用户单位；DPR 3 就是两万 device px，超过移动端栅格层上限，
+     浏览器按 tile 丢弃 → 「半屏有图、半屏只剩底色」。收回成「视野 + 8% 余量」，跟着 viewBox 走。
+     性能红线：不能对全树逐元素 getBBox()，iOS 上会强制同步布局，把主线程卡死、首屏都进不去。 */
+  var clampSvg = null, BIG = [];
+  function collectBig() {
+    clampSvg = document.getElementById('atlas-svg');
+    if (!clampSvg || BIG.length) return;
+    ['ocean-bg', 'ocean-weave-fill'].forEach(function (id) {
+      var e = document.getElementById(id);
+      if (e) BIG.push(e);
+    });
+    ['grp-sea-far', 'grp-waves'].forEach(function (id) {
+      var g = document.getElementById(id);
+      if (!g) return;
+      var rs = g.getElementsByTagName('rect');
+      for (var i = 0; i < rs.length; i++) BIG.push(rs[i]);
+    });
   }
-  if (/[?&]tiles=1/.test(location.search)) {
-    setTimeout(tileTerrain, 90);
-    var tilePoll = setInterval(function () {
-      tileTerrain();
-      syncTiles();
-      if (window.__NI_TILED__ && document.getElementById('terrain-relief-img') &&
-          document.getElementById('terrain-relief-img').style.display === 'none') clearInterval(tilePoll);
-    }, 200);
-  }
-
-  function syncTiles() {
-    var img = document.getElementById('terrain-relief-img');
-    var g = document.getElementById('terrain-tiles');
-    if (!img || !g) return;
-    var href = img.getAttribute('href');
-    var t = g.querySelectorAll('.terrain-tile-img');
-    for (var i = 0; i < t.length; i++) if (t[i].getAttribute('href') !== href) t[i].setAttribute('href', href);
-  }
-
-  /* ---- 5. 收缩超大底板矩形 ----
-     海色底、青海波、波纹底等几块「铺满世界」的 rect 是 6000×6000 / 6800×6800 / 2000×1600，
-     会把 #atlas-svg 的整体 bbox 撑到 6800 用户单位（DPR 3 以上 ≈ 2 万 device px），
-     超过移动 GPU 的栅格层上限，浏览器按 tile 丢弃 → 表现就是「半屏有图、半屏只剩底色」。
-     这里统一把「比视野大 2.2 倍以上」的 rect 收回成「视野 + 一点余量」，并跟着 viewBox 走。 */
   function clampBigRects() {
-    var svg = document.getElementById('atlas-svg');
-    if (!svg) return;
-    var vb = (svg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
+    collectBig();
+    if (!clampSvg || !BIG.length) return;
+    var vb = (clampSvg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
     if (vb.length !== 4 || !vb[2]) return;
     var m = vb[2] * 0.08;
-    var R = [vb[0] - m, vb[1] - m, vb[2] + 2 * m, vb[3] + 2 * m];
-    var rects = svg.getElementsByTagName('rect');
-    for (var i = 0; i < rects.length; i++) {
-      var r = rects[i];
-      if (r.ownerSVGElement && r.parentNode && r.parentNode.tagName === 'defs') continue;
-      var bb;
-      try { bb = r.getBBox(); } catch (e) { continue; }
-      if (bb.width > vb[2] * 2.2 || bb.height > vb[3] * 2.2) {
-        r.setAttribute('x', R[0].toFixed(1)); r.setAttribute('y', R[1].toFixed(1));
-        r.setAttribute('width', R[2].toFixed(1)); r.setAttribute('height', R[3].toFixed(1));
+    var X = (vb[0] - m).toFixed(1), Y = (vb[1] - m).toFixed(1);
+    var W = (vb[2] + 2 * m).toFixed(1), H = (vb[3] + 2 * m).toFixed(1);
+    for (var i = 0; i < BIG.length; i++) {
+      var r = BIG[i];
+      var w = parseFloat(r.getAttribute('width'));
+      var h = parseFloat(r.getAttribute('height'));
+      if (isNaN(w) || isNaN(h)) continue;
+      if (w > vb[2] * 2.2 || h > vb[3] * 2.2) {
+        if (r.getAttribute('x') !== X) r.setAttribute('x', X);
+        if (r.getAttribute('y') !== Y) r.setAttribute('y', Y);
+        if (r.getAttribute('width') !== W) r.setAttribute('width', W);
+        if (r.getAttribute('height') !== H) r.setAttribute('height', H);
       }
     }
   }
   clampBigRects();
   (function () {
-    var svg = document.getElementById('atlas-svg');
-    if (!svg) return;
-    try { new MutationObserver(clampBigRects).observe(svg, { attributes: true, attributeFilter: ['viewBox'] }); } catch (e) {}
-    var n = 0, t = setInterval(function () { clampBigRects(); if (++n > 12) clearInterval(t); }, 400);
+    var busy = false;
+    function schedule() {
+      if (busy) return;
+      busy = true;
+      requestAnimationFrame(function () { busy = false; clampBigRects(); });
+    }
+    try {
+      var svg = document.getElementById('atlas-svg');
+      if (svg) new MutationObserver(schedule).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
+    } catch (e) {}
+    setTimeout(clampBigRects, 400);
+    setTimeout(clampBigRects, 1200);
   })();
 
-  /* ---- 3. 首屏遮罩 ---- */
+  /* ---- 4. 首屏遮罩 ---- */
   var CSS = [
     '#ni-boot{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;',
     'background:#f3ecdc;color:#6b5f4c;font:500 13px/1.6 system-ui,-apple-system,"Hiragino Sans",sans-serif;',
@@ -175,7 +142,7 @@
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
   }
 
-  if (document.body) {
+  if (document.body && !/[?&]noboot=1/.test(location.search)) {
     var box = document.createElement('div');
     box.id = 'ni-boot';
     box.innerHTML = '<div class="ni-boot-in"><span class="ni-boot-dot"></span><span>読み込み中</span></div>';
@@ -183,15 +150,19 @@
   }
 
   function ready() {
-    var ok = !!(window.atlasApp && window.atlasApp.camera);
-    if (!ok) return false;
+    if (!(window.atlasApp && window.atlasApp.camera)) return false;
     done();
     return true;
   }
   if (!ready()) {
     var w = setInterval(function () { if (ready()) clearInterval(w); }, 120);
-    setTimeout(function () { clearInterval(w); done(); }, 9000);
   }
   window.addEventListener('load', function () { setTimeout(done, 600); });
+  /* 兜底：3s 后只要 SVG 已经在画就把遮罩撤掉，绝不让它盖死首屏 */
+  setTimeout(function () {
+    var svg = document.getElementById('atlas-svg');
+    if (svg && svg.childElementCount > 3) done();
+  }, 3000);
+  setTimeout(done, 7000);
 
 })();
