@@ -120,7 +120,7 @@
   if (document.getElementById('nihon-perf-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-perf-loader';
-  s.src = 'js/nihon_perf.js?v=pf1';
+  s.src = 'js/nihon_perf.js?v=pf3';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
