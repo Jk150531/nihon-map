@@ -98,8 +98,7 @@
     relief = null;
   }
 
-  /* 相机预览：手势中不重算矢量，把相机变化折算成 CSS 合成变换（平移+缩放），
-     松手后再一次性按真实相机重绘。这样拖动和捏合都只走 GPU 合成层。 */
+  /* 相机预览：拖动时把相机变化折算成 CSS 合成变换；捏合则交给真实矢量重绘。 */
   var base = null, hookApp = null, origApply = null, committing = false, lastReal = 0;
 
   var vpCache = null;
@@ -165,11 +164,21 @@
     hookApp = app;
     origApply = app._applyCamera;
     app._applyCamera = function () {
-      if (!committing && base) {
+      /* 捏合（双指）时不做 CSS 预览：Safari 会把被 scale 的整张 SVG 按原分辨率栅格，
+         放大后笔画发虚、看着像“缩放不对”。这里交给真实矢量重绘，宁可帧率低也不失真。
+         单指拖动仍走合成层预览（纯平移，不会失真）。 */
+      var pinching = !!(app.pinchState && app.activePointers && app.activePointers.size >= 2);
+      var fastPinch = /[?&]zoompreview=1/.test(location.search);
+      if (!committing && base && (!pinching || fastPinch)) {
         applyPreview(app.camera);
         return;
       }
-      return origApply.apply(app, arguments);
+      var r = origApply.apply(app, arguments);
+      if (!committing && pinching && app.camera) {
+        base = { x: app.camera.x, y: app.camera.y, w: app.camera.w, h: app.camera.h };
+        resetPreview();
+      }
+      return r;
     };
     app.__niCamHooked = 1;
   }
