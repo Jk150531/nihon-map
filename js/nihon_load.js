@@ -1,8 +1,10 @@
-/* nihon_load.js — 首屏加载遮罩 + 去掉晕渲的 SVG mask
-   1) iPhone 上「左半边空白、右半张地形」是 Safari 对「带 SVG mask 的大图」分块栅格化
-      的中间态：mask 会强制离屏合成，整张 640×699 的晕渲要逐块画。晕渲的 mask 只是左右
-      各 96 单位的淡出，默认视野里根本看不到，所以这里直接把 mask 摘掉，改成整张直接画。
-   2) 加载遮罩：网络慢时先出纸色底 + 一枚「読み込み中」，避免看到半张图。 */
+/* nihon_load.js — 首屏：去 SVG mask + 手机降采样晕渲 + 加载遮罩
+   1) iPhone 上「左半空白、右半张地形」是 Safari 对「带 SVG mask 的大图」分块栅格化
+      的中间态：mask 强制离屏合成，整张 640×699 的晕渲要逐块画。mask 只是左右各 96
+      单位的淡出，默认视野看不到 → 直接摘掉，整张直接画。
+   2) iPhone（DPR 3、窄屏）改用 1200×1311 的 lodpi 晕渲，而不是 2560×2796 的 2x 图：
+      解码 700 万像素只为了铺 390pt 的屏，纯粹是浪费。
+   3) 加载遮罩：网络慢时先出纸色底 + 「読み込み中」，不再看到半张图。 */
 (function () {
   'use strict';
   if (window.__NI_LOAD__) return;
@@ -20,14 +22,27 @@
   var t = setInterval(function () {
     if (stripMask() || ++tries > 40) clearInterval(t);
   }, 150);
-  /* app 在断代切换、尺寸变化时可能重建图层，保持一直无 mask */
+
+  /* ---- 2. 手机降采样 ---- */
+  function pickLodpi() {
+    var img = document.getElementById('terrain-relief-img');
+    if (!img) return;
+    var lo = img.getAttribute('data-lodpi');
+    if (!lo) return;
+    var href = img.getAttribute('href') || '';
+    var narrow = Math.min(window.innerWidth, window.innerHeight) < 520;
+    if (narrow && href.indexOf('nihon_relief.webp') >= 0) img.setAttribute('href', lo);
+  }
+  pickLodpi();
+
+  /* app 在断代切换、尺寸变化时会重建图层，盯住 mask/href，别让它们回来 */
   try {
-    new MutationObserver(function () { stripMask(); }).observe(document.body, {
-      childList: true, subtree: true, attributes: true, attributeFilter: ['mask', 'id']
+    new MutationObserver(function () { stripMask(); pickLodpi(); }).observe(document.body, {
+      childList: true, subtree: true, attributes: true, attributeFilter: ['mask', 'id', 'href']
     });
   } catch (e) {}
 
-  /* ---- 2. 首屏遮罩 ---- */
+  /* ---- 3. 首屏遮罩 ---- */
   var CSS = [
     '#ni-boot{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;',
     'background:#f3ecdc;color:#6b5f4c;font:500 13px/1.6 system-ui,-apple-system,"Hiragino Sans",sans-serif;',
