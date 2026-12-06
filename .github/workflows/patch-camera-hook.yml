@@ -1,0 +1,43 @@
+name: patch-camera-hook
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-camera-hook.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch perf hook retry
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('js/nihon_perf.js')
+          s = p.read_text(encoding='utf-8')
+          old = "  setTimeout(hookCamera, 0);\n  setTimeout(hookCamera, 800);\n  setTimeout(hookCamera, 2400);"
+          new = ("  hookCamera();\n"
+                 "  var hookTimer = setInterval(function () {\n"
+                 "    hookCamera();\n"
+                 "    if (window.atlasApp && window.atlasApp.__niCamHooked) clearInterval(hookTimer);\n"
+                 "  }, 400);\n"
+                 "  setTimeout(function () { clearInterval(hookTimer); }, 30000);")
+          if 'hookTimer' in s:
+              print('already patched')
+          elif old in s:
+              p.write_text(s.replace(old, new), encoding='utf-8'); print('patched')
+          else:
+              print('marker missing'); raise SystemExit(1)
+          sw = pathlib.Path('sw.js')
+          sw.write_text(sw.read_text(encoding='utf-8').replace("const VER = 'v42';", "const VER = 'v43';"), encoding='utf-8')
+          pathlib.Path('version.json').write_text('{"note":"相机钩子重试 + 拖动缩放预览（nihon43）","build":"nihon43"}\n', encoding='utf-8')
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m 'perf(nihon43): 相机钩子等待 atlasApp 就绪后重试接上，SW v43'
+          git push
