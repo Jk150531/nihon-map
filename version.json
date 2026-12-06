@@ -1,1 +1,1 @@
-{"note": "晕渲去掉 CSS mask/filter（Safari 半屏半渲染的真凶）+ 手机 lodpi（nihon48）", "build": "nihon48"}
+{"note": "加 ?diag=1 几何诊断层（nihon49）", "build": "nihon49"}

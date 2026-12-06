@@ -1,15 +1,10 @@
-/* nihon_load.js — 首屏：干掉晕渲的 CSS mask/filter、手机降采样、加载遮罩
-   真凶：css/style.css 给 #terrain-relief-img 挂了
-     mask-image: radial-gradient(...)  →  Safari 把整张 SVG <image> 送进离屏缓冲做遮罩，
-                                       再分块栅格化，画到一半就停：左半屏只剩海色，右半屏才有地形。
-      #terrain-relief-layer { filter: saturate(1.08) } → 又一层离屏。
-   处理：CSS 里 !important 掐掉这两条，并把 SVG mask 属性也摘掉。
-   边羽化仍由 #grp-terrain 里那两个 terrain-fade-hr / -v 渐变矩形负责，视觉不受影响。 */
+/* nihon_load.js — 首屏：去晕渲 CSS mask/filter、手机 lodpi、加载遮罩、?diag=1 诊断 */
 (function () {
   'use strict';
   if (window.__NI_LOAD__) return;
   window.__NI_LOAD__ = 1;
 
+  /* ---- 0. 掐掉 CSS mask / filter ---- */
   var KILL = [
     '#terrain-relief-img{-webkit-mask-image:none!important;mask-image:none!important;}',
     '#terrain-relief-layer{filter:none!important;}'
@@ -21,6 +16,7 @@
     (document.head || document.documentElement).appendChild(k);
   }
 
+  /* ---- 1. 摘掉 SVG mask 属性 ---- */
   function stripMask() {
     var img = document.getElementById('terrain-relief-img');
     if (!img) return false;
@@ -33,6 +29,7 @@
     if (stripMask() || ++tries > 40) clearInterval(t);
   }, 150);
 
+  /* ---- 2. 手机改用 lodpi 晕渲（1200×1311） ---- */
   function pickLodpi() {
     var img = document.getElementById('terrain-relief-img');
     if (!img) return;
@@ -50,6 +47,7 @@
     });
   } catch (e) {}
 
+  /* ---- 3. 首屏遮罩 ---- */
   var CSS = [
     '#ni-boot{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;',
     'background:#f3ecdc;color:#6b5f4c;font:500 13px/1.6 system-ui,-apple-system,"Hiragino Sans",sans-serif;',
@@ -93,4 +91,50 @@
     setTimeout(function () { clearInterval(w); done(); }, 9000);
   }
   window.addEventListener('load', function () { setTimeout(done, 600); });
+
+  /* ---- 4. 诊断模式 ?diag=1 ---- */
+  if (/[?&]diag=1/.test(location.search)) {
+    var mk = function (color, dashed) {
+      var d = document.createElement('div');
+      d.style.cssText = 'position:fixed;z-index:2147483500;pointer-events:none;border:2px ' + (dashed ? 'dashed' : 'solid') +
+        ' ' + color + ';left:0;top:0;width:0;height:0;';
+      document.body.appendChild(d);
+      return d;
+    };
+    var place = function (d, r) {
+      d.style.left = r.left + 'px'; d.style.top = r.top + 'px';
+      d.style.width = Math.max(0, r.width) + 'px'; d.style.height = Math.max(0, r.height) + 'px';
+    };
+    var panel = document.createElement('pre');
+    panel.style.cssText = 'position:fixed;left:8px;top:100px;z-index:2147483600;max-width:92vw;margin:0;padding:8px;' +
+      'background:rgba(20,20,20,.86);color:#ffe9a8;font:11px/1.4 ui-monospace,Menlo,monospace;' +
+      'white-space:pre-wrap;border-radius:6px;pointer-events:none;';
+    document.body.appendChild(panel);
+
+    var bSvg = mk('#ff2d55'), bImg = mk('#0a84ff'), bCalc = mk('#34c759', true);
+    var upd = function () {
+      var svg = document.getElementById('atlas-svg');
+      var img = document.getElementById('terrain-relief-img');
+      var cam = window.atlasApp && window.atlasApp.camera;
+      var r = svg ? svg.getBoundingClientRect() : null;
+      var ri = img ? img.getBoundingClientRect() : null;
+      panel.textContent = [
+        'iw=' + window.innerWidth + ' ih=' + window.innerHeight + ' dpr=' + (window.devicePixelRatio || 1),
+        'svg l=' + Math.round(r ? r.left : -1) + ' t=' + Math.round(r ? r.top : -1) + ' w=' + Math.round(r ? r.width : -1) + ' h=' + Math.round(r ? r.height : -1),
+        'vb  ' + (svg ? svg.getAttribute('viewBox') : '-'),
+        'img l=' + Math.round(ri ? ri.left : -1) + ' t=' + Math.round(ri ? ri.top : -1) + ' w=' + Math.round(ri ? ri.width : -1) + ' h=' + Math.round(ri ? ri.height : -1),
+        'src ' + (img ? (img.getAttribute('href') || '') : '-') + (img && img.hasAttribute('mask') ? ' [mask]' : ''),
+        'cam ' + (cam ? 'x' + cam.x.toFixed(1) + ' y' + cam.y.toFixed(1) + ' w' + cam.w.toFixed(1) + ' h' + cam.h.toFixed(1) : '-')
+      ].join('\n');
+      if (r) place(bSvg, r);
+      if (ri) place(bImg, ri);
+      if (cam && r) {
+        var u = r.width / cam.w;
+        place(bCalc, { left: r.left + (180.12 - cam.x) * u, top: r.top + (0.04 - cam.y) * u, width: 639.76 * u, height: 698.92 * u });
+      }
+    };
+    upd();
+    var timer = setInterval(upd, 700);
+    setTimeout(function () { clearInterval(timer); upd(); }, 15000);
+  }
 })();
