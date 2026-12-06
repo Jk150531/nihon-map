@@ -1,0 +1,37 @@
+name: patch-lite
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch
+        run: |
+          python3 - <<'PY'
+          import pathlib,json
+          i=pathlib.Path('index.html'); s=i.read_text()
+          s=s.replace('js/nihon_more.js?v=m3','js/nihon_more.js?v=m4')
+          i.write_text(s)
+          m=pathlib.Path('js/nihon_more.js'); mo=m.read_text()
+          if 'nihon_load.js' not in mo:
+              blk=("/* 首屏加载层：摘掉晕渲的 SVG mask（Safari 会分块绘制）+ 加载遮罩 */\n"
+                   "(function () {\n"
+                   "  if (document.getElementById('nihon-load-loader')) return;\n"
+                   "  var s = document.createElement('script');\n"
+                   "  s.id = 'nihon-load-loader';\n"
+                   "  s.src = 'js/nihon_load.js?v=l1';\n"
+                   "  s.async = false;\n"
+                   "  (document.head || document.documentElement).appendChild(s);\n"
+                   "})();\n\n")
+              mo=mo.replace("/* 站名兜底", blk+"/* 站名兜底",1)
+              m.write_text(mo)
+          w=pathlib.Path('sw.js'); t=w.read_text()
+          t=t.replace("const VER = 'v46'","const VER = 'v47'")
+          t=t.replace("'js/nihon_more.js?v=m3'","'js/nihon_more.js?v=m4'")
+          t=t.replace("  'js/nihon_gest.js?v=g1',\n","  'js/nihon_gest.js?v=g1',\n  'js/nihon_load.js?v=l1',\n")
+          w.write_text(t)
+          pathlib.Path('version.json').write_text(json.dumps({"note":"首屏：摘掉晕渲 SVG mask + 加载遮罩（nihon47）","build":"nihon47"},ensure_ascii=False))
+          print('m4 ok', 'js/nihon_more.js?v=m4' in s, '| v47 ok', "const VER = 'v47'" in t, '| load precached', 'nihon_load.js?v=l1' in t, '| more ok', 'nihon_load.js' in mo)
+          PY
+          git config user.name bot && git config user.email bot@local
+          git add -A && git commit -m "perf(nihon47): 摘掉晕渲 mask + 首屏加载遮罩" && git push
