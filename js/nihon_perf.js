@@ -144,9 +144,12 @@
     };
     app.__niCamHooked = 1;
   }
-  setTimeout(hookCamera, 0);
-  setTimeout(hookCamera, 800);
-  setTimeout(hookCamera, 2400);
+  hookCamera();
+  var hookTimer = setInterval(function () {
+    hookCamera();
+    if (window.atlasApp && window.atlasApp.__niCamHooked) clearInterval(hookTimer);
+  }, 400);
+  setTimeout(function () { clearInterval(hookTimer); }, 30000);
 
   var timer = 0;
   function off() {
