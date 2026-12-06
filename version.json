@@ -1,1 +1,1 @@
-{"note":"iPhone 卡在首屏：去掉全树 getBBox 扫描（iOS 上会卡死主线程）+ 遮罩 3s/7s 兜底撤除 + 新增 ?noboot=1（nihon53）","build":"nihon53"}
+{"note":"晕渲改 HTML <img> 图层（SVG 大 image 在 iPhone 上只画半屏）；?svg=1 可回到旧做法（nihon54）","build":"nihon54"}
