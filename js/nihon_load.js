@@ -1,8 +1,20 @@
-/* nihon_load.js — 首屏：去晕渲 CSS mask/filter、手机 lodpi、加载遮罩、?diag=1 诊断 */
+/* nihon_load.js — 首屏：去晕渲 CSS mask/filter、手机 lodpi、加载遮罩 */
 (function () {
   'use strict';
   if (window.__NI_LOAD__) return;
   window.__NI_LOAD__ = 1;
+
+  /* ?nosw=1：卸载 service worker 与本地缓存，用来排除 SW 干扰 */
+  if (/[?&]nosw=1/.test(location.search)) {
+    try {
+      if (navigator.serviceWorker) {
+        navigator.serviceWorker.getRegistrations().then(function (rs) {
+          rs.forEach(function (r) { r.unregister(); });
+        }).catch(function () {});
+      }
+      if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
+    } catch (e) {}
+  }
 
   /* ---- 0. 掐掉 CSS mask / filter ---- */
   var KILL = [
@@ -42,10 +54,66 @@
   pickLodpi();
 
   try {
-    new MutationObserver(function () { stripMask(); pickLodpi(); }).observe(document.body, {
+    new MutationObserver(function () { stripMask(); pickLodpi(); syncTiles(); }).observe(document.body, {
       childList: true, subtree: true, attributes: true, attributeFilter: ['mask', 'id', 'href']
     });
   } catch (e) {}
+
+  /* ---- 3b. WebKit 兜底：整张晕渲拆成 4×4 个小 <image>（嵌套 <svg> 裁切） ---- */
+  var NS = 'http://www.w3.org/2000/svg';
+  function tileTerrain() {
+    var img = document.getElementById('terrain-relief-img');
+    if (!img || !img.parentNode) return;
+    if (document.getElementById('terrain-tiles')) return;
+    var W = parseFloat(img.getAttribute('width')), H = parseFloat(img.getAttribute('height'));
+    var X = parseFloat(img.getAttribute('x')), Y = parseFloat(img.getAttribute('y'));
+    if (!W || !H || isNaN(X) || isNaN(Y)) return;
+    var N = 4, tw = W / N, th = H / N;
+    var g = document.createElementNS(NS, 'g');
+    g.setAttribute('id', 'terrain-tiles');
+    for (var j = 0; j < N; j++) {
+      for (var i = 0; i < N; i++) {
+        var cv = document.createElementNS(NS, 'svg');
+        cv.setAttribute('x', X + tw * i);
+        cv.setAttribute('y', Y + th * j);
+        cv.setAttribute('width', tw);
+        cv.setAttribute('height', th);
+        cv.setAttribute('viewBox', '0 0 ' + tw + ' ' + th);
+        cv.setAttribute('preserveAspectRatio', 'none');
+        cv.setAttribute('overflow', 'hidden');
+        cv.style.overflow = 'hidden';
+        var im = document.createElementNS(NS, 'image');
+        im.setAttribute('class', 'terrain-tile-img');
+        im.setAttribute('x', -tw * i);
+        im.setAttribute('y', -th * j);
+        im.setAttribute('width', W);
+        im.setAttribute('height', H);
+        im.setAttribute('preserveAspectRatio', 'none');
+        im.setAttribute('href', img.getAttribute('href'));
+        cv.appendChild(im);
+        g.appendChild(cv);
+      }
+    }
+    img.parentNode.insertBefore(g, img.nextSibling);
+    img.style.display = 'none';
+    window.__NI_TILED__ = 1;
+  }
+  setTimeout(tileTerrain, 90);
+  var tilePoll = setInterval(function () {
+    tileTerrain();
+    syncTiles();
+    if (window.__NI_TILED__ && document.getElementById('terrain-relief-img') &&
+        document.getElementById('terrain-relief-img').style.display === 'none') clearInterval(tilePoll);
+  }, 200);
+
+  function syncTiles() {
+    var img = document.getElementById('terrain-relief-img');
+    var g = document.getElementById('terrain-tiles');
+    if (!img || !g) return;
+    var href = img.getAttribute('href');
+    var tt = g.querySelectorAll('.terrain-tile-img');
+    for (var i = 0; i < tt.length; i++) if (tt[i].getAttribute('href') !== href) tt[i].setAttribute('href', href);
+  }
 
   /* ---- 3. 首屏遮罩 ---- */
   var CSS = [
@@ -91,50 +159,4 @@
     setTimeout(function () { clearInterval(w); done(); }, 9000);
   }
   window.addEventListener('load', function () { setTimeout(done, 600); });
-
-  /* ---- 4. 诊断模式 ?diag=1 ---- */
-  if (/[?&]diag=1/.test(location.search)) {
-    var mk = function (color, dashed) {
-      var d = document.createElement('div');
-      d.style.cssText = 'position:fixed;z-index:2147483500;pointer-events:none;border:2px ' + (dashed ? 'dashed' : 'solid') +
-        ' ' + color + ';left:0;top:0;width:0;height:0;';
-      document.body.appendChild(d);
-      return d;
-    };
-    var place = function (d, r) {
-      d.style.left = r.left + 'px'; d.style.top = r.top + 'px';
-      d.style.width = Math.max(0, r.width) + 'px'; d.style.height = Math.max(0, r.height) + 'px';
-    };
-    var panel = document.createElement('pre');
-    panel.style.cssText = 'position:fixed;left:8px;top:100px;z-index:2147483600;max-width:92vw;margin:0;padding:8px;' +
-      'background:rgba(20,20,20,.86);color:#ffe9a8;font:11px/1.4 ui-monospace,Menlo,monospace;' +
-      'white-space:pre-wrap;border-radius:6px;pointer-events:none;';
-    document.body.appendChild(panel);
-
-    var bSvg = mk('#ff2d55'), bImg = mk('#0a84ff'), bCalc = mk('#34c759', true);
-    var upd = function () {
-      var svg = document.getElementById('atlas-svg');
-      var img = document.getElementById('terrain-relief-img');
-      var cam = window.atlasApp && window.atlasApp.camera;
-      var r = svg ? svg.getBoundingClientRect() : null;
-      var ri = img ? img.getBoundingClientRect() : null;
-      panel.textContent = [
-        'iw=' + window.innerWidth + ' ih=' + window.innerHeight + ' dpr=' + (window.devicePixelRatio || 1),
-        'svg l=' + Math.round(r ? r.left : -1) + ' t=' + Math.round(r ? r.top : -1) + ' w=' + Math.round(r ? r.width : -1) + ' h=' + Math.round(r ? r.height : -1),
-        'vb  ' + (svg ? svg.getAttribute('viewBox') : '-'),
-        'img l=' + Math.round(ri ? ri.left : -1) + ' t=' + Math.round(ri ? ri.top : -1) + ' w=' + Math.round(ri ? ri.width : -1) + ' h=' + Math.round(ri ? ri.height : -1),
-        'src ' + (img ? (img.getAttribute('href') || '') : '-') + (img && img.hasAttribute('mask') ? ' [mask]' : ''),
-        'cam ' + (cam ? 'x' + cam.x.toFixed(1) + ' y' + cam.y.toFixed(1) + ' w' + cam.w.toFixed(1) + ' h' + cam.h.toFixed(1) : '-')
-      ].join('\n');
-      if (r) place(bSvg, r);
-      if (ri) place(bImg, ri);
-      if (cam && r) {
-        var u = r.width / cam.w;
-        place(bCalc, { left: r.left + (180.12 - cam.x) * u, top: r.top + (0.04 - cam.y) * u, width: 639.76 * u, height: 698.92 * u });
-      }
-    };
-    upd();
-    var timer = setInterval(upd, 700);
-    setTimeout(function () { clearInterval(timer); upd(); }, 15000);
-  }
 })();
