@@ -1,0 +1,37 @@
+name: set gest layer
+on:
+  push:
+    paths:
+      - '.github/workflows/set-gest-layer.yml'
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import re
+          i = open('index.html', encoding='utf-8').read()
+          i = i.replace('js/nihon_more.js?v=m2', 'js/nihon_more.js?v=m3')
+          open('index.html', 'w', encoding='utf-8').write(i)
+
+          m = open('js/nihon_more.js', encoding='utf-8').read()
+          m = m.replace("s.src = 'js/nihon_perf.js?v=pf4';", "s.src = 'js/nihon_gest.js?v=g1';")
+          open('js/nihon_more.js', 'w', encoding='utf-8').write(m)
+
+          w = open('sw.js', encoding='utf-8').read()
+          w = re.sub(r"const VER = 'v[0-9]+';", "const VER = 'v46';", w)
+          w = w.replace("'js/nihon_perf.js?v=pf4'", "'js/nihon_gest.js?v=g1'")
+          w = w.replace("'js/nihon_more.js?v=m2'", "'js/nihon_more.js?v=m3'")
+          open('sw.js', 'w', encoding='utf-8').write(w)
+
+          open('version.json', 'w', encoding='utf-8').write('{"note": "手势层改为江山时序同款：不藏图层、不缩放整张 SVG（nihon46）", "build": "nihon46"}')
+          print('done')
+          PY
+          git config user.name bot
+          git config user.email bot@example.com
+          git add index.html js/nihon_more.js sw.js version.json
+          git commit -m "perf(nihon46): 手势层换成江山时序同款（不藏图层、不缩放 SVG）" || true
+          git push

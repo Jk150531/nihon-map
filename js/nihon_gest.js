@@ -1,0 +1,63 @@
+/* nihon_gest.js — 手势层（参照「江山时序」的相机做法）
+   不藏图层、不缩放整张 SVG，只改 viewBox 真实重绘，同时把手势期间最贵的合成项关掉。 */
+(function () {
+  'use strict';
+  if (window.__NI_GEST__) return;
+  window.__NI_GEST__ = 1;
+  if (/[?&]perf=0/.test(location.search)) return;
+
+  var coarse = false;
+  try { coarse = matchMedia('(pointer: coarse)').matches; } catch (e) {}
+
+  var CSS = [
+    'html.ni-moving #atlas-svg *{animation:none!important;transition:none!important;}',
+    'html.ni-moving :is(#nav-bar,#chronicle-pane,.layers-popover,.more-popover,#map-key,.search-input-wrap,' +
+      '.search-results-list,#milestone-balloon,.canvas-reset-btn,#phase-lower,#journey-card,#genealogy-card,' +
+      '#scrubber-dock,.timeline-crop-mask,#challenge-card,.dy-ask-card){' +
+      '-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}',
+    'html.ni-moving .province-boundary-casing{display:none!important;}'
+  ].join('\n');
+
+  if (!document.getElementById('ni-gest-css')) {
+    var st = document.createElement('style');
+    st.id = 'ni-gest-css';
+    st.textContent = CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  var timer = 0, on = false;
+
+  function begin() {
+    if (on) return;
+    on = true;
+    document.documentElement.classList.add('ni-moving');
+  }
+  function end() {
+    if (!on) return;
+    on = false;
+    document.documentElement.classList.remove('ni-moving');
+  }
+  function poke() {
+    begin();
+    clearTimeout(timer);
+    timer = setTimeout(end, coarse ? 260 : 420);
+  }
+
+  var P = { passive: true, capture: true };
+  ['pointerdown', 'touchstart', 'wheel', 'mousedown'].forEach(function (ev) {
+    document.addEventListener(ev, poke, P);
+  });
+  ['pointermove', 'touchmove'].forEach(function (ev) {
+    document.addEventListener(ev, poke, P);
+  });
+  ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'mouseup'].forEach(function (ev) {
+    document.addEventListener(ev, function () {
+      clearTimeout(timer);
+      timer = setTimeout(end, 260);
+    }, P);
+  });
+  window.addEventListener('blur', end);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) end(); });
+
+  window.__niMoving = function () { return on; };
+})();
