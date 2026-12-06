@@ -1,7 +1,5 @@
 /* nihon_perf.js — 交互性能层（触屏优先）
-   iPhone Safari 上缩放卡顿的根因不是 JS（zoomBy 本身 <1ms），而是每改一次
-   缩放倍数就要把整张 SVG 重新栅格化。所以手势中先用 CSS 缩放已栅格化的画面
-   （GPU 合成，实测 17ms/帧），松手后再一次性提交真实缩放，重栅格只发生一次。 */
+   手势中不重算矢量：把相机变化折算成 CSS 合成变换，松手后一次性重绘。 */
 (function () {
   'use strict';
   if (window.__NI_PERF__) return;
@@ -96,66 +94,73 @@
     relief = null;
   }
 
-  var acc = 1, ox = 0, oy = 0, zooming = false, committing = false;
+  /* 相机预览：手势中只改 CSS 合成变换，松手后一次性重绘 */
+  var base = null, hookApp = null, origApply = null, committing = false;
 
-  function previewScale(f, x, y) {
+  function vpSize() {
     var svg = document.getElementById('atlas-svg');
-    if (!svg) return false;
-    if (!zooming) {
-      zooming = true; acc = 1;
-      ox = (x == null ? innerWidth / 2 : x);
-      oy = (y == null ? innerHeight / 2 : y);
-      svg.style.transformOrigin = ox + 'px ' + oy + 'px';
-      svg.style.willChange = 'transform';
-    }
-    acc *= f;
-    if (acc < 1) acc = 1;
-    svg.style.transform = 'scale(' + acc.toFixed(3) + ')';
-    return true;
+    var r = svg ? svg.getBoundingClientRect() : { width: innerWidth, height: innerHeight };
+    return { w: r.width || innerWidth, h: r.height || innerHeight };
   }
-  function commitScale() {
-    if (!zooming) return;
-    zooming = false;
+
+  function applyPreview(cur) {
     var svg = document.getElementById('atlas-svg');
-    var app = window.atlasApp;
-    var k = acc;
-    acc = 1;
+    if (!svg || !cur || !base) return;
+    var vp = vpSize();
+    var k = base.w / cur.w;
+    if (!isFinite(k) || k <= 0) return;
+    var tx = (base.x - cur.x) * (vp.w / cur.w);
+    var ty = (base.y - cur.y) * (vp.h / cur.h);
+    if (!isFinite(tx) || !isFinite(ty)) return;
+    svg.style.transformOrigin = '0 0';
+    svg.style.willChange = 'transform';
+    svg.style.transform = 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
+  }
+
+  function resetPreview() {
+    var svg = document.getElementById('atlas-svg');
     if (svg) { svg.style.transform = ''; svg.style.willChange = ''; svg.style.transformOrigin = ''; }
-    if (app && app.zoomBy && Math.abs(k - 1) > 0.01) {
+  }
+
+  function commitCamera() {
+    base = null;
+    resetPreview();
+    if (hookApp && origApply) {
       committing = true;
-      try { app.zoomBy(k, ox, oy); } catch (e) {}
+      try { origApply.call(hookApp, true); } catch (e) {}
       committing = false;
     }
   }
-  function hookZoom() {
+
+  function hookCamera() {
     var app = window.atlasApp;
-    if (!app || !app.zoomBy || app.__niZoomHooked) return;
+    if (!app || !app._applyCamera || app.__niCamHooked) return;
     if (!coarse) return;
-    var real = app.zoomBy.bind(app);
-    app.zoomBy = function (f, x, y) {
-      if (!committing && document.documentElement.classList.contains('ni-moving')) {
-        if (previewScale(f, x, y)) return;
-      }
-      commitScale();
-      return real(f, x, y);
+    hookApp = app;
+    origApply = app._applyCamera;
+    app._applyCamera = function () {
+      if (!committing && base) { applyPreview(app.camera); return; }
+      return origApply.apply(app, arguments);
     };
-    app.__niZoomHooked = 1;
+    app.__niCamHooked = 1;
   }
-  setTimeout(hookZoom, 0);
-  setTimeout(hookZoom, 800);
-  setTimeout(hookZoom, 2400);
+  setTimeout(hookCamera, 0);
+  setTimeout(hookCamera, 800);
+  setTimeout(hookCamera, 2400);
 
   var timer = 0;
   function off() {
     clearTimeout(timer);
     document.documentElement.classList.remove('ni-moving');
-    commitScale();
+    commitCamera();
     showLabels();
     showLayers();
     showRelief();
   }
   function on() {
     document.documentElement.classList.add('ni-moving');
+    var a = window.atlasApp;
+    if (a && a.camera && !base) base = { x: a.camera.x, y: a.camera.y, w: a.camera.w, h: a.camera.h };
     hideLabels();
     hideLayers();
     hideRelief();
