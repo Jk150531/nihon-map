@@ -1,4 +1,4 @@
-/* nihon_load.js — 首屏：去晕渲 CSS mask/filter、手机 lodpi、收缩超大底板矩形、加载遮罩 */
+/* nihon_load.js — 首屏：晕渲改 HTML 图层、去 CSS mask/filter、手机 lodpi、收缩超大底板矩形、加载遮罩 */
 (function () {
   'use strict';
   if (window.__NI_LOAD__) return;
@@ -115,6 +115,89 @@
     setTimeout(clampBigRects, 400);
     setTimeout(clampBigRects, 1200);
   })();
+
+  /* ---- 3b. 晕渲改普通 HTML <img> 叠在 SVG 底下 ----
+     iPhone 上 SVG 里那张大 <image> 只画出一部分（左半屏只剩底色+方格网），
+     换 HTML 图层后它就只是普通合成层，不再走 SVG 的栅格/裁切路径。
+     同时藏掉 SVG 里的海色底/青海波/波纹底，免得盖住图片（晕渲本身就带海面颜色）。
+     ?svg=1 回到旧做法做对照。 */
+  var flatOn = !/[?&]svg=1/.test(location.search);
+  function buildFlat() {
+    if (!flatOn) return;
+    var svg = document.getElementById('atlas-svg');
+    var frame = document.getElementById('viewport-frame');
+    var timg = document.getElementById('terrain-relief-img');
+    if (!svg || !frame || !timg || document.getElementById('ni-flat')) return;
+
+    var hideCss = document.createElement('style');
+    hideCss.id = 'ni-flat-css';
+    hideCss.textContent =
+      '#grp-terrain{display:none!important;}' +
+      '#grp-sea-far,#ocean-bg,#ocean-weave-fill{display:none!important;}' +
+      '#viewport-frame{position:relative;overflow:hidden;}' +
+      '#ni-flat{position:absolute;left:0;top:0;will-change:transform;transform-origin:0 0;}' +
+      '#ni-flat img{display:block;width:100%;height:100%;}';
+    document.head.appendChild(hideCss);
+
+    var box = document.createElement('div');
+    box.id = 'ni-flat';
+    var im = document.createElement('img');
+    im.alt = '';
+    im.src = timg.getAttribute('href') || timg.getAttribute('data-lodpi');
+    box.appendChild(im);
+    frame.insertBefore(box, frame.firstChild);
+
+    var geo = null;
+    function geoOf() {
+      var x = parseFloat(timg.getAttribute('x')), y = parseFloat(timg.getAttribute('y'));
+      var w = parseFloat(timg.getAttribute('width')), h = parseFloat(timg.getAttribute('height'));
+      if (isNaN(x) || isNaN(y) || !w || !h) return null;
+      return [x, y, w, h];
+    }
+    var lastVb = '';
+    function place() {
+      if (!im.naturalWidth) return;
+      var vb = (svg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
+      if (vb.length !== 4 || !vb[2]) return;
+      if (!geo) geo = geoOf();
+      if (!geo) return;
+      var key = vb.join(',');
+      if (key === lastVb && box.__w) return;
+      lastVb = key;
+      var cw = svg.clientWidth, ch = svg.clientHeight;
+      if (!cw || !ch) return;
+      var k = Math.min(cw / vb[2], ch / vb[3]);
+      var offX = (cw - vb[2] * k) / 2, offY = (ch - vb[3] * k) / 2;
+      var px = (geo[0] - vb[0]) * k + offX, py = (geo[1] - vb[1]) * k + offY;
+      var pw = geo[2] * k, ph = geo[3] * k;
+      box.style.width = pw.toFixed(1) + 'px';
+      box.style.height = ph.toFixed(1) + 'px';
+      box.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)';
+      box.__w = 1;
+    }
+    im.addEventListener('load', place);
+    place();
+    (function loop() {
+      var busy = false;
+      function sched() {
+        if (busy) return;
+        busy = true;
+        requestAnimationFrame(function () { busy = false; place(); });
+      }
+      try { new MutationObserver(sched).observe(svg, { attributes: true, attributeFilter: ['viewBox'] }); } catch (e) {}
+      sched();
+    })();
+    /* 视口尺寸变化也重算 */
+    window.addEventListener('resize', place);
+    /* 晕渲地址被 lodpi/hidpi 切换时同步 */
+    try {
+      new MutationObserver(function () {
+        var h = timg.getAttribute('href');
+        if (h && im.getAttribute('src') !== h) { im.src = h; }
+      }).observe(timg, { attributes: true, attributeFilter: ['href'] });
+    } catch (e) {}
+  }
+  buildFlat();
 
   /* ---- 4. 首屏遮罩 ---- */
   var CSS = [
