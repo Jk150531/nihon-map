@@ -1,5 +1,9 @@
 name: patch-lite
-on: workflow_dispatch
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-lite.yml'
+  workflow_dispatch:
 jobs:
   p:
     runs-on: ubuntu-latest
