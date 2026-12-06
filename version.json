@@ -1,1 +1,1 @@
-{"note": "相机预览按 viewBox/clamp 精确推算，捏合点固定在手指下（nihon44）", "build": "nihon44"}
+{"note": "捏合改为真实矢量重绘（消除 Safari 缩放失真），拖动仍走预览（nihon45）", "build": "nihon45"}
