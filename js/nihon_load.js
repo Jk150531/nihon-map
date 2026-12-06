@@ -1,16 +1,26 @@
-/* nihon_load.js — 首屏：去 SVG mask + 手机降采样晕渲 + 加载遮罩
-   1) iPhone 上「左半空白、右半张地形」是 Safari 对「带 SVG mask 的大图」分块栅格化
-      的中间态：mask 强制离屏合成，整张 640×699 的晕渲要逐块画。mask 只是左右各 96
-      单位的淡出，默认视野看不到 → 直接摘掉，整张直接画。
-   2) iPhone（DPR 3、窄屏）改用 1200×1311 的 lodpi 晕渲，而不是 2560×2796 的 2x 图：
-      解码 700 万像素只为了铺 390pt 的屏，纯粹是浪费。
-   3) 加载遮罩：网络慢时先出纸色底 + 「読み込み中」，不再看到半张图。 */
+/* nihon_load.js — 首屏：干掉晕渲的 CSS mask/filter、手机降采样、加载遮罩
+   真凶：css/style.css 给 #terrain-relief-img 挂了
+     mask-image: radial-gradient(...)  →  Safari 把整张 SVG <image> 送进离屏缓冲做遮罩，
+                                       再分块栅格化，画到一半就停：左半屏只剩海色，右半屏才有地形。
+      #terrain-relief-layer { filter: saturate(1.08) } → 又一层离屏。
+   处理：CSS 里 !important 掐掉这两条，并把 SVG mask 属性也摘掉。
+   边羽化仍由 #grp-terrain 里那两个 terrain-fade-hr / -v 渐变矩形负责，视觉不受影响。 */
 (function () {
   'use strict';
   if (window.__NI_LOAD__) return;
   window.__NI_LOAD__ = 1;
 
-  /* ---- 1. 摘掉晕渲的 mask ---- */
+  var KILL = [
+    '#terrain-relief-img{-webkit-mask-image:none!important;mask-image:none!important;}',
+    '#terrain-relief-layer{filter:none!important;}'
+  ].join('');
+  if (!document.getElementById('ni-kill-css')) {
+    var k = document.createElement('style');
+    k.id = 'ni-kill-css';
+    k.textContent = KILL;
+    (document.head || document.documentElement).appendChild(k);
+  }
+
   function stripMask() {
     var img = document.getElementById('terrain-relief-img');
     if (!img) return false;
@@ -23,7 +33,6 @@
     if (stripMask() || ++tries > 40) clearInterval(t);
   }, 150);
 
-  /* ---- 2. 手机降采样 ---- */
   function pickLodpi() {
     var img = document.getElementById('terrain-relief-img');
     if (!img) return;
@@ -35,14 +44,12 @@
   }
   pickLodpi();
 
-  /* app 在断代切换、尺寸变化时会重建图层，盯住 mask/href，别让它们回来 */
   try {
     new MutationObserver(function () { stripMask(); pickLodpi(); }).observe(document.body, {
       childList: true, subtree: true, attributes: true, attributeFilter: ['mask', 'id', 'href']
     });
   } catch (e) {}
 
-  /* ---- 3. 首屏遮罩 ---- */
   var CSS = [
     '#ni-boot{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;',
     'background:#f3ecdc;color:#6b5f4c;font:500 13px/1.6 system-ui,-apple-system,"Hiragino Sans",sans-serif;',

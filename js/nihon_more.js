@@ -1,4 +1,4 @@
-/* nihon_more.js — 右上角「⋯」菜单的本地化与反馈链接；另挂 SW 注册与两个注入层 */
+/* nihon_more.js — 「⋯」菜单本地化 + SW 注册 + 注入层 */
 (function () {
   "use strict";
   if (window.__NIHON_MORE__) return;
@@ -102,7 +102,7 @@
 })();
 
 
-/* service worker: 首屏资源本地缓存，二次打开直接命中 */
+/* service worker */
 (function () {
   if (!('serviceWorker' in navigator)) return;
   function reg() {
@@ -114,7 +114,7 @@
   }
 })();
 
-/* 交互性能层：手势期间关闭毛玻璃与地图滤镜，减少 iPhone 上的合成开销 */
+/* 交互性能层 */
 (function () {
   if (document.getElementById('nihon-perf-loader')) return;
   var s = document.createElement('script');
@@ -124,17 +124,17 @@
   (document.head || document.documentElement).appendChild(s);
 })();
 
-/* 首屏加载层：摘掉晕渲的 SVG mask（Safari 会分块绘制）+ 加载遮罩 */
+/* 首屏加载层 */
 (function () {
   if (document.getElementById('nihon-load-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-load-loader';
-  s.src = 'js/nihon_load.js?v=l1';
+  s.src = 'js/nihon_load.js?v=l2';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
 
-/* 站名兜底：接管 document.title，防止 app 包里的旧名回写 */
+/* 站名兜底 */
 (function () {
   if (document.getElementById('nihon-brand-loader')) return;
   var s = document.createElement('script');
