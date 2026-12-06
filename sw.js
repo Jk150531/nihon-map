@@ -1,4 +1,4 @@
-const VER = 'v47';
+const VER = 'v48';
 const CORE = 'nihon-core-' + VER;
 const RUNTIME = 'nihon-rt-' + VER;
 const PRECACHE = [
@@ -10,7 +10,7 @@ const PRECACHE = [
   'js/nihon_ports.js?v=p6',
   'js/nihon_more.js?v=m3',
   'js/nihon_gest.js?v=g1',
-  'js/nihon_load.js?v=l1',
+  'js/nihon_load.js?v=l2',
   'js/nihon_brand.js?v=bd1',
   'js/nihon_neighbor_era.js?v=e1',
   'assets/nihon_wave_crest.webp?v=w5',
@@ -63,7 +63,7 @@ self.addEventListener('fetch', function (e) {
       const hit = await c.match(req);
       if (hit) return hit;
       try {
-        const res = await fetch(req);
+        const res = await fetch(new Request(req, { cache: 'reload' }));
         if (res && res.status === 200) c.put(req, res.clone());
         return res;
       } catch (err) {
