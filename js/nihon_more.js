@@ -79,9 +79,9 @@
       var href = it[2] === "feedback" ? feedbackUrl() : it[2];
       a.setAttribute("href", href);
       if (/^https?:/.test(href)) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer"); }
-      var t = document.getElementById("lbl-more-" + lid);
+      var tt = document.getElementById("lbl-more-" + lid);
       var s = document.getElementById("sub-more-" + lid);
-      if (t) t.textContent = it[0];
+      if (tt) tt.textContent = it[0];
       if (s) s.textContent = it[1];
     }
   }
@@ -129,7 +129,7 @@
   if (document.getElementById('nihon-load-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-load-loader';
-  s.src = 'js/nihon_load.js?v=l2';
+  s.src = 'js/nihon_load.js?v=l3';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
@@ -142,3 +142,12 @@
   s.src = 'js/nihon_brand.js?v=bd1';
   (document.head || document.documentElement).appendChild(s);
 })();
+
+/* 诊断层：?diag=1 时加载 */
+if (/[?&]diag=1/.test(location.search) && !document.getElementById('nihon-diag-loader')) {
+  var dg = document.createElement('script');
+  dg.id = 'nihon-diag-loader';
+  dg.src = 'js/nihon_diag.js?v=d1';
+  dg.async = false;
+  (document.head || document.documentElement).appendChild(dg);
+}
