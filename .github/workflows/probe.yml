@@ -1,0 +1,20 @@
+name: probe-actions
+on:
+  push:
+    paths:
+      - '.github/workflows/probe.yml'
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo hello
+          git config user.name bot
+          git config user.email bot@example.com
+          date -u > .actions_alive
+          git add .actions_alive
+          git commit -m "probe: actions alive" || true
+          git push || true
