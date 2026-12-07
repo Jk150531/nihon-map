@@ -95,10 +95,29 @@
     document.documentElement.setAttribute('data-locale', 'zh');
     label('zh');
     setSearchHint('zh');
+    [1200, 3000, 6000].forEach(function (ms) { setTimeout(settleZh, ms); });
     var btn = document.getElementById('act-locale');
     if (btn) btn.title = '语言 / Language / 言語';
     syncUrl('zh');
     return true;
+  }
+
+  /* 日语层是按模块顺序往 DOM 里写死的，切到中文后可能有零星元素
+     被它的定时/延迟任务又改回日语，这里在几秒内补几刀，保证界面干净。 */
+  var KANA = /[\u3040-\u30ff]/;
+  var ZH_FIX = [
+    ['lbl-reset-camera', '复位视图', ['視点を戻す', '復位視図']],
+    ['lbl-toggle-pane', '史志', ['全図', '編年']],
+    ['lbl-poem-quiz', '俳句 · 接句', ['俳句つながぎ', '俳句つなぎ']]
+  ];
+  function settleZh() {
+    if (document.documentElement.getAttribute('data-locale') !== 'zh') return;
+    for (var i = 0; i < ZH_FIX.length; i++) {
+      var el = document.getElementById(ZH_FIX[i][0]);
+      if (!el) continue;
+      var tx = (el.textContent || '').trim();
+      if (KANA.test(tx) || ZH_FIX[i][2].indexOf(tx) >= 0) el.textContent = ZH_FIX[i][1];
+    }
   }
 
   function nativeSetMode(code) {
