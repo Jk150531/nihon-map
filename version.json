@@ -1,4 +1,5 @@
 {
-  "note": "首访语言按浏览器语言自动选择（中文浏览器不再默认日文）+ 手动选择本地记忆 + 地址 lang 与界面同步，残留文案双向补正（nihon61）",
-  "build": "nihon61"
+  "build": "nihon35",
+  "release": "nihon62",
+  "note": "build 必须与 index.html 的 data-build 一致，否则每次进站都会整页重载一次。当前 HTML 内嵌 nihon35；实际发布号看 release。"
 }
