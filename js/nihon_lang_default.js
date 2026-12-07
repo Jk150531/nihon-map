@@ -60,7 +60,7 @@
     if (document.getElementById('nihon-polish-loader')) return;
     var s = document.createElement('script');
     s.id = 'nihon-polish-loader';
-    s.src = 'js/nihon_polish.js?v=po1';
+    s.src = 'js/nihon_polish.js?v=po3';
     s.async = false;
     (document.head || document.documentElement).appendChild(s);
   })();
@@ -199,6 +199,7 @@
       else code = 'ja';
     }
     try { localStorage.setItem(KEY, code); } catch (e) { /* 忽略 */ }
+    if (code === 'en') [400, 1200, 2600].forEach(function (ms) { setTimeout(function () { try { enDisclaimer(); } catch (e2) {} }, ms); });
   }
   try {
     window.addEventListener('pointerdown', onPick, true);
@@ -218,4 +219,64 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   setTimeout(boot, 1800);
+
+  /* 英文模式下页脚/免责声明仍是中文：主包只带了日语译文，英文没有对应词条。
+     这里按中文前缀原地替换整段文字，只动 chronicle-pane 里的免责区，不碰其它文本。 */
+  var EN_DISC = [
+    ['本站为独立的日本历史地图项目',
+      'This is an independent historical atlas of Japan. The code framework follows DeanChensj / jiangshan-map ' +
+      '(GNU GPL-3.0) and is released under GPL-3.0. Province and old-county boundaries are processed from the ' +
+      '"Old Province / Old County Boundary Dataset" (CODH) and the "Bakumatsu-Meiji Topographic Boundary Data" ' +
+      '(National Institutes for the Humanities), provided under CC BY-NC 4.0 with attribution kept in the footer; ' +
+      'commercial use requires separate permission from NIHU. Terrain elevation comes from AWS Open Data ' +
+      'Terrain Tiles (SRTM / GMTED2010 / ETOPO composites) under their respective open licences.'],
+    ['令制国界为',
+      'Province boundaries are derived from the "Old Province / Old County Boundary Dataset" and shown as ' +
+      'historical administrative indications, not as modern surveyed borders. Relief shading uses public ' +
+      'elevation data from AWS Terrain Tiles (SRTM / GMTED / ETOPO composite).'],
+    ['地形晕渲据 AWS',
+      'Relief shading uses AWS Open Data Terrain Tiles (SRTM / GMTED2010 / ETOPO composite). All boundaries ' +
+      'are indicative reconstructions based on historical sources and must not be used as authoritative or ' +
+      'survey evidence.'],
+    ['地形高程取自',
+      'Terrain elevation comes from AWS Open Data Terrain Tiles under their respective open licences.']
+  ];
+
+  function enDisclaimer() {
+    var de = document.documentElement;
+    if ((de.getAttribute('data-locale') || '') !== 'en') return;
+    var roots = document.querySelectorAll('#chronicle-pane .disclaimer-box, #chronicle-pane #txt-disclaimer, #txt-disclaimer');
+    if (!roots.length) return;
+    for (var r = 0; r < roots.length; r++) {
+      var w = document.createTreeWalker(roots[r], NodeFilter.SHOW_TEXT);
+      var hit = [];
+      while (w.nextNode()) {
+        var n = w.currentNode, t = (n.nodeValue || '').trim();
+        if (!t) continue;
+        for (var i = 0; i < EN_DISC.length; i++) {
+          if (t.indexOf(EN_DISC[i][0]) === 0) { hit.push([n, EN_DISC[i][1]]); break; }
+        }
+      }
+      for (var k = 0; k < hit.length; k++) hit[k][0].nodeValue = hit[k][1];
+    }
+  }
+
+  function watchEn() {
+    enDisclaimer();
+    var pane = document.getElementById('chronicle-pane');
+    if (!pane || pane.__niEnWatched) return;
+    pane.__niEnWatched = 1;
+    var t = 0;
+    new MutationObserver(function () {
+      clearTimeout(t);
+      t = setTimeout(enDisclaimer, 60);
+    }).observe(pane, { childList: true, subtree: true });
+  }
+  [600, 1500, 3200, 6500].forEach(function (ms) { setTimeout(watchEn, ms); });
+  try {
+    document.addEventListener('click', function (ev) {
+      var t2 = ev.target;
+      if (t2 && t2.closest && t2.closest('.disclaimer-box')) setTimeout(enDisclaimer, 80);
+    }, true);
+  } catch (e) {}
 })();
