@@ -1,14 +1,16 @@
 /* nihon_bands.js — 年表「时代带」标签排版修正 + 桌面重复卡片去重
  *
  * 一、时代带标签
- *   年表每一段时代是按年数分配宽度的，段越窄标签越挤：「统一」段（1573—1603，约 30 年）
- *   只有四个字的宽度，标签会溢到邻居上；最右「维新」的尾字会被右端把手盖住。
- *   这里在渲染后量一次实际尺寸：装不下的先降字号，还装不下就整条隐藏（段名留在 title 上），
- *   靠边的用 translateX 推回内侧。不用 MutationObserver（会和主包重绘打架），
+ *   年表每一段时代是按年数分配的 flex 宽度，段越窄标签越挤：
+ *     · 「统一」段（1573—1603，约 30 年）只有 7~8px 宽，两个字的标签整个溢到邻居上，
+ *       桌上的观感就是「乱世统一」连成一串；
+ *     · 最右「维新」段的标签压到右端把手上，尾字被盖掉。
+ *   这里在渲染后量一次实际尺寸：装不下的先降字号，还装不下就整条隐藏（段名保留在 title 上），
+ *   靠边的先用 translateX 推回内侧。不用 MutationObserver（会和主包的重绘打架），
  *   只在几个固定时刻 + resize 时量。
  *
- * 二、桌面左下那张「阶段」卡与左上图例卡的内容逐字重复（同一句 badge、同一段 CC 说明），
- *   在 >=1081px 时把下面那张收起来；图例里已有一模一样的信息。要恢复，删掉下面 css 里那条规则即可。
+ * 二、桌面左下角那张「阶段」卡片与左上角图例卡的内容逐字重复（同一句 badge、同一段 CC 说明），
+ *   在 >=1081px 时把下面那张收起来，图例里已有一模一样的信息。
  */
 (function () {
   'use strict';
@@ -34,6 +36,13 @@
     if (!wrap) return;
     var wr = wrap.getBoundingClientRect();
     if (!wr.width) return;
+    /* 两侧深色把手是独立元素（#timeline-start / #timeline-end），压在带子两端，
+       可用边界要按把手内沿算，不能只看 wrap。 */
+    var capL = document.getElementById('timeline-start');
+    var capR = document.getElementById('timeline-end');
+    var limL = wr.left + 6, limR = wr.right - 10;
+    if (capL) { var cl = capL.getBoundingClientRect(); if (cl.width) limL = Math.max(limL, cl.right + 3); }
+    if (capR) { var cr = capR.getBoundingClientRect(); if (cr.width) limR = Math.min(limR, cr.left - 3); }
 
     for (var i = 0; i < labels.length; i++) {
       var l = labels[i];
@@ -57,9 +66,9 @@
         }
       }
       var r = el.getBoundingClientRect();
-      var over = r.right - (wr.right - 10);
+      var over = r.right - limR;
       if (over > 0) el.style.transform = 'translateX(-' + Math.ceil(over) + 'px)';
-      var overL = (wr.left + 6) - r.left;
+      var overL = limL - r.left;
       if (overL > 0) el.style.transform = 'translateX(' + Math.ceil(overL) + 'px)';
     }
   }
