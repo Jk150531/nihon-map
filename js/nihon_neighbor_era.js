@@ -287,6 +287,27 @@
   window.__nihonLift = function () { poke(0); };
 })();
 
+  /* 英語モードでは隣接地域ラベルも英語で出す（母版が 250ms ごとに書き戻すため、
+     外側から textContent を書き換えても勝てない → 産出側で訳す） */
+  var EN_NAME = {
+    '漢・中国': 'Han · China', '三国・中国': 'Three Kingdoms · China', '晋・中国': 'Jin · China',
+    '東晋・中国': 'Eastern Jin · China', '南北朝・中国': 'Northern & Southern · China',
+    '隋・中国': 'Sui · China', '唐・中国': 'Tang · China', '五代・中国': 'Five Dynasties · China',
+    '宋・中国': 'Song · China', '元・中国': 'Yuan · China', '明・中国': 'Ming · China',
+    '清・中国': 'Qing · China', '民国・中国': 'Republic of China', '中国': 'China',
+    '三国・朝鮮': 'Three Kingdoms · Korea', '統一新羅': 'Unified Silla', '高麗': 'Goryeo',
+    '朝鮮': 'Joseon', '日本領朝鮮': 'Korea under Japan', '韓国・朝鮮': 'Korea',
+    '北方諸族': 'Northern Peoples', 'モスクワ': 'Muscovy', 'ロシア帝国': 'Russian Empire',
+    'ソ連': 'USSR', 'ロシア': 'Russia',
+    '夷洲': 'Yizhou', '臺灣': 'Taiwan', '日本領台湾': 'Taiwan under Japan', '台湾': 'Taiwan',
+    '先住民諸族': 'Indigenous Peoples', 'スペイン領': 'Spanish Rule', 'アメリカ領': 'US Rule',
+    '比律賓': 'Philippines'
+  };
+  function enName(s) {
+    if ((document.documentElement.getAttribute('data-locale') || '') !== 'en') return s;
+    return EN_NAME[s] || s;
+  }
+
   function china(y) {
     if (y < 220) return '漢・中国';
     if (y < 265) return '三国・中国';
@@ -359,7 +380,7 @@
         BASE[i] = raw;
         c.setAttribute('data-base-title', raw);
       }
-      var txt = pick(raw, y);
+      var txt = enName(pick(raw, y));
       if (c.textContent !== txt) {
         c.textContent = txt;
         c.setAttribute('data-raw-name', txt);
