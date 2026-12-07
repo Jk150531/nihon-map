@@ -6,6 +6,8 @@
       标题与「另有 N 名」计数同步换成英文，换年份后由 keepBio() 持续复核。
    3) 日语模式把残留的简体「岁」改成「歳」（数据里「壹与十三岁立为女王」）。
    4) 启动看门狗：主包没跑起来时自动重试一次，并顺手清掉地址里的重试参数。
+   5) 英文版藩名加分隔点：数据里「島津薩摩」「前田加賀」是藩主家名＋国名连写，
+      直译成 "Shimazu Satsuma" 在英文里读作一个人名，改成 "Shimazu · Satsuma"。
 */
 (function () {
   'use strict';
@@ -213,8 +215,32 @@
   setTimeout(watchdog, 5500);
   setTimeout(watchdog, 11000);
 
+  /* ---- 5. 英文藩名加分隔点 ---- */
+  /* 主包里的英文标签表是「家名＋国名」直译（Shimazu Satsuma），英文读者会当成一个人名。
+     表对象挂在 window.__NIHON_EN_MAP__ 上，主包每 250ms 按表重刷标签，
+     所以直接改表里的值，下一拍标签自己就变；切回中/日文时主包按 data-zh-key 还原，不受影响。 */
+  var SEP = {
+    '前田加賀': 'Maeda · Kaga', '島津薩摩': 'Shimazu · Satsuma', '毛利長州': 'Mori · Choshu',
+    '浅野広島': 'Asano · Hiroshima', '細川熊本': 'Hosokawa · Kumamoto', '黒田福岡': 'Kuroda · Fukuoka',
+    '鍋島佐賀': 'Nabeshima · Saga', '池田鳥取': 'Ikeda · Tottori', '池田岡山': 'Ikeda · Okayama',
+    '佐竹秋田': 'Satake · Akita', '伊達仙台': 'Date · Sendai', '南部盛岡': 'Nanbu · Morioka',
+    '上杉米沢': 'Uesugi · Yonezawa', '蒲生会津': 'Gamo · Aizu', '藤堂津': 'Todo · Tsu',
+    '蜂須賀徳島': 'Hachisuka · Tokushima', '山内土佐': 'Yamauchi · Tosa', '堀尾出雲': 'Horio · Izumo',
+    '松前蝦夷': 'Matsumae · Ezo', '宗対馬': 'So · Tsushima'
+  };
+
+  function sepEn() {
+    var m = window.__NIHON_EN_MAP__;
+    if (!m) return;
+    for (var k in SEP) {
+      if (m[k] !== SEP[k]) m[k] = SEP[k];
+    }
+  }
+
   function boot() {
     ping();
+    sepEn();
+    setInterval(sepEn, 700);
     [1200, 3000, 6000, 10000].forEach(function (t) { setTimeout(ping, t); });
 
     /* 人物列表会被母版整段重建，观察器挂在旧节点上会失效，这里常驻兜底 */
