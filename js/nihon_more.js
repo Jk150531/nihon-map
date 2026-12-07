@@ -129,7 +129,7 @@ try {
   if (document.getElementById('nihon-perf-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-perf-loader';
-  s.src = 'js/nihon_gest.js?v=g2';
+  s.src = 'js/nihon_gest.js?v=g3';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
