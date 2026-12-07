@@ -35,3 +35,14 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+/* 同年表标签排版/桌面重复卡片那批补丁一起装：小补丁不各开一个 loader，
+   统一由本文件注入，index.html 与 nihon_more.js 都不用改。 */
+(function () {
+  if (document.getElementById('nihon-bands-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-bands-loader';
+  s.src = 'js/nihon_bands.js?v=b1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
