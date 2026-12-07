@@ -63,8 +63,7 @@
      海色底 / 青海波 / 波纹底这些「铺满整个世界」的 rect 是 6000×6000、6800×6800、2000×1600，
      会把 #atlas-svg 的包围盒撑到上万用户单位；DPR 3 就是两万 device px，超过移动端栅格层上限，
      浏览器按 tile 丢弃 → 「半屏有图、半屏只剩底色」。收回成「视野 + 8% 余量」，跟着 viewBox 走。
-     性能红线：不能对全树逐元素 getBBox()，iOS 上会强制同步布局，把主线程卡死、首屏都进不去。
-     只在窄屏执行；且每次都必须完整盖满当前视野，否则视野变大后会露出底色接缝。 */
+     性能红线：不能对全树逐元素 getBBox()，iOS 上会强制同步布局，把主线程卡死、首屏都进不去。 */
   var clampSvg = null, BIG = [];
   function collectBig() {
     clampSvg = document.getElementById('atlas-svg');
@@ -119,7 +118,7 @@
     setTimeout(clampBigRects, 1200);
   })();
 
-  /* ---- 3b. 晕渲改普通 HTML <img> 叠在 SVG 底下（只在窄屏）----
+  /* ---- 3b. 晕渲改普通 HTML <img> 叠在 SVG 底下 ----
      iPhone 上 SVG 里那张大 <image> 只画出一部分（左半屏只剩底色+方格网），
      换 HTML 图层后它就只是普通合成层，不再走 SVG 的栅格/裁切路径。
      同时藏掉 SVG 里的海色底/青海波/波纹底，免得盖住图片（晕渲本身就带海面颜色）。
@@ -139,13 +138,15 @@
       '#grp-sea-far,#ocean-bg,#ocean-weave-fill{display:none!important;}' +
       '#viewport-frame{position:relative;overflow:hidden;}' +
       '#ni-flat{position:absolute;left:0;top:0;will-change:transform;transform-origin:0 0;}' +
-      '#ni-flat img{display:block;width:100%;height:100%;}';
+      '#ni-flat img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none;}';
     document.head.appendChild(hideCss);
 
     var box = document.createElement('div');
     box.id = 'ni-flat';
     var im = document.createElement('img');
     im.alt = '';
+    im.decoding = 'async';
+    im.draggable = false;
     im.src = timg.getAttribute('href') || timg.getAttribute('data-lodpi');
     box.appendChild(im);
     frame.insertBefore(box, frame.firstChild);
@@ -157,26 +158,39 @@
       if (isNaN(x) || isNaN(y) || !w || !h) return null;
       return [x, y, w, h];
     }
-    var lastVb = '';
+    var lastT = '';
+    var baseW = 0, baseH = 0, cw = 0, ch = 0;
+    function measure() {
+      cw = svg.clientWidth || 0;
+      ch = svg.clientHeight || 0;
+    }
+    /* 只改 transform（合成层），不写 width/height：
+       旧写法每帧写宽高会让这块 3 倍分辨率大图整片重排，
+       手机上拖动/缩放就是这样掉帧的。 */
     function place() {
       if (!im.naturalWidth) return;
       var vb = (svg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
       if (vb.length !== 4 || !vb[2]) return;
       if (!geo) geo = geoOf();
       if (!geo) return;
-      var key = vb.join(',');
-      if (key === lastVb && box.__w) return;
-      lastVb = key;
-      var cw = svg.clientWidth, ch = svg.clientHeight;
-      if (!cw || !ch) return;
+      if (!cw || !ch) {
+        measure();
+        if (!cw || !ch) return;
+      }
       var k = Math.min(cw / vb[2], ch / vb[3]);
       var offX = (cw - vb[2] * k) / 2, offY = (ch - vb[3] * k) / 2;
       var px = (geo[0] - vb[0]) * k + offX, py = (geo[1] - vb[1]) * k + offY;
-      var pw = geo[2] * k, ph = geo[3] * k;
-      box.style.width = pw.toFixed(1) + 'px';
-      box.style.height = ph.toFixed(1) + 'px';
-      box.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)';
-      box.__w = 1;
+      if (!baseW || !baseH) {
+        baseW = geo[2];
+        baseH = geo[3];
+        box.style.width = baseW + 'px';
+        box.style.height = baseH + 'px';
+      }
+      var t = 'translate(' + px.toFixed(2) + 'px,' + py.toFixed(2) + 'px) scale(' + k.toFixed(5) + ')';
+      if (t !== lastT) {
+        lastT = t;
+        box.style.transform = t;
+      }
     }
     im.addEventListener('load', place);
     place();
@@ -190,8 +204,14 @@
       try { new MutationObserver(sched).observe(svg, { attributes: true, attributeFilter: ['viewBox'] }); } catch (e) {}
       sched();
     })();
-    /* 视口尺寸变化也重算 */
-    window.addEventListener('resize', place);
+    /* 视口尺寸变化也重算（只在真的变尺寸时读一次布局） */
+    window.addEventListener('resize', function () { measure(); place(); });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { measure(); place(); }, 260); });
+    try {
+      if (window.ResizeObserver) {
+        new ResizeObserver(function () { measure(); place(); }).observe(svg);
+      }
+    } catch (e) {}
     /* 晕渲地址被 lodpi/hidpi 切换时同步 */
     try {
       new MutationObserver(function () {
@@ -208,7 +228,10 @@
     'background:#f3ecdc;color:#6b5f4c;font:500 13px/1.6 system-ui,-apple-system,"Hiragino Sans",sans-serif;',
     'letter-spacing:.12em;transition:opacity .25s ease;}',
     '#ni-boot.is-done{opacity:0;pointer-events:none;}',
-    '#ni-boot .ni-boot-in{display:flex;flex-direction:column;align-items:center;gap:10px;}',
+    '#ni-boot .ni-boot-in{display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 24px;text-align:center;}',
+    '#ni-boot .ni-boot-hint{font-size:11px;opacity:0;letter-spacing:.06em;line-height:1.5;max-width:20em;',
+    'animation:ni-hint-in .45s ease 4s forwards;}',
+    '@keyframes ni-hint-in{to{opacity:.62}}',
     '#ni-boot .ni-boot-dot{width:26px;height:26px;border-radius:50%;border:2px solid #c9bda4;border-top-color:#8a6a3b;',
     'animation:ni-spin .9s linear infinite;}',
     '@keyframes ni-spin{to{transform:rotate(360deg)}}'
@@ -228,10 +251,45 @@
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
   }
 
+  /* 载入文案跟随界面语言：这层比 lang_default 早，按同一套优先级自己判定
+     （手动选择 > 地址参数 > 浏览器语言 > 简体）。 */
+  function bootLang() {
+    try {
+      var p = localStorage.getItem('ni-lang-pref');
+      if (p === 'ja' || p === 'zh' || p === 'en') return p;
+    } catch (e) {}
+    var q = /[?&]lang=(ja|en|zh)/.exec(location.search);
+    if (q) return q[1];
+    var n = (navigator.language || '').toLowerCase();
+    if (n.indexOf('ja') === 0) return 'ja';
+    if (n.indexOf('en') === 0) return 'en';
+    return 'zh';
+  }
+  var BOOT_T = {
+    ja: ['読み込み中', '初回は地図データ（約 1.8MB）を読み込みます'],
+    zh: ['正在载入地图', '首次打开需下载约 1.8MB 地图数据'],
+    en: ['Loading the atlas', 'First visit loads about 1.8 MB of map data']
+  };
+
   if (document.body && !/[?&]noboot=1/.test(location.search)) {
+    var L = BOOT_T[bootLang()] || BOOT_T.zh;
     var box = document.createElement('div');
     box.id = 'ni-boot';
-    box.innerHTML = '<div class="ni-boot-in"><span class="ni-boot-dot"></span><span>読み込み中</span></div>';
+    var inr = document.createElement('div');
+    inr.className = 'ni-boot-in';
+    var dot = document.createElement('span');
+    dot.className = 'ni-boot-dot';
+    var tx = document.createElement('span');
+    tx.textContent = L[0];
+    /* 慢网兜底：靠 CSS 动画延迟 4 秒淡入，不用 JS 定时器
+       （遮罩可能在 3 秒兜底里被提前撤掉，JS 定时器会被一起清掉） */
+    var hint = document.createElement('span');
+    hint.className = 'ni-boot-hint';
+    hint.textContent = L[1];
+    inr.appendChild(dot);
+    inr.appendChild(tx);
+    inr.appendChild(hint);
+    box.appendChild(inr);
     document.body.appendChild(box);
   }
 
