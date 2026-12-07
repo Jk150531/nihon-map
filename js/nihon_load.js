@@ -243,6 +243,34 @@
     (document.head || document.documentElement).appendChild(st);
   }
 
+  /* ---- 首屏骨架屏接管 ---- */
+  /* index.html 的 #boot-skeleton 只有一条 12s 的 CSS 自动淡出，没有任何脚本管它。
+     慢网下主包要下十几秒（400kbps 实测 17s），骨架到点先退了，剩下半张空地图，
+     看着就是"卡死/半屏"。这里接管：先关掉自动淡出，等地图真画出来再淡出；
+     40 秒还没成就放行，绝不把首屏盖死。 */
+  (function skeleton() {
+    var st = document.createElement('style');
+    st.id = 'ni-skel-css';
+    st.textContent = '#boot-skeleton{animation:none!important}';
+    (document.head || document.documentElement).appendChild(st);
+
+    function hide() {
+      var el = document.getElementById('boot-skeleton');
+      if (!el || el.__niGone) return;
+      el.__niGone = true;
+      el.classList.add('is-gone');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 700);
+    }
+    function drawn() {
+      var svg = document.getElementById('atlas-svg');
+      return !!(window.atlasApp && window.atlasApp.camera && svg &&
+        svg.querySelectorAll('path').length > 40);
+    }
+    var iv = setInterval(function () { if (drawn()) { clearInterval(iv); hide(); } }, 350);
+    setTimeout(hide, 40000);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) hide(); });
+  })();
+
   function done() {
     var el = document.getElementById('ni-boot');
     if (!el || el.__done) return;
