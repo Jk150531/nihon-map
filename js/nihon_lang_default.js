@@ -28,6 +28,22 @@
     return 'zh';                        /* 其它语言默认简体：站点面向中文读者 */
   }
 
+  /* 预对齐：在应用启动之前先把 lang 写进地址栏。
+     应用自己的启动判据只看 ?lang=，没有参数就当日语起，日语层把日文烧进 DOM 之后
+     再切中文只能整页重载一次（实测每次进站多一整轮 800KB 解码 + 首屏重绘）。
+     这里在 app bundle 执行前改好参数（replaceState，不导航），应用直接按目标语言起来。 */
+  function prealign() {
+    try {
+      var want = pick();
+      var u = new URL(location.href);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
+      if (u.searchParams.get('lang') === want) return;
+      u.searchParams.set('lang', want);
+      history.replaceState(history.state || null, '', u.toString());
+    } catch (e) { /* 忽略 */ }
+  }
+  prealign();
+
   /* 日语层留下的固定文案，切中文后补正 */
   function patchText() {
     var map = {
@@ -57,13 +73,22 @@
     } catch (e) { /* 忽略 */ }
   }
 
+
   /* 中文残留（切回日/英时补正底部编年条） */
   function patchBack(code) {
+    /* 从中文态切英语时，几个只被中文补丁碰过的按钮不会自动还原成英文，手动对齐 */
+    if (code === 'en') {
+      var en = { 'lbl-locale': 'EN', 'lbl-reset-camera': 'Reset', 'lbl-toggle-pane': 'Info', 'lbl-poem-quiz': 'Haiku · Renga' };
+      for (var k2 in en) {
+        var e2 = document.getElementById(k2);
+        if (e2 && e2.textContent.trim() !== en[k2]) e2.textContent = en[k2];
+      }
+    }
     var c = document.getElementById('act-mobile-chronicle');
     if (!c) return;
     var t = c.textContent || '';
     var want = code === 'en' ? 'Chronicle' : '編年';
-    if (t.indexOf('史志') === 0) c.textContent = t.replace(/史志[·・]?事件/, want);
+    if (t.indexOf('史志') === 0) c.textContent = t.replace(/史志\s*[·・]?\s*事件/, want);
   }
 
   function toZhLocal() {
@@ -108,6 +133,12 @@
         try { if (window.__NI_TO_ZH__() !== false) return true; } catch (e) { /* 走本地实现 */ }
       }
       return toZhLocal();
+    }
+    /* 从日语直接切英语时，日语层的 setMode 会整页重载（日语烧进数据里，怕残留）。
+       先原地退回中文把 data-locale 从 ja 摘掉，再切英语，就走「原地切换」那条路。 */
+    if (want === 'en') {
+      try { toZhLocal(); } catch (e0) { /* 忽略 */ }
+      cur = de.getAttribute('data-locale') || '';
     }
     if (typeof window.__NIHON_SETMODE__ === 'function') {
       try {
