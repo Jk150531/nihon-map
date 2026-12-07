@@ -141,8 +141,9 @@
     if (!h) return;
     var v = (h.textContent || '').trim();
     var l = locale();
-    if (l === 'zh' && v.indexOf('伝') >= 0) h.textContent = '人物 · 略传';
-    else if (l === 'ja' && v.indexOf('传') >= 0) h.textContent = '人物・略伝';
+    var isEnTitle = /^People\s*[·・]\s*Biographies$/.test(v);
+    if (l === 'zh' && (v.indexOf('伝') >= 0 || isEnTitle)) h.textContent = '人物 · 略传';
+    else if (l === 'ja' && (v.indexOf('传') >= 0 || isEnTitle)) h.textContent = '人物・略伝';
   }
 
   function ping() {
