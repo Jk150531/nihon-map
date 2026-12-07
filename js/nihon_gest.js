@@ -15,7 +15,10 @@
       '.search-results-list,#milestone-balloon,.canvas-reset-btn,#phase-lower,#journey-card,#genealogy-card,' +
       '#scrubber-dock,.timeline-crop-mask,#challenge-card,.dy-ask-card){' +
       '-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}',
-    'html.ni-moving .province-boundary-casing{display:none!important;}'
+    'html.ni-moving .province-boundary-casing{display:none!important;}',
+    /* 手势期间把抗锯齿/字距算力降一档：整张 SVG 每帧全量重绘，AA 是 paint 的大头；
+       optimizeSpeed 关掉边缘平滑，手指在屏幕上时肉眼分辨不出，抬起 260~420ms 后自动恢复。 */
+    'html.ni-moving #atlas-svg{shape-rendering:optimizeSpeed!important;text-rendering:optimizeSpeed!important;}'
   ].join('\n');
 
   if (!document.getElementById('ni-gest-css')) {
