@@ -140,6 +140,7 @@
   var s = document.createElement('script');
   s.id = 'nihon-brand-loader';
   s.src = 'js/nihon_brand.js?v=bd1';
+  s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
 
@@ -168,6 +169,16 @@ if (/[?&]diag=1/.test(location.search) && !document.getElementById('nihon-diag-l
   var s = document.createElement('script');
   s.id = 'nihon-edge-loader';
   s.src = 'js/nihon_edge.js?v=e1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
+
+/* 语言切换原地生效 + 关闭隐形中国热区（避免误触跳站） */
+(function () {
+  if (document.getElementById('nihon-localenav-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-localenav-loader';
+  s.src = 'js/nihon_locale_nav.js?v=ln1';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
