@@ -273,6 +273,47 @@
     }).observe(pane, { childList: true, subtree: true });
   }
   [600, 1500, 3200, 6500].forEach(function (ms) { setTimeout(watchEn, ms); });
+
+  /* 地图上东亚其它政权的标签，主包只翻了一部分（同一个政权两种写法：三国・中国 / 三国・Korea），
+     英文下把剩下的几个汉字标签按表替换掉。只认整串精确匹配，不动别的文字。 */
+  var EN_LABEL = {
+    '東晋・中国': 'Eastern Jin · China',
+    '三国・中国': 'Three Kingdoms · China',
+    '三国・朝鮮': 'Three Kingdoms · Korea',
+    '清・中国': 'Qing · China',
+    '宋・中国': 'Song · China',
+    '明・中国': 'Ming · China',
+    '唐・中国': 'Tang · China'
+  };
+
+  function enLabels() {
+    var de = document.documentElement;
+    if ((de.getAttribute('data-locale') || '') !== 'en') return;
+    var svg = document.getElementById('atlas-svg');
+    if (!svg) return;
+    var w = document.createTreeWalker(svg, NodeFilter.SHOW_TEXT);
+    var hit = [];
+    while (w.nextNode()) {
+      var n = w.currentNode, t = (n.nodeValue || '').trim();
+      if (!t || !EN_LABEL[t]) continue;
+      hit.push([n, EN_LABEL[t]]);
+    }
+    for (var i = 0; i < hit.length; i++) hit[i][0].nodeValue = hit[i][1];
+  }
+
+  function watchLabels() {
+    enLabels();
+    var svg = document.getElementById('atlas-svg');
+    if (!svg || svg.__niLblWatched) return;
+    svg.__niLblWatched = 1;
+    var t = 0;
+    new MutationObserver(function () {
+      clearTimeout(t);
+      t = setTimeout(enLabels, 120);
+    }).observe(svg, { childList: true, subtree: true, characterData: true });
+  }
+  [800, 2000, 4000, 8000].forEach(function (ms) { setTimeout(watchLabels, ms); });
+
   try {
     document.addEventListener('click', function (ev) {
       var t2 = ev.target;
