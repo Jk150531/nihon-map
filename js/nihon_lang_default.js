@@ -13,18 +13,29 @@
     try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; }
   }
 
+  /* 本次导航「最初的」地址：应用启动时会把 lang 改写进地址栏，
+     所以 location.search 已经不是用户点进来时的那一个；
+     navigation timing 里的 name 才是原始 URL。 */
+  function initialUrl() {
+    try {
+      var n = performance.getEntriesByType('navigation')[0];
+      if (n && n.name) return n.name;
+    } catch (e) {}
+    return location.href;
+  }
+
   function pick() {
-    /* 优先级：手动选择 > 浏览器语言 > 地址参数
-       （应用每次启动都会把 lang 写回地址，所以参数不能压过浏览器语言，
-          否则中文浏览器会被上一轮写进去的 lang=en 钉住） */
+    /* 优先级：手动选择 > 地址参数 > 浏览器语言 > 其它落简体
+       地址参数优先：分享出去的 ?lang=ja / ?lang=zh 链接在任何浏览器里都要保持原语言；
+       地址里的 lang 也始终等于界面当前语言（下面 keepUrl 维持），刷新不会变味。 */
     var p = stored();
     if (p) return p;
+    var q = /[?&]lang=(ja|en|zh|zh-tw)/.exec(initialUrl());
+    if (q) return q[1];
     var n = (navigator.language || navigator.userLanguage || '').toLowerCase();
     if (n.indexOf('zh') === 0) return 'zh';
     if (n.indexOf('ja') === 0) return 'ja';
     if (n.indexOf('en') === 0) return 'en';
-    var q = /[?&]lang=(ja|en|zh|zh-tw)/.exec(location.search);
-    if (q) return q[1];
     return 'zh';                        /* 其它语言默认简体：站点面向中文读者 */
   }
 
@@ -44,13 +55,24 @@
   }
   prealign();
 
+  /* 收尾层：桌面重复阶段卡片 / 英文模式未译人物列表 / 日语残留简体字 */
+  (function () {
+    if (document.getElementById('nihon-polish-loader')) return;
+    var s = document.createElement('script');
+    s.id = 'nihon-polish-loader';
+    s.src = 'js/nihon_polish.js?v=po1';
+    s.async = false;
+    (document.head || document.documentElement).appendChild(s);
+  })();
+
   /* 日语层留下的固定文案，切中文后补正 */
   function patchText() {
     var map = {
       'lbl-locale': '简',
       'lbl-reset-camera': '复位视图',
       'lbl-toggle-pane': '史志',
-      'lbl-poem-quiz': '俳句 · 接句'
+      'lbl-poem-quiz': '俳句 · 接句',
+      'txt-bio-heading': '人物 · 略传'
     };
     for (var k in map) {
       var e = document.getElementById(k);
@@ -183,7 +205,16 @@
     window.addEventListener('click', onPick, true);
   } catch (e) { document.addEventListener('click', onPick, true); }
 
-  function boot() { tryApply(10); }
+  /* 应用自身在启动后还会把 lang 写回地址（它按 data-locale 的编码写，日语写成 en），
+     导致「?lang=ja 进来、刷新变英文」。界面已经落在目标语言时，把地址纠正回来。 */
+  function keepUrl() {
+    var de = document.documentElement;
+    var want = pick();
+    if ((de.getAttribute('data-locale') || '') === want) syncUrl(want);
+  }
+
+  function boot() { tryApply(10); [400, 1500, 3500].forEach(function (t) { setTimeout(keepUrl, t); }); }
+  try { window.addEventListener('pageshow', function () { setTimeout(keepUrl, 300); }); } catch (e) {}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   setTimeout(boot, 1800);
