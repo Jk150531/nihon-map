@@ -43,7 +43,7 @@
     if (l === 'ja') return off ? '年表をひらく' : '年表をしまう';
     if (l === 'en') return off ? 'Show timeline' : 'Hide timeline';
     if (l === 'zh-tw') return off ? '展開年表' : '收起年表';
-    return off ? '收起年表' : '展开年表';
+    return off ? '展开年表' : '收起年表';
   }
 
   var btn = null;
