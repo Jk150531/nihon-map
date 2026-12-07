@@ -47,6 +47,25 @@
     }
   }
 
+  /* 地址栏的 lang 要和实际界面一致，否则应用里按 URL 读语言的层会反手改回去 */
+  function syncUrl(code) {
+    try {
+      var u = new URL(location.href);
+      if (u.searchParams.get('lang') === code) return;
+      u.searchParams.set('lang', code);
+      history.replaceState(null, '', u.toString());
+    } catch (e) { /* 忽略 */ }
+  }
+
+  /* 中文残留（切回日/英时补正底部编年条） */
+  function patchBack(code) {
+    var c = document.getElementById('act-mobile-chronicle');
+    if (!c) return;
+    var t = c.textContent || '';
+    var want = code === 'en' ? 'Chronicle' : '編年';
+    if (t.indexOf('史志') === 0) c.textContent = t.replace(/史志[·・]?事件/, want);
+  }
+
   function toZhLocal() {
     try {
       if (typeof window.__NIHON_RESTORE_ZH__ === 'function') {
@@ -79,7 +98,7 @@
     var de = document.documentElement;
     var want = pick();
     var cur = de.getAttribute('data-locale') || '';
-    if (cur === want) return true;
+    if (cur === want) { syncUrl(want); return true; }
 
     var a = window.atlasApp;
     if (!a || typeof a.applyLocale !== 'function') return false;
@@ -91,7 +110,19 @@
       return toZhLocal();
     }
     if (typeof window.__NIHON_SETMODE__ === 'function') {
-      try { return window.__NIHON_SETMODE__(want) !== false; } catch (e) { return false; }
+      try {
+        if (window.__NIHON_SETMODE__(want) !== false) {
+          syncUrl(want);
+          patchBack(want);
+          [1200, 3000, 6000].forEach(function (ms) {
+            setTimeout(function () {
+              if (document.documentElement.getAttribute('data-locale') === want) patchBack(want);
+            }, ms);
+          });
+          return true;
+        }
+        return false;
+      } catch (e) { return false; }
     }
     return false;
   }
@@ -101,9 +132,11 @@
     if (n > 0) setTimeout(function () { tryApply(n - 1); }, 600);
   }
 
-  /* 用户手动点语言菜单时记下选择，下次直接按选择走 */
-  document.addEventListener('click', function (ev) {
-    var it = ev.target && ev.target.closest ? ev.target.closest('#locale-menu .locale-item') : null;
+  /* 用户手动点语言菜单时记下选择，下次直接按选择走
+     （用 pointerdown + click 双挂 window 捕获阶段：菜单若在 pointerup 里关闭/拦截，也能记到） */
+  function onPick(ev) {
+    var t = ev.target;
+    var it = t && t.closest ? t.closest('#locale-menu .locale-item') : null;
     if (!it) return;
     var code = it.getAttribute('data-lang') || it.getAttribute('data-locale') || '';
     if (!code) {
@@ -113,7 +146,11 @@
       else code = 'ja';
     }
     try { localStorage.setItem(KEY, code); } catch (e) { /* 忽略 */ }
-  }, true);
+  }
+  try {
+    window.addEventListener('pointerdown', onPick, true);
+    window.addEventListener('click', onPick, true);
+  } catch (e) { document.addEventListener('click', onPick, true); }
 
   function boot() { tryApply(10); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
