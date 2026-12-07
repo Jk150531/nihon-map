@@ -1,6 +1,6 @@
-/* 顶栏「俳句つなぎ」药丸补多语言：主包只认「俳句 · 接句」/「俳句つなぎ」，英文界面下会漏出日文。
+/* 顶栏「俳句つなぎ」药丸补多语言：主包只认「俳句 · 接句」，日文基底在英文/简中界面会漏出来。
    这段只在 ping 时刻改一次文案（没有 DOM 观察器），不会和主包的 250ms 写回打起来。
-   顺手兼作补丁加载器：年表标签排版那个小文件由这里装，index.html 不用动。 */
+   顺手兼作小补丁加载器：年表标签排版、图例计数这类单文件补丁都由这里装，index.html 不用动。 */
 (function () {
   'use strict';
   if (window.__NI_POEM_PILL__) return;
@@ -37,11 +37,21 @@
   else boot();
 })();
 
+/* 小补丁不各开一个 loader，统一由本文件注入；index.html 与 nihon_more.js 都不用改。 */
 (function () {
   if (document.getElementById('nihon-bands-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-bands-loader';
   s.src = 'js/nihon_bands.js?v=b2';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
+
+(function () {
+  if (document.getElementById('nihon-legend-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-legend-loader';
+  s.src = 'js/nihon_legend_polish.js?v=l1';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
