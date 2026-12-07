@@ -151,3 +151,23 @@ if (/[?&]diag=1/.test(location.search) && !document.getElementById('nihon-diag-l
   dg.async = false;
   (document.head || document.documentElement).appendChild(dg);
 }
+
+/* 政权面板补全层 */
+(function () {
+  if (document.getElementById('nihon-polity-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-polity-loader';
+  s.src = 'js/nihon_polity.js?v=p1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
+
+/* 地形栅格边缘羽化层（桌面去掉海面上的硬边色板） */
+(function () {
+  if (document.getElementById('nihon-edge-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-edge-loader';
+  s.src = 'js/nihon_edge.js?v=e1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
