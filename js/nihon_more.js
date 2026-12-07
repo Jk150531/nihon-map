@@ -182,3 +182,13 @@ if (/[?&]diag=1/.test(location.search) && !document.getElementById('nihon-diag-l
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
+
+/* 首访语言：按浏览器语言选界面语言，并记住手动选择 */
+(function () {
+  if (document.getElementById('nihon-langdef-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-langdef-loader';
+  s.src = 'js/nihon_lang_default.js?v=ld1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
