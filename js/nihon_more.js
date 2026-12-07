@@ -183,6 +183,72 @@ if (/[?&]diag=1/.test(location.search) && !document.getElementById('nihon-diag-l
   (document.head || document.documentElement).appendChild(s);
 })();
 
+/* 视口兜底：iOS Safari 视口尺寸迟到时的补一次 resize
+   现象：iPhone 首屏只画半屏（左半是底板/网格，右半是地形），桌面与安卓不复现。
+   原因方向：Safari 在首帧时 innerHeight/innerWidth 还没定稿（地址栏、安全区、
+   缩放回弹都会晚一两百毫秒），地图按「当时的视口」算了一次相机与图幅就不再管，
+   于是图幅只盖住半个屏幕。
+   做法：只在尺寸真的变化时补发 resize（不改变用户缩放，不调复位视图），
+   首屏多个时间点兜底，外加旋转与可视视口变化。 */
+(function () {
+  'use strict';
+  if (window.__NI_VIEWFIT__) return;
+  window.__NI_VIEWFIT__ = 1;
+
+  var lw = 0, lh = 0, hits = 0;
+
+  function svgEl() {
+    try {
+      return document.querySelector('#atlas-svg') || (document.querySelector('#camera-rig') && document.querySelector('#camera-rig').ownerSVGElement) ||
+        document.querySelector('svg#stage') || document.querySelector('#map svg') || document.querySelector('body > svg');
+    } catch (e) { return null; }
+  }
+
+  /* 只有真的「图幅没盖满视口」才补这一下：地址栏收起之类的正常变化交给应用自己处理 */
+  function underfilled() {
+    var s = svgEl();
+    if (!s) return true;                       /* 还画不出来，先按需要处理 */
+    var r = s.getBoundingClientRect();
+    var w = window.innerWidth || 1, h = window.innerHeight || 1;
+    return (r.width < w * 0.9) || (r.height < h * 0.9);
+  }
+
+  function shot() {
+    var w = 0, h = 0;
+    try { w = Math.round(window.innerWidth || 0); h = Math.round(window.innerHeight || 0); } catch (e) { return; }
+    if (!w || !h) return;
+    if (w === lw && h === lh) return;
+    var first = !lw;
+    lw = w; lh = h;
+    if (first) return;                 /* 第一次只是记录基准，不必惊动应用 */
+    if (hits >= 3) return;
+    if (!underfilled()) return;
+    hits++;
+    try { window.dispatchEvent(new Event('resize')); } catch (e) { /* 老浏览器忽略 */ }
+  }
+
+  window.__NI_VIEWFIT_HITS__ = function () { return hits; };
+
+  function vfBoot() {
+    shot();
+    [80, 260, 600, 1200, 2400].forEach(function (ms) { setTimeout(shot, ms); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vfBoot);
+  else vfBoot();
+
+  window.addEventListener('orientationchange', function () { setTimeout(shot, 260); });
+  window.addEventListener('pageshow', function () { setTimeout(shot, 60); });
+  if (window.visualViewport) {
+    try {
+      window.visualViewport.addEventListener('resize', function () {
+        /* 只认整体视口变化（键盘/捏合缩放引起的不算） */
+        if (Math.abs(window.visualViewport.width - window.innerWidth) > 1) return;
+        shot();
+      });
+    } catch (e) {}
+  }
+})();
+
 /* 语言切换原地生效 + 关闭隐形中国热区（避免误触跳站） */
 (function () {
   if (document.getElementById('nihon-localenav-loader')) return;

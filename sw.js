@@ -1,4 +1,4 @@
-const VER = 'v62';
+const VER = 'v63';
 const CORE = 'nihon-core-' + VER;
 const RUNTIME = 'nihon-rt-' + VER;
 const PRECACHE = [
@@ -8,7 +8,7 @@ const PRECACHE = [
   'css/tiktok_link.css?v=tt4',
   'js/n29_glue.js?v=n29h',
   'js/nihon_ports.js?v=p6',
-  'js/nihon_more.js?v=m5',
+  'js/nihon_more.js?v=m6',
   'js/nihon_lang_default.js?v=ld6',
   'js/nihon_locale_nav.js?v=ln3',
   'js/nihon_gest.js?v=g1',
