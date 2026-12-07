@@ -17,7 +17,7 @@
       '-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}',
     'html.ni-moving .province-boundary-casing{display:none!important;}',
     /* 手势期间把抗锯齿/字距算力降一档：整张 SVG 每帧全量重绘，AA 是 paint 的大头；
-       optimizeSpeed 关掉边缘平滑，手指在屏幕上时肉眼分辨不出，抬起 260~420ms 后自动恢复。 */
+       optimizeSpeed 关掉边缘平滑，手指在屏上时肉眼分辨不出，抬起 260~420ms 后自动恢复。 */
     'html.ni-moving #atlas-svg{shape-rendering:optimizeSpeed!important;text-rendering:optimizeSpeed!important;}'
   ].join('\n');
 
@@ -115,10 +115,18 @@
       if (pts.length > 12) pts.shift();
     }
 
+    /* 触摸时浏览器会连发两套事件：pointerdown 之后紧跟 touchstart。
+       所以 touchstart 只负责「有没有第二根手指」，不能重新决定 onMap，
+       否则刚由 pointerdown 立起来的 onMap 会被紧接着的 touchstart 抹成 false，
+       触摸端永远滑不起来（桌面鼠标只发 pointer 事件，所以看不出这个问题）。 */
     function start(e) {
+      if (e.touches) {
+        if (e.touches.length > 1) { multi = true; onMap = false; pts.length = 0; }
+        return;
+      }
+      if (multi || pts.length > 0) { multi = true; return; }   /* 第二根手指落下 */
       var tgt = e.target;
-      multi = !!(e.touches && e.touches.length > 1);
-      onMap = !!(!e.touches && tgt && tgt.closest && tgt.closest('#atlas-svg') && !tgt.closest(UI));
+      onMap = !!(tgt && tgt.closest && tgt.closest('#atlas-svg') && !tgt.closest(UI));
       pts.length = 0;
       if (onMap) sample(e.clientX, e.clientY);
     }
@@ -135,16 +143,24 @@
     }
 
     function end() {
-      var n = pts.length;
-      if (!onMap || multi || n < 3) { pts.length = 0; onMap = false; return; }
-      var last = pts[n - 1], first = pts[Math.max(0, n - 5)];
+      var n = pts.length, ok = onMap && !multi && n >= 3;
+      if (!ok) { pts.length = 0; onMap = false; multi = false; return; }
+      /* 用「最后 120ms 窗口」而不是固定取第 n-5 个点测速：
+         触摸事件的派发间隔很不均匀（慢设备上两帧能隔 60~100ms），固定点数会把
+         很早以前的采样算进速度里，把一次快甩算成慢拖，松手就不滑了。 */
+      multi = false;
+      var last = pts[n - 1], first = pts[0];
+      for (var i = n - 1; i >= 0; i--) {
+        if (last.t - pts[i].t <= 120) first = pts[i];
+        else break;
+      }
       pts.length = 0;
       onMap = false;
       var dt = last.t - first.t;
-      if (dt < 30 || dt > 400) return;
+      if (dt < 16 || dt > 400) return;
       var vx = (last.x - first.x) / dt, vy = (last.y - first.y) / dt;   /* px / ms */
       var sp = Math.sqrt(vx * vx + vy * vy);
-      if (sp < 0.22) return;
+      if (sp < 0.15) return;
       if (sp > 3) { vx = vx / sp * 3; vy = vy / sp * 3; }
       setTimeout(function () {
         var app = window.atlasApp, svg = document.getElementById('atlas-svg');
@@ -166,9 +182,10 @@
     document.addEventListener('pointermove', move, P);
     document.addEventListener('touchmove', move, P);
     document.addEventListener('pointerup', end, P);
-    document.addEventListener('pointercancel', function () { pts.length = 0; onMap = false; }, P);
     document.addEventListener('touchend', end, P);
-    document.addEventListener('touchcancel', function () { pts.length = 0; onMap = false; }, P);
+    function abort() { pts.length = 0; onMap = false; multi = false; }
+    document.addEventListener('pointercancel', abort, P);
+    document.addEventListener('touchcancel', abort, P);
   })();
 
   /* 全屏看图（手机上年表收放）：交互层的另一个子模块，同层加载 */
