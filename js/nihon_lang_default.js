@@ -350,14 +350,16 @@
     a.formatEraLabel = fn;
     return true;
   }
+  /* 主包在 applyLocale / 切语言时会重装自己的 formatEraLabel，把上面的包装冲掉；
+     这里留一个极轻的守卫（只比函数引用，不做任何分配），确保换语言后仍是真名。 */
   (function () {
-    var iv = 0, n = 0;
-    iv = setInterval(function () {
-      n++;
-      var ok = wrapEra();
-      if ((ok && n > 6) || n > 60) clearInterval(iv);
-    }, 500);
-    wrapEra();
+    function guard() {
+      var a = window.atlasApp;
+      if (a && typeof a.formatEraLabel === 'function' && !a.formatEraLabel.__niEraEn) wrapEra();
+    }
+    setInterval(guard, 1200);
+    [300, 900, 2000, 4000].forEach(function (ms) { setTimeout(guard, ms); });
+    guard();
   })();
 
   var EN_LABEL = {
