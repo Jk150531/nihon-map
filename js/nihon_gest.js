@@ -96,4 +96,14 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) end(); });
 
   window.__niMoving = function () { return on; };
+
+  /* 全屏看图（手机上年表收放）：交互层的另一个子模块，同层加载 */
+  (function () {
+    if (document.getElementById('nihon-fullmap-loader')) return;
+    var f = document.createElement('script');
+    f.id = 'nihon-fullmap-loader';
+    f.src = 'js/nihon_fullmap.js?v=f1';
+    f.async = false;
+    (document.head || document.documentElement).appendChild(f);
+  })();
 })();

@@ -1,4 +1,4 @@
-const VER = 'v67';
+const VER = 'v68';
 const CORE = 'nihon-core-' + VER;
 const RUNTIME = 'nihon-rt-' + VER;
 const PRECACHE = [
@@ -12,8 +12,9 @@ const PRECACHE = [
   'js/nihon_lang_default.js?v=ld6',
   'js/nihon_polish.js?v=po3',
   'js/nihon_locale_nav.js?v=ln3',
-  'js/nihon_gest.js?v=g3',
+  'js/nihon_gest.js?v=g4',
   'js/nihon_load.js?v=l3',
+  'js/nihon_fullmap.js?v=f1',
   'js/nihon_diag.js?v=d1',
   'js/nihon_polity.js?v=p1',
   'js/nihon_brand.js?v=bd1',
