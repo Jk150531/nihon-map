@@ -5,6 +5,7 @@
       该列表的数据只有中文原文，英文界面里整屏中文比一句说明更糟；英文读者看右侧事件列即可。
       标题与「另有 N 名」计数同步换成英文，换年份后由 keepBio() 持续复核。
    3) 日语模式把残留的简体「岁」改成「歳」（数据里「壹与十三岁立为女王」）。
+   4) 启动看门狗：主包没跑起来时自动重试一次，并顺手清掉地址里的重试参数。
 */
 (function () {
   'use strict';
@@ -165,6 +166,52 @@
       if (tries < 2) { tries++; setTimeout(function () { ping(); }, 700); }
     }, 220);
   }
+
+  /* ---- 4. 启动看门狗 ---- */
+  /* 主包偶发没跑起来（弱网、解码失败、iOS 挂起），页面会一直停在日语骨架 +
+     空白地图的「半屏」状态，语言也永远不落地。5.5s / 11s 各查一次：
+     应用对象不存在就带 ni_retry 参数整页重试一次（同一会话 60s 内只重试一次，
+     弱网里不至于来回刷）；应用在、只是语言没落定就再对齐一遍并唤醒一次视口。 */
+  function watchdog() {
+    var de = document.documentElement;
+    var a = window.atlasApp;
+    var hasApp = !!(a && typeof a.applyLocale === 'function');
+    var hasLoc = !!de.getAttribute('data-locale');
+
+    if (hasApp && hasLoc) {
+      /* 上次的重试参数用完摘掉，别留在地址栏里被复制分享 */
+      try {
+        if (/[?&]ni_retry=/.test(location.search)) {
+          var u0 = new URL(location.href);
+          u0.searchParams.delete('ni_retry');
+          history.replaceState(history.state || null, '', u0.toString());
+        }
+      } catch (e) { /* 忽略 */ }
+      return;
+    }
+
+    if (!hasApp) {
+      var KEY2 = 'ni-boot-retry-at', last = 0;
+      try { last = Number(sessionStorage.getItem(KEY2) || 0) || 0; } catch (e) { last = 0; }
+      if (Date.now() - last < 60000) return;             /* 刚重试过：不再刷 */
+      try { sessionStorage.setItem(KEY2, String(Date.now())); } catch (e) {}
+      try {
+        var u = new URL(location.href);
+        u.searchParams.set('ni_retry', '1');
+        location.replace(u.toString());
+      } catch (e) { /* 忽略 */ }
+      return;
+    }
+
+    /* 应用在、语言没落定：按地址里的 lang 再对齐一次，再唤醒一帧视口 */
+    try {
+      var w = locale() || 'zh';
+      if (typeof a.applyLocale === 'function') a.applyLocale(w);
+    } catch (e) { /* 忽略 */ }
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  }
+  setTimeout(watchdog, 5500);
+  setTimeout(watchdog, 11000);
 
   function boot() {
     ping();
