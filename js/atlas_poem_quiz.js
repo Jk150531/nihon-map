@@ -45,16 +45,25 @@
       var quote = norm(it.quote || it.subZh || '');
       if (!quote) continue;
       var parts = splitClauses(quote);
-      for (var k = 0; k + 1 < parts.length; k++) {
-        var up = parts[k];
-        var down = parts[k + 1];
+      if (parts.length < 2) continue;
+
+      /* 一句一题：上句 = 除末句以外的全部，下句 = 末句。
+         以前是相邻两句各成一题，会从「春の雪　降るやうに花の　散りぬるを」里
+         拎出中间那句当上句，开头被吃掉、和「上句（五・七）」的标注也对不上。 */
+      var down = parts[parts.length - 1];
+      var ups = [parts.slice(0, parts.length - 1).join('　')];
+      if (parts.length > 2) ups.push(parts[parts.length - 2]);   /* 上句拼太长就退回紧邻那句 */
+
+      for (var u = 0; u < ups.length; u++) {
+        var up = ups[u];
         if (up.length < 3 || down.length < 3) continue;
-        if (up.length > 22 || down.length > 22) continue;
+        if (up.length > 24 || down.length > 22) continue;
         if (/^(.)\1+$/.test(up) || /^(.)\1+$/.test(down)) continue;
         var key = up + '|' + down;
         if (seen[key]) continue;
         seen[key] = 1;
         out.push({ up: up, down: down, src: src });
+        break;
       }
     }
     PAIRS = out;
