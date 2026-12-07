@@ -18,7 +18,7 @@
   var CN_BASE = 'https://jiangshan-map-epp.pages.dev/';
   var ALLOW_OPEN = ['jk150531.github.io', 'www.tiktok.com', 'tiktok.com', 'github.com', 'jiangshan-map-epp.pages.dev'];
 
-  /* ---------- 1. 跨站 window.open 只放行白名单 ---------- */
+  /* ---------- 1. 跳站 window.open 只放行白名单 ---------- */
   var rawOpen = window.open;
   if (typeof rawOpen === 'function') {
     window.open = function (u) {
@@ -117,6 +117,12 @@
       if (!el) continue;
       var tx = (el.textContent || '').trim();
       if (KANA.test(tx) || ZH_FIX[i][2].indexOf(tx) >= 0) el.textContent = ZH_FIX[i][1];
+    }
+    /* 底部那颗「編年 (10) ▲」是另一个按钮，保留计数只换标题 */
+    var ch = document.getElementById('act-mobile-chronicle');
+    if (ch) {
+      var ct = (ch.textContent || '');
+      if (/編年|编年/.test(ct)) ch.textContent = ct.replace(/^\s*(編年|编年)/, '史志·事件');
     }
   }
 
