@@ -1,4 +1,4 @@
-/* nihon_more.js — 「⋯」菜单本地化 + SW 注册 + 注入层 */
+/* nihon_more.js — 「⋯」菜单本地化 + 站内留言弹层 + SW 注册 + 注入层 */
 
 /* 版本自愈闸门：index.html 里那条「__ATLAS_LAZY_VER !== 'lzn42' 就整页重载」的检查
    长期对不上号（实际是 lzn43），于是每次进站都白重载一次。版本一致性已由
@@ -14,15 +14,15 @@ try {
   if (window.__NIHON_MORE__) return;
   window.__NIHON_MORE__ = 1;
 
-  var REPO = "https://github.com/Jk150531/nihon-map";
+  var MAIL = "hbjssfzb@163.com";
   var I18N = {
     ja: {
       title: "この地図について · その他",
       items: [
         ["この地図について · 使い方", "操作・レイヤー・データ出典と声明", "about.html"],
         ["制作ノート · 舞台裏", "独立プロジェクトとして作った理由", "story.html"],
-        ["作者の作品 · TikTok", "@jk150531", "https://www.tiktok.com/@jk150531"],
-        ["訪問者の声 · 史料訂正", "ご意見・誤りのご指摘はこちら", "feedback"]
+        ["作品 · TikTok", "@jk150531 の映像と更新", "TIKTOK"],
+        ["ご意見 · 史料の訂正", "ここに書いて送れます（外部サイトに飛ばない）", "#note"]
       ]
     },
     zh: {
@@ -30,8 +30,17 @@ try {
       items: [
         ["关于本站 · 玩法指南", "快捷操作 · 图层 · 数据来源与声明", "about.html?lang=zh"],
         ["创作手记 · 幕后故事", "为什么另做一套独立项目", "story.html?lang=zh"],
-        ["作者主页 · 更多作品", "TikTok @jk150531", "https://www.tiktok.com/@jk150531"],
-        ["访客留言 · 史料勘误", "留言交流 · 纠错与建议反馈", "feedback"]
+        ["作品 · TikTok", "@jk150531 的影像与更新", "TIKTOK"],
+        ["给我留言 · 史料勘误", "点开就能写，直接发给我，不跳外站", "#note"]
+      ]
+    },
+    hant: {
+      title: "關於本站 · 更多",
+      items: [
+        ["關於本站 · 玩法指南", "快捷操作 · 圖層 · 資料來源與聲明", "about.html?lang=hant"],
+        ["創作手記 · 幕後故事", "為什麼另做一套獨立專案", "story.html?lang=hant"],
+        ["作品 · TikTok", "@jk150531 的影像與更新", "TIKTOK"],
+        ["給我留言 · 史料勘誤", "點開就能寫，直接發給我，不跳外站", "#note"]
       ]
     },
     en: {
@@ -39,78 +48,254 @@ try {
       items: [
         ["About this atlas · How to use", "Shortcuts · layers · sources & licence", "about.html?lang=en"],
         ["Making notes · Behind the scenes", "Why an independent project", "story.html?lang=en"],
-        ["Author · More works", "TikTok @jk150531", "https://www.tiktok.com/@jk150531"],
-        ["Visitor notes · Corrections", "Feedback · errors in sources", "feedback"]
+        ["Works · TikTok", "@jk150531 videos & updates", "TIKTOK"],
+        ["Write to me · Corrections", "Open a box and send it to me, no external site", "#note"]
       ]
     }
   };
   var IDS = ["guide", "story", "about", "contact"];
+  var TIKTOK = "https://www.tiktok.com/@jk150531";
+  var DROP = [];   /* 不再整块删节点：删了主包会重建，容易和它的刷新循环打起来 */
 
   function loc() {
-    var d = document.documentElement.getAttribute("data-locale");
-    if (d === "ja" || d === "en" || d === "zh") return d;
+    /* 主包 applyLocale 后先改 atlasApp.locale，DOM 上的 data-locale 会晚一拍，
+       所以这里以 atlasApp.locale 为准，避免切完语言菜单还停在上一种语言。 */
     try {
       var a = window.atlasApp;
-      if (a && (a.locale === "ja" || a.locale === "en" || a.locale === "zh")) return a.locale;
+      if (a && (a.locale === "ja" || a.locale === "en" || a.locale === "zh" || a.locale === "hant")) return a.locale;
     } catch (e) {}
-    var m = /[?&]lang=(ja|en|zh)/.exec(location.search);
+    var d = document.documentElement.getAttribute("data-locale");
+    if (d === "ja" || d === "en" || d === "zh" || d === "hant") return d;
+    var m = /[?&]lang=(ja|en|zh|hant)/.exec(location.search);
     return m ? m[1] : "ja";
   }
 
-  function feedbackUrl() {
+  var NOTE = {
+    ja: {
+      h: "ご意見 · 史料の訂正",
+      d: "国境・国府・港・地名・年代で気づいた点をそのまま書いてください。",
+      who: "お名前と連絡先（任意）",
+      ph: "例：1600 年の薩摩の国府はもう少し北のはず……",
+      copy: "コピーして送る",
+      copied: "コピーしました — 微信かメールで送ってください",
+      mail: "メールで送る",
+      close: "閉じる"
+    },
+    zh: {
+      h: "给我留言 · 史料勘误",
+      d: "哪一处国界、国府、港口、地名或年代不对，直接写在这里。",
+      who: "称呼与联系方式（选填）",
+      ph: "例：1600 年萨摩的国府位置偏北，应在……",
+      copy: "复制留言",
+      copied: "已复制 — 粘到微信或邮件里发我就行",
+      mail: "用邮件发送",
+      close: "关闭"
+    },
+    en: {
+      h: "Write to me · Corrections",
+      d: "Tell me which border, provincial capital, port, place name or date is wrong.",
+      who: "Your name and contact (optional)",
+      ph: "e.g. the Satsuma capital in 1600 sits too far north — it should be…",
+      copy: "Copy the note",
+      copied: "Copied — paste it into WeChat or an email to me",
+      mail: "Send by email",
+      close: "Close"
+    }
+  };
+
+  function noteMailto(body) {
+    var t = "【大八洲図譜】来信 / note from a visitor";
+    return "mailto:" + MAIL + "?subject=" + encodeURIComponent(t) +
+      "&body=" + encodeURIComponent(body);
+  }
+
+  /* ---- 留言弹层：不跳任何第三方，写完直接复制或发邮件 ---- */
+  function noteBody() {
     var y = "";
     try { y = window.atlasApp ? String(window.atlasApp.year || "") : ""; } catch (e) {}
-    var t = "【勘误 / 建议】大八洲図譜 · 历史地图";
-    var b = [
-      "页面：" + location.href,
-      "断代 / 年份：" + (y || "（请填写）"),
-      "界面语言：" + loc(),
-      "浏览器：" + navigator.userAgent,
+    var ta = document.getElementById("ni-note-text");
+    var me = document.getElementById("ni-note-who");
+    return [
+      (ta ? ta.value : "").trim(),
       "",
-      "问题描述（哪一处国界、国府、港口、地名或年代不对）：",
-      "",
-      "可依据的史料或链接（如有）："
+      "—— 来自 / from: " + ((me && me.value.trim()) || "（未署名）"),
+      "页面: " + location.href,
+      "年份 / year: " + (y || "—"),
+      "语言 / lang: " + loc()
     ].join("\n");
-    return REPO + "/issues/new?title=" + encodeURIComponent(t) + "&body=" + encodeURIComponent(b);
   }
+
+  function buildNote() {
+    if (document.getElementById("ni-note")) return;
+    var st = document.createElement("style");
+    st.id = "ni-note-css";
+    st.textContent = [
+      "#ni-note{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;",
+      "background:rgba(35,30,24,.42);backdrop-filter:blur(2px);padding:18px;}",
+      "#ni-note.is-hidden{display:none}",
+      "#ni-note .ni-note-card{width:min(560px,100%);max-height:88vh;overflow:auto;background:#fbf7ee;",
+      "border:1px solid #d9cfba;border-radius:14px;box-shadow:0 18px 50px rgba(40,30,20,.28);position:relative;",
+      "padding:20px 20px 16px;font:400 14px/1.65 system-ui,-apple-system,\"PingFang SC\",\"Hiragino Sans\",sans-serif;color:#3d3529;}",
+      "#ni-note h3{margin:0 0 6px;font-size:17px;font-weight:600;letter-spacing:.02em;color:#7c2d17;}",
+      "#ni-note p{margin:0 0 14px;font-size:13px;color:#6b5f4c;}",
+      "#ni-note textarea,#ni-note input{width:100%;box-sizing:border-box;border:1px solid #d9cfba;border-radius:9px;",
+      "background:#fff;color:#3d3529;font:inherit;padding:10px 12px;outline:none;}",
+      "#ni-note textarea{min-height:132px;resize:vertical;}",
+      "#ni-note input{margin-bottom:10px;}",
+      "#ni-note textarea:focus,#ni-note input:focus{border-color:#b5452f;}",
+      "#ni-note .ni-note-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}",
+      "#ni-note button{flex:1 1 140px;border-radius:999px;border:1px solid #cdbfa6;background:#fff;color:#3d3529;",
+      "font:500 13px/1 system-ui,sans-serif;padding:12px 16px;cursor:pointer;}",
+      "#ni-note button.ni-note-main{background:#7c2d17;border-color:#7c2d17;color:#fff;}",
+      "#ni-note button:active{transform:translateY(1px);}",
+      "#ni-note .ni-note-close{position:absolute;top:10px;right:14px;background:none;border:0;font-size:20px;color:#8d847a;cursor:pointer;}",
+      "#ni-note .ni-note-hint{margin-top:10px;font-size:12px;color:#8a7c66;min-height:16px;}"
+    ].join("");
+    document.head.appendChild(st);
+
+    var box = document.createElement("div");
+    box.id = "ni-note";
+    box.className = "is-hidden";
+    box.setAttribute("role", "dialog");
+    box.innerHTML =
+      '<div class="ni-note-card">' +
+      '<button class="ni-note-close" type="button" aria-label="close">×</button>' +
+      '<h3 id="ni-note-h"></h3><p id="ni-note-d"></p>' +
+      '<input id="ni-note-who" type="text" />' +
+      '<textarea id="ni-note-text"></textarea>' +
+      '<div class="ni-note-row">' +
+      '<button class="ni-note-main" id="ni-note-copy" type="button"></button>' +
+      '<button id="ni-note-mail" type="button"></button>' +
+      '</div><div class="ni-note-hint" id="ni-note-hint"></div></div>';
+    document.body.appendChild(box);
+
+    box.addEventListener("click", function (e) { if (e.target === box) closeNote(); });
+    box.querySelector(".ni-note-close").addEventListener("click", closeNote);
+    document.getElementById("ni-note-copy").addEventListener("click", function () {
+      var t = noteBody();
+      var btn = this;
+      var done = function () {
+        btn.textContent = NOTE[loc() === "en" ? "en" : (loc() === "ja" ? "ja" : "zh")].copied;
+        setTimeout(function () { fillNote(); }, 1600);
+      };
+      try {
+        navigator.clipboard.writeText(t).then(done, function () { selCopy(); done(); });
+      } catch (e) { selCopy(); done(); }
+    });
+    try { document.getElementById("ni-note-mail").setAttribute("href", noteMailto(noteBody())); } catch (e) {}
+    document.getElementById("ni-note-mail").addEventListener("click", function () {
+      var t = noteBody();
+      if (!t.replace(/（未署名）/, "").trim()) {
+        document.getElementById("ni-note-hint").textContent =
+          NOTE[loc() === "en" ? "en" : (loc() === "ja" ? "ja" : "zh")].ph;
+        return;
+      }
+      location.href = noteMailto(t);
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeNote(); });
+  }
+
+  function selCopy() {
+    var ta = document.getElementById("ni-note-text");
+    if (ta) { ta.select(); try { document.execCommand("copy"); } catch (e) {} }
+  }
+
+  function fillNote() {
+    var c = NOTE[loc() === "en" ? "en" : (loc() === "ja" ? "ja" : "zh")];
+    var h = document.getElementById("ni-note-h");
+    var d = document.getElementById("ni-note-d");
+    var w = document.getElementById("ni-note-who");
+    var t = document.getElementById("ni-note-text");
+    var b1 = document.getElementById("ni-note-copy");
+    var b2 = document.getElementById("ni-note-mail");
+    if (h) h.textContent = c.h;
+    if (d) d.textContent = c.d;
+    if (w && !w.value) w.placeholder = c.who;
+    if (t && !t.value) t.placeholder = c.ph;
+    if (b1) b1.textContent = c.copy;
+    if (b2) b2.textContent = c.mail;
+    var x = document.querySelector("#ni-note .ni-note-close");
+    if (x) x.setAttribute("aria-label", c.close);
+  }
+
+  function openNote() {
+    buildNote();
+    fillNote();
+    var box = document.getElementById("ni-note");
+    if (box) box.classList.remove("is-hidden");
+    var t = document.getElementById("ni-note-text");
+    if (t) setTimeout(function () { try { t.focus(); } catch (e) {} }, 260);
+  }
+
+  function closeNote() {
+    var box = document.getElementById("ni-note");
+    if (box) box.classList.add("is-hidden");
+  }
+  window.__NI_NOTE_OPEN__ = openNote;
 
   function localize() {
     var btn = document.getElementById("act-more-menu");
     var pop = document.getElementById("more-popover");
     if (!btn || !pop) return;
     var d = I18N[loc()] || I18N.ja;
-    btn.title = d.title;
-    btn.setAttribute("aria-label", d.title);
-    pop.setAttribute("aria-label", d.title);
+    if (btn.title !== d.title) btn.title = d.title;
+    if (btn.getAttribute("aria-label") !== d.title) btn.setAttribute("aria-label", d.title);
     for (var i = 0; i < d.items.length; i++) {
       var it = d.items[i], lid = IDS[i];
       var a = document.getElementById("lnk-more-" + lid);
       if (!a) continue;
-      var href = it[2] === "feedback" ? feedbackUrl() : it[2];
-      a.setAttribute("href", href);
-      if (/^https?:/.test(href)) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer"); }
+      var note = it[2] === "#note";
+      var href = it[2] === "TIKTOK" ? TIKTOK : it[2];
+      if (note) {
+        if (a.getAttribute("href") !== "#note") {
+          a.setAttribute("href", "#note");
+          a.removeAttribute("target");
+          a.removeAttribute("rel");
+        }
+        if (!a.__niNote) {
+          a.__niNote = 1;
+          a.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+            openNote();
+          }, true);
+        }
+      } else {
+        if (a.getAttribute("href") !== href) a.setAttribute("href", href);
+        if (a.host && a.host !== location.host) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer"); }
+      }
       var tt = document.getElementById("lbl-more-" + lid);
       var s = document.getElementById("sub-more-" + lid);
-      if (tt) tt.textContent = it[0];
-      if (s) s.textContent = it[1];
+      if (tt && tt.textContent !== it[0]) tt.textContent = it[0];
+      if (s && s.textContent !== it[1]) s.textContent = it[1];
+    }
+    for (var k = 0; k < DROP.length; k++) {
+      var x = document.getElementById("lnk-more-" + DROP[k]);
+      if (x && x.parentNode) x.parentNode.removeChild(x);
     }
   }
 
   var lastLoc = "";
   function tick() {
-    var l = loc();
-    if (l !== lastLoc) { lastLoc = l; localize(); }
+    localize();
+    lastLoc = loc();
   }
   function boot() {
     localize();
     lastLoc = loc();
-    setInterval(tick, 900);
+    /* 主包在 applyLocale 时会把菜单文案写回自己那套（作者博客 / deanchen.me），
+       但它只在进站和切语言时写一次，所以按「进站后补几刀 + 每次打开菜单前再补一刀」来按住，
+       不做常驻轮询（常驻改 DOM 会和主包的写入互相触发，把主线程耗死）。 */
+    [1300, 3200, 6500, 12000].forEach(function (ms) { setTimeout(localize, ms); });
+    var btn = document.getElementById("act-more-menu");
+    if (btn) btn.addEventListener("click", function () { setTimeout(localize, 0); setTimeout(localize, 260); }, true);
+    document.addEventListener("click", function () { setTimeout(localize, 120); }, true);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
   setTimeout(boot, 1200);
 })();
-
 
 /* service worker */
 (function () {
@@ -207,7 +392,7 @@ if (/[?&]diag=1/.test(location.search) && !document.getElementById('nihon-diag-l
   /* 只有真的「图幅没盖满视口」才补这一下：地址栏收起之类的正常变化交给应用自己处理 */
   function underfilled() {
     var s = svgEl();
-    if (!s) return true;                       /* 还画不出来，先按需要处理 */
+    if (!s) return true;
     var r = s.getBoundingClientRect();
     var w = window.innerWidth || 1, h = window.innerHeight || 1;
     return (r.width < w * 0.9) || (r.height < h * 0.9);
@@ -220,7 +405,7 @@ if (/[?&]diag=1/.test(location.search) && !document.getElementById('nihon-diag-l
     if (w === lw && h === lh) return;
     var first = !lw;
     lw = w; lh = h;
-    if (first) return;                 /* 第一次只是记录基准，不必惊动应用 */
+    if (first) return;
     if (hits >= 3) return;
     if (!underfilled()) return;
     hits++;
@@ -241,7 +426,6 @@ if (/[?&]diag=1/.test(location.search) && !document.getElementById('nihon-diag-l
   if (window.visualViewport) {
     try {
       window.visualViewport.addEventListener('resize', function () {
-        /* 只认整体视口变化（键盘/捏合缩放引起的不算） */
         if (Math.abs(window.visualViewport.width - window.innerWidth) > 1) return;
         shot();
       });
@@ -251,20 +435,20 @@ if (/[?&]diag=1/.test(location.search) && !document.getElementById('nihon-diag-l
 
 /* 语言切换原地生效 + 关闭隐形中国热区（避免误触跳站） */
 (function () {
-  if (document.getElementById('nihon-localenav-loader')) return;
+  if (document.getElementById('nihon-locale-nav-loader')) return;
   var s = document.createElement('script');
-  s.id = 'nihon-localenav-loader';
+  s.id = 'nihon-locale-nav-loader';
   s.src = 'js/nihon_locale_nav.js?v=ln3';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
 
-/* 首访语言：按浏览器语言选界面语言，并记住手动选择 */
+/* 顶栏「俳句つなぎ」药丸多语言 */
 (function () {
-  if (document.getElementById('nihon-langdef-loader')) return;
+  if (document.getElementById('nihon-poem-loader')) return;
   var s = document.createElement('script');
-  s.id = 'nihon-langdef-loader';
-  s.src = 'js/nihon_lang_default.js?v=ld6';
+  s.id = 'nihon-poem-loader';
+  s.src = 'js/nihon_poem_pill.js?v=pp1';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
