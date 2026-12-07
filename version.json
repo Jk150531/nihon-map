@@ -1,1 +1,1 @@
-{"note":"晕渲改 HTML <img> 图层（SVG 大 image 在 iPhone 上只画半屏）；?svg=1 可回到旧做法（nihon54）","build":"nihon54"}
+{"note":"桌面露出底色接缝修复：底板收缩只在窄屏执行并每次盖满视野；HTML 晕渲层同样只在窄屏启用（nihon55）","build":"nihon55"}
