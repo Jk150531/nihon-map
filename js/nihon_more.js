@@ -129,7 +129,7 @@ try {
   if (document.getElementById('nihon-perf-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-perf-loader';
-  s.src = 'js/nihon_gest.js?v=g1';
+  s.src = 'js/nihon_gest.js?v=g2';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
@@ -254,7 +254,7 @@ if (/[?&]diag=1/.test(location.search) && !document.getElementById('nihon-diag-l
   if (document.getElementById('nihon-localenav-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-localenav-loader';
-  s.src = 'js/nihon_locale_nav.js?v=ln1';
+  s.src = 'js/nihon_locale_nav.js?v=ln3';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
