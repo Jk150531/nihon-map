@@ -1,0 +1,122 @@
+/* 首访语言：按浏览器语言决定界面语言，并记住用户手动选择
+ * 旧逻辑 wantLang() 默认 ja：中文用户第一次进来永远看到日文界面。
+ * 本层在应用启动后自检一次，必要时原地切语言（不整页跳转）。
+ */
+(function () {
+  'use strict';
+  if (window.__NI_LANG_DEFAULT__) return;
+  window.__NI_LANG_DEFAULT__ = 1;
+
+  var KEY = 'ni-lang-pref';
+
+  function stored() {
+    try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; }
+  }
+
+  function pick() {
+    /* 优先级：手动选择 > 浏览器语言 > 地址参数
+       （应用每次启动都会把 lang 写回地址，所以参数不能压过浏览器语言，
+          否则中文浏览器会被上一轮写进去的 lang=en 钉住） */
+    var p = stored();
+    if (p) return p;
+    var n = (navigator.language || navigator.userLanguage || '').toLowerCase();
+    if (n.indexOf('zh') === 0) return 'zh';
+    if (n.indexOf('ja') === 0) return 'ja';
+    if (n.indexOf('en') === 0) return 'en';
+    var q = /[?&]lang=(ja|en|zh|zh-tw)/.exec(location.search);
+    if (q) return q[1];
+    return 'zh';                        /* 其它语言默认简体：站点面向中文读者 */
+  }
+
+  /* 日语层留下的固定文案，切中文后补正 */
+  function patchText() {
+    var map = {
+      'lbl-locale': '简',
+      'lbl-reset-camera': '复位视图',
+      'lbl-toggle-pane': '史志',
+      'lbl-poem-quiz': '俳句 · 接句'
+    };
+    for (var k in map) {
+      var e = document.getElementById(k);
+      if (e && e.textContent.trim() !== map[k]) e.textContent = map[k];
+    }
+    var c = document.getElementById('act-mobile-chronicle');
+    if (c) {
+      var t = c.textContent || '';
+      if (t.indexOf('編年') === 0) c.textContent = t.replace('編年', '史志·事件');
+    }
+  }
+
+  function toZhLocal() {
+    try {
+      if (typeof window.__NIHON_RESTORE_ZH__ === 'function') {
+        try { window.__NIHON_RESTORE_ZH__(); } catch (e1) { /* 忽略 */ }
+      }
+      var a = window.atlasApp;
+      if (a) {
+        try { a.locale = 'zh'; } catch (e2) { /* 忽略 */ }
+        if (typeof a.applyLocale === 'function') a.applyLocale('zh');
+      }
+      var de = document.documentElement;
+      de.setAttribute('data-locale', 'zh');
+      de.lang = 'zh-CN';
+      patchText();
+      try {
+        var u = new URL(location.href);
+        u.searchParams.set('lang', 'zh');
+        history.replaceState(null, '', u.toString());
+      } catch (e3) { /* 忽略 */ }
+      [1200, 3000, 6000].forEach(function (ms) {
+        setTimeout(function () {
+          if (document.documentElement.getAttribute('data-locale') === 'zh') patchText();
+        }, ms);
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function apply() {
+    var de = document.documentElement;
+    var want = pick();
+    var cur = de.getAttribute('data-locale') || '';
+    if (cur === want) return true;
+
+    var a = window.atlasApp;
+    if (!a || typeof a.applyLocale !== 'function') return false;
+
+    if (want === 'zh') {
+      if (typeof window.__NI_TO_ZH__ === 'function') {
+        try { if (window.__NI_TO_ZH__() !== false) return true; } catch (e) { /* 走本地实现 */ }
+      }
+      return toZhLocal();
+    }
+    if (typeof window.__NIHON_SETMODE__ === 'function') {
+      try { return window.__NIHON_SETMODE__(want) !== false; } catch (e) { return false; }
+    }
+    return false;
+  }
+
+  function tryApply(n) {
+    if (apply()) return;
+    if (n > 0) setTimeout(function () { tryApply(n - 1); }, 600);
+  }
+
+  /* 用户手动点语言菜单时记下选择，下次直接按选择走 */
+  document.addEventListener('click', function (ev) {
+    var it = ev.target && ev.target.closest ? ev.target.closest('#locale-menu .locale-item') : null;
+    if (!it) return;
+    var code = it.getAttribute('data-lang') || it.getAttribute('data-locale') || '';
+    if (!code) {
+      var tx = (it.textContent || '').trim();
+      if (tx.indexOf('简') >= 0) code = 'zh';
+      else if (tx.toUpperCase().indexOf('EN') >= 0) code = 'en';
+      else code = 'ja';
+    }
+    try { localStorage.setItem(KEY, code); } catch (e) { /* 忽略 */ }
+  }, true);
+
+  function boot() { tryApply(10); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  setTimeout(boot, 1800);
+})();
