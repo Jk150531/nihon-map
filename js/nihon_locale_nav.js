@@ -5,7 +5,7 @@
  *    现在改为原地换语言：只重绘 DOM，历史记录用 replaceState 更新，页面不发生任何导航。
  * 2) 地图上原本有一块覆盖中国大陆的热区，点一下就 window.open 到参考站；
  *    它没有可见边界，浮层菜单压在上面时误触就会「点个按钮蹦到别的站」。
- *    这里把它彻底关掉，改为「⋯ → 中国历史地图」里的一条显式菜单项。
+ *    这里把它彻底关掉，菜单里也不再出现这条外链。
  * 3) 顺手修 canonical / og:url（原先是参考站地址），避免被当成转载页。
  */
 (function () {
@@ -15,10 +15,9 @@
 
   var SELF_HOST = location.host;
   var CANON = 'https://jk150531.github.io/nihon-map/';
-  var CN_BASE = 'https://jiangshan-map-epp.pages.dev/';
-  var ALLOW_OPEN = ['jk150531.github.io', 'www.tiktok.com', 'tiktok.com', 'github.com', 'jiangshan-map-epp.pages.dev'];
+  var ALLOW_OPEN = ['jk150531.github.io', 'www.tiktok.com', 'tiktok.com', 'github.com'];
 
-  /* ---------- 1. 跳站 window.open 只放行白名单 ---------- */
+  /* ---------- 1. 跨站 window.open 只放行白名单 ---------- */
   var rawOpen = window.open;
   if (typeof rawOpen === 'function') {
     window.open = function (u) {
@@ -126,6 +125,9 @@
     }
   }
 
+  /* 给首访语言层调用：原地切中文 */
+  window.__NI_TO_ZH__ = toZh;
+
   function nativeSetMode(code) {
     if (typeof window.__NIHON_SETMODE__ === 'function') {
       try { return window.__NIHON_SETMODE__(code) !== false; } catch (e) { return false; }
@@ -163,6 +165,7 @@
       ok = nativeSetMode(code);
     }
     closeMenu();
+    try { localStorage.setItem('ni-lang-pref', code); } catch (e3) { /* 忽略 */ }
 
     if (!ok) {
       /* 兜底：同源整页刷新，且必须校验域名 */
@@ -175,42 +178,12 @@
     }
   }, true);
 
-  /* ---------- 4. ⋯ 菜单里补一条显式的「中国历史地图」 ---------- */
-  function cnCopy() {
-    var lg = (document.documentElement.getAttribute('data-locale') || document.documentElement.lang || '').toLowerCase();
-    if (lg.indexOf('ja') === 0) return ['中国歴史地図', '江山時序 · 同時代を見る'];
-    if (lg.indexOf('en') === 0) return ['China historical map', 'Jiangshan Atlas · same year'];
-    return ['中国历史地图', '江山时序 · 同期对照'];
-  }
-
-  function addChinaEntry() {
-    var box = document.getElementById('more-popover');
-    if (!box) return;
+  /* ---------- 4. 菜单里不再出现「中国历史地图」外链 ---------- */
+  /* 早前这里会往菜单里补一条跳转参考站的入口。现在菜单只留本站自己的说明、手记、
+     作品与留言，这条外链连同地图上的隐形热区一起撤掉，免得误点跑去别人的站。 */
+  function dropChinaEntry() {
     var a = document.getElementById('lnk-more-china');
-    if (!a) {
-      a = document.createElement('a');
-      a.id = 'lnk-more-china';
-      a.className = 'more-pop-link';
-      a.setAttribute('role', 'menuitem');
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.href = CN_BASE;
-      a.innerHTML = '<svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">' +
-        '<circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.35"/>' +
-        '<path d="M1.8 8h12.4M8 1.8c2.6 2.3 2.6 10.1 0 12.4M8 1.8c-2.6 2.3-2.6 10.1 0 12.4" fill="none" stroke="currentColor" stroke-width="1.05"/>' +
-        '</svg><span class="more-link-text"><span id="lbl-more-china" class="more-link-title"></span>' +
-        '<span id="sub-more-china" class="more-link-sub"></span></span>';
-      a.addEventListener('click', function () {
-        var y = window.atlasApp && Number(window.atlasApp.year);
-        a.href = CN_BASE + '?year=' + Math.round(y || 250) + '&src=nihon';
-      });
-      box.appendChild(a);
-    }
-    var c = cnCopy();
-    var l1 = document.getElementById('lbl-more-china');
-    var l2 = document.getElementById('sub-more-china');
-    if (l1 && l1.textContent !== c[0]) l1.textContent = c[0];
-    if (l2 && l2.textContent !== c[1]) l2.textContent = c[1];
+    if (a && a.parentNode) a.parentNode.removeChild(a);
   }
 
   /* ---------- 5. canonical / og:url 改回本站 ---------- */
@@ -226,8 +199,9 @@
     }
   }
 
+  /* 只补几次就收手：菜单节点是页面自带 DOM，主包不会重建它 */
   function tick() {
-    addChinaEntry();
+    dropChinaEntry();
     fixCanon();
   }
   var n = 0;
