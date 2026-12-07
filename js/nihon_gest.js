@@ -18,7 +18,10 @@
     'html.ni-moving .province-boundary-casing{display:none!important;}',
     /* 手势期间把抗锯齿/字距算力降一档：整张 SVG 每帧全量重绘，AA 是 paint 的大头；
        optimizeSpeed 关掉边缘平滑，手指在屏上时肉眼分辨不出，抬起 260~420ms 后自动恢复。 */
-    'html.ni-moving #atlas-svg{shape-rendering:optimizeSpeed!important;text-rendering:optimizeSpeed!important;}'
+    'html.ni-moving #atlas-svg{shape-rendering:optimizeSpeed!important;text-rendering:optimizeSpeed!important;}',
+    /* 地形/海面那几张 webp 在手势期是每帧重新采样的大位图：放大态下双线性重采样
+       是软件光栅的主要开销之一。手势期改最近邻，抬手即恢复，画面几乎无差。 */
+    'html.ni-moving #atlas-svg image{image-rendering:pixelated!important;}'
   ].join('\n');
 
   if (!document.getElementById('ni-gest-css')) {
@@ -73,11 +76,15 @@
     document.documentElement.classList.remove('ni-moving');
     maskOn();
   }
-  function poke() {
+  function hold(ms) {
     begin();
     clearTimeout(timer);
-    timer = setTimeout(end, coarse ? 260 : 420);
+    timer = setTimeout(end, ms || (coarse ? 260 : 420));
   }
+  function poke() { hold(coarse ? 260 : 420); }
+
+  /* 相机动画（惯性滑行、滚轮缩放）期间继续压着优化态，动画结束才恢复画质 */
+  window.__niHold = function (ms) { hold(ms); };
 
   var P = { passive: true, capture: true };
   ['pointerdown', 'touchstart', 'wheel', 'mousedown'].forEach(function (ev) {
@@ -171,6 +178,7 @@
         var cam = app.camera;
         var tgt = { x: cam.x - vx * 170 * k, y: cam.y - vy * 170 * k, w: cam.w, h: cam.h, zoom: cam.zoom };
         window.__niInertia = { vx: vx, vy: vy, k: k, from: { x: cam.x, y: cam.y }, to: tgt, at: Date.now() };
+        if (window.__niHold) window.__niHold(420);
         try {
           app._animateCameraTo(tgt, { duration: 340 });
         } catch (err) {}
@@ -186,6 +194,64 @@
     function abort() { pts.length = 0; onMap = false; multi = false; }
     document.addEventListener('pointercancel', abort, P);
     document.addEventListener('touchcancel', abort, P);
+  })();
+
+  /* 滚轮 / 触控板缩放平滑化：
+     母版的 wheel 处理器每收到一格就直接改 camera 再立刻重排，一格跳 21%，
+     连续滚轮就是「一格一跳」。这里拦下 wheel，把每格折算成目标宽度，
+     用母版自己的相机动画 260ms 追过去；连续滚轮相当于不断改目标，
+     视觉上是连续推近/拉远，手感接近「江山时序」的矢量地图。 */
+  (function () {
+    var target = 0, idleTimer = 0;
+    var UI = '#genealogy-card,#journey-card,#milestone-balloon,#map-search-results,#challenge-card,' +
+      '#chronicle-pane,#scrubber-dock,.layers-popover,.more-popover,.search-results-list,#nav-bar,#map-key';
+
+    function tick(e) {
+      return e.deltaMode === 1 ? e.deltaY * 18 : e.deltaMode === 2 ? e.deltaY * 240 : e.deltaY;
+    }
+
+    function onWheel(e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (!t.closest('#atlas-svg') && !t.closest('#viewport-frame')) return;
+      if (t.closest(UI)) return;
+      var app = window.atlasApp;
+      if (!app || !app.camera || typeof app._animateCameraTo !== 'function') return;
+      var d = tick(e);
+      if (!isFinite(d) || d === 0) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      var cam = app.camera;
+      if (!target) target = cam.w;
+      var k = Math.max(-220, Math.min(220, d));
+      var f = Math.exp(-k * (e.ctrlKey ? 0.01 : 0.002));
+      target = Math.max(100, Math.min(1300, target / f));
+
+      var ax = cam.x + cam.w / 2, ay = cam.y + cam.h / 2;
+      try {
+        var p = app._clientToSvgPoint && app._clientToSvgPoint(e.clientX, e.clientY);
+        if (p && isFinite(p[0]) && isFinite(p[1])) { ax = p[0]; ay = p[1]; }
+      } catch (err) {}
+
+      /* 光标下的那个点在缩放前后停在原地 */
+      var rx = (ax - cam.x) / cam.w, ry = (ay - cam.y) / cam.h;
+      var w = target, h = cam.h * (w / cam.w);
+      var nx = ax - rx * w, ny = ay - ry * h;
+
+      if (app._cancelCameraAnimation) app._cancelCameraAnimation();
+      if (app._recordGestureMove) app._recordGestureMove();
+      if (window.__niHold) window.__niHold(380);
+      try {
+        app._animateCameraTo({ x: nx, y: ny, w: w, h: h, zoom: 1000 / w }, { duration: 260, zoomInput: true });
+      } catch (err) {}
+
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(function () { target = 0; }, 260);   /* 停手后重新对齐真实相机 */
+    }
+
+    document.addEventListener('wheel', onWheel, { passive: false, capture: true });
   })();
 
   /* 全屏看图（手机上年表收放）：交互层的另一个子模块，同层加载 */

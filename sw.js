@@ -1,4 +1,4 @@
-const VER = 'v71';
+const VER = 'v72';
 const CORE = 'nihon-core-' + VER;
 const RUNTIME = 'nihon-rt-' + VER;
 const PRECACHE = [
