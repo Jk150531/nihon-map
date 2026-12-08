@@ -144,13 +144,18 @@
       el = document.createElement('div');
       el.id = id;
       el.setAttribute('aria-hidden', 'true');
-      el.style.cssText = 'position:absolute;top:0;bottom:0;pointer-events:none;z-index:1;' +
+      el.style.cssText = 'position:absolute;top:0;bottom:0;pointer-events:none;z-index:0;' +
         'background-image:' + WAVE + ',' +
         'linear-gradient(180deg,' + LIGHT + ' 0%,' + SEA + ' 26%,' + SEA + ' 68%,' + DEEP + ' 100%);' +
         'background-size:' + TILE_W + 'px ' + TILE_H + 'px,auto;' +
         'background-repeat:repeat,no-repeat;' +
         'background-position:0 0,center;';
-      document.getElementById('viewport-frame').appendChild(el);
+      /* 插在地图舞台之后、图例卡之前：压在地图之上（只落在空档里，盖不到画作），
+         又不会盖住图例卡这类 z-index:auto 的浮层（同级按 DOM 顺序叠）。 */
+      var fr = document.getElementById('viewport-frame');
+      var stage = document.getElementById('svg-stage-wrap');
+      if (stage && stage.parentNode === fr) fr.insertBefore(el, stage.nextSibling);
+      else fr.appendChild(el);
     }
     return el;
   }

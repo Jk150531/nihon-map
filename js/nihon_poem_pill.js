@@ -78,7 +78,7 @@
   if (document.getElementById('nihon-seasedge-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-seasedge-loader';
-  s.src = 'js/nihon_sea_edges.js?v=se5';
+  s.src = 'js/nihon_sea_edges.js?v=se6';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
