@@ -8,6 +8,8 @@
  *   这里在渲染后量一次实际尺寸：装不下的先降字号，还装不下就整条隐藏（段名保留在 title 上），
  *   靠边的先用 translateX 推回内侧。不用 MutationObserver（会和主包的重绘打架），
  *   只在几个固定时刻 + resize 时量。
+ *   v89：横屏手机（高 ≤480px）段宽只剩 19~47px，降字号也只能把字压成一团，
+ *        整条标签藏起来，只留段色与年份刻度，名称在图例卡的阶段徽标里照样能看到。
  *
  * 二、桌面左下角那张「阶段」卡片与左上角图例卡的内容逐字重复（同一句 badge、同一段 CC 说明），
  *   在 >=1081px 时把下面那张收起来，图例里已有一模一样的信息。
@@ -23,6 +25,7 @@
     st.id = 'ni-bands-css';
     st.textContent = [
       '@media (min-width:1081px){#phase-lower{display:none!important}}',
+      '@media (max-height:480px){.band-label{display:none!important}}',
       '.band-label.is-tight{font-size:10px!important;letter-spacing:0!important}',
       '.band-label.is-hid{display:none!important}'
     ].join('');
