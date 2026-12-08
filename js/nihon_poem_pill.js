@@ -109,3 +109,12 @@
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
+
+(function () {
+  if (document.getElementById('nihon-hintfit-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-hintfit-loader';
+  s.src = 'js/nihon_hint_fit.js?v=hf1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
