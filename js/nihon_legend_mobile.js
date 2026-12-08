@@ -62,3 +62,13 @@
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
+
+/* 搜索框短提示（同文件顺带，省一次 poem_pill 改动） */
+(function () {
+  if (document.getElementById('nihon-searchhint-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-searchhint-loader';
+  s.src = 'js/nihon_search_hint.js?v=sh1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
