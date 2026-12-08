@@ -64,3 +64,12 @@
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
+
+(function () {
+  if (document.getElementById('nihon-genhint-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-genhint-loader';
+  s.src = 'js/nihon_genealogy_hint.js?v=gh1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
