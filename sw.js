@@ -27,37 +27,55 @@ const PRECACHE = [
 ];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CORE).then(function (c) { return c.addAll(PRECACHE); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil((async function () {
+    const c = await caches.open(CORE);
+    await Promise.all(PRECACHE.map(function (u) {
+      return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
+    }));
+    self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.map(function (k) {
+  e.waitUntil((async function () {
+    const keys = await caches.keys();
+    await Promise.all(keys.map(function (k) {
       if (k !== CORE && k !== RUNTIME) return caches.delete(k);
     }));
-  }).then(function () { return self.clients.claim(); }));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', function (e) {
-  var req = e.request;
+  const req = e.request;
   if (req.method !== 'GET') return;
-  var url = new URL(req.url);
+  const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.indexOf('/nihon-map/') !== 0) return;
-  if (/version.json|sw.js/.test(url.pathname)) return;
+
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).catch(function () { return caches.match('./'); }));
+    e.respondWith((async function () {
+      try { return await fetch(req); }
+      catch (err) {
+        const c = await caches.open(CORE);
+        return (await c.match('./')) || (await c.match('index.html')) || Response.error();
+      }
+    })());
     return;
   }
-  if (/\/(js|css|webp|png|jpg|jpeg|svg|woff|mp3|webmanifest)$/i.test(url.pathname)) {
-    e.respondWith(caches.open(RUNTIME).then(function (c) {
-      return c.match(req).then(function (hit) {
-        if (hit) return hit;
-        return fetch(req).then(function (res) {
-          if (res && res.ok) c.put(req, res.clone());
-          return res;
-        });
-      });
-    }));
+
+  if (/\.(?:js|css|webp|png|jpg|jpeg|svg|woff2?|mp3|webmanifest)(?:\?|$)/.test(url.pathname + url.search)) {
+    e.respondWith((async function () {
+      const c = await caches.open(RUNTIME);
+      const hit = await c.match(req);
+      if (hit) return hit;
+      try {
+        const res = await fetch(req, { cache: 'reload' });
+        if (res && res.status === 200) c.put(req, res.clone());
+        return res;
+      } catch (err) {
+        const core = await caches.open(CORE);
+        return (await core.match(req)) || Response.error();
+      }
+    })());
   }
 });
