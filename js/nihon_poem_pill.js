@@ -118,3 +118,12 @@
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
+
+(function () {
+  if (document.getElementById('nihon-cnera-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-cnera-loader';
+  s.src = 'js/nihon_china_era_fix.js?v=ce1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
