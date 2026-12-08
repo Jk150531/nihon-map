@@ -136,3 +136,12 @@
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
+
+(function () {
+  if (document.getElementById('nihon-seam-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-seam-loader';
+  s.src = 'js/nihon_flank_seam.js?v=fs1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
