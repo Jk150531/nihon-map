@@ -91,3 +91,12 @@
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
+
+(function () {
+  if (document.getElementById('nihon-seacompass-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-seacompass-loader';
+  s.src = 'js/nihon_sea_compass.js?v=sc1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
