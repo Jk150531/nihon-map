@@ -72,3 +72,13 @@
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
+
+/* 年表带朝代名切字（同文件顺带） */
+(function () {
+  if (document.getElementById('nihon-bandlabels-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-bandlabels-loader';
+  s.src = 'js/nihon_band_labels.js?v=bl1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
