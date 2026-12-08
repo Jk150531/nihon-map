@@ -73,3 +73,12 @@
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
+
+(function () {
+  if (document.getElementById('nihon-seasedge-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-seasedge-loader';
+  s.src = 'js/nihon_sea_edges.js?v=se1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
