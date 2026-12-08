@@ -82,3 +82,12 @@
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
+
+(function () {
+  if (document.getElementById('nihon-keyhdr-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-keyhdr-loader';
+  s.src = 'js/nihon_key_header.js?v=kh1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
