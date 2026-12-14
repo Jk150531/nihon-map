@@ -2,7 +2,7 @@
  * 对照参考站：手机端顶栏过高（68px）且导览胶囊浮在图例上。
  * 本脚本：①压薄顶栏（品牌行 + 控件行，总高约 48px）；②把 #ni-tour-mini 收到顶栏正下方通栏，
  * 不再压图例卡；③用 CSS 变量 --ni-hdr 随时跟踪顶栏真实高度（旋屏/字体缩放都跟手）。
- * 桌面端只加一条：点地源源的沿革卡打开时，导览小条退场。
+ * 手机端只看 max-width:760px；桌面端只加一条：点地溯源（沿革卡）打开时导览小条退场。
  */
 (function () {
   'use strict';
@@ -58,7 +58,7 @@
     '@media (max-width:345px){',
     'header .control-strip .tiktok-pill-group{display:none!important}',
     '}',
-    /* 桌面：点地源源的沿革卡从视口上方铺下来，导览小条（随芭蕉行脚/试读年号）
+    /* 桌面：点地溯源的沿革卡自视口上方铺下来，导览小条（随芭蕉行脚/试读年号）
        正压在卡片标题上。卡片开着时让它退场，关掉即回。 */
     '@media (min-width:761px){',
     'html.ni-gen-open #ni-tour-mini{opacity:0!important;pointer-events:none!important;',

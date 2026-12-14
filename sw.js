@@ -1,4 +1,4 @@
-const VER = 'v134';
+const VER = 'v135';
 var INLINE_FIX = "(function(){try{var m=/[?&]lang=(zh|en)(?:&|$)/.exec(location.search);if(m){document.documentElement.lang=m[1]==='zh'?'zh-CN':'en';}}catch(e){}"
 + "var JA={'Ashikaga Yoshiaki expelled':'足利義昭の追放','Onin War':'応仁の乱','Battle of Sekigahara':'関ヶ原の戦い'};"
 + "var ZH={'Ashikaga Yoshiaki expelled':'足利义昭追放','Onin War':'应仁之乱','Battle of Sekigahara':'关原之战'};"
@@ -24,7 +24,7 @@ const PRECACHE = [
   'js/nihon_load.js?v=l3',
   'js/nihon_event_theater.js?v=et12',
   'js/nihon_legend_delta.js?v=ld2',
-  'js/nihon_mobile_hdr.js?v=mh2',
+  'js/nihon_mobile_hdr.js?v=mh3',
   'js/nihon_seat_chip.js?v=sc1',
   'js/nihon_events_gap.js?v=eg2',
   'js/nihon_fullmap.js?v=f1',
@@ -91,7 +91,7 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_hant.js?v=ht1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_event_theater.js?v=et12"></' + 'script>'
             + '<' + 'script defer src="js/nihon_legend_delta.js?v=ld2"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_mobile_hdr.js?v=mh2"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_mobile_hdr.js?v=mh3"></' + 'script>'
             + '<' + 'script defer src="js/nihon_seat_chip.js?v=sc1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_events_gap.js?v=eg2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_wall_gh.js?v=wg2"></' + 'script>';
