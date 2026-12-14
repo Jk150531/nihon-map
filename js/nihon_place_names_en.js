@@ -1,4 +1,4 @@
-/* 日本站 · 英文界面地图要地标签与断代分期名（v147 / pn1）
+/* 日本站 · 英文界面地图要地标签与断代分期名（v147 / pn2）
    地图上的要地名（#grp-settlements 里的 <text>）与左栏图例抬头（分期名）都来自数据本体，
    没有英文分支。主包对「XX国府」有一整套内建罗马字（Kawachi / Izu / Dazaifu …），
    漏下的是城郭、港町、王府这类 78 个名字，加 40 条分期名，这里就地按文本替换。
@@ -130,7 +130,9 @@
     '明治二年 · 版籍奉还': 'Meiji 2 · The domains return their lands',
     '殖产兴业 · 西南战争': 'Industry promoted · The Satsuma Rebellion',
     '明治四年 · 废藩置县': 'Meiji 4 · The domains abolished',
-    '明治二十二年 · 立宪与市町村制': 'Meiji 22 · Constitution and local government'
+    '明治二十二年 · 立宪与市町村制': 'Meiji 22 · Constitution and local government',
+    '明治二十二年 · 市町村制施行': 'Meiji 22 · Municipal government enacted',
+    '永正 · 大永の内訌': 'Eisho · The Eisho and Daiei feuds'
   };
 
   function isEn() {
@@ -178,6 +180,7 @@
   }
 
   var CLAN = { '長尾': 'Nagao', '上杉': 'Uesugi' };
+  var FULL = { '本願寺': 'Hongan-ji' };
 
   function hasHan(s) {
     for (var i = 0; i < s.length; i++) {
@@ -198,6 +201,8 @@
         var tn = nodes[j];
         if (tn.nodeType !== 3) continue;
         var s = tn.nodeValue || '';
+        var f = FULL[s.trim()];
+        if (f) { tn.nodeValue = s.replace(s.trim(), f); n++; continue; }
         var p = s.indexOf('氏（');
         if (p < 0) continue;
         var q = s.indexOf('）', p);
