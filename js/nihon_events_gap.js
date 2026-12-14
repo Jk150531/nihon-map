@@ -1,4 +1,4 @@
-/* 日本站 · 史事勘误与补缺（v130 / eg2）
+/* 日本站 · 史事勘误与补缺（v130 / eg3）
    ① 补 3 条战国史事：1549 沙勿略抵鹿儿岛、1570 姊川之战、1574 长岛一向一揆平定
    ② 校正 7 条既有史事的战场地名与坐标（旧值匹配才覆盖，避免与后续数据修正打架）
    仅一次数组遍历 + 一次排序，无新增网络请求。 */
@@ -89,9 +89,10 @@
     return added + fixed > 0 || window.__NI_EVENTS_GAP__;
   }
 
+  /* 首访时本脚本在数据包解压前就已就位，轮询等到 DYNASTY_DATA 再校正（慢网也能赶上） */
   if (!merge()) {
     var iv = setInterval(function () { if (merge()) clearInterval(iv); }, 120);
-    setTimeout(function () { clearInterval(iv); }, 8000);
+    setTimeout(function () { clearInterval(iv); }, 25000);
   }
   window.__NI_EVENTS_GAP__ = window.__NI_EVENTS_GAP__ || { added: 0, fixed: 0 };
 })();
