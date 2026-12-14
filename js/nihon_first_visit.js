@@ -32,7 +32,7 @@
     }
   }
 
-  /* 不等 DOMContentLoaded：本站首屏要觥 819KB 数据包，DCL 常晚到 8–10 秒，
+  /* 不等 DOMContentLoaded：本站首屏要解压 819KB 数据包，DCL 常晚到 8–10 秒，
      而队列脚本自身都会轮询等 DYNASTY_DATA / atlasApp，早插入只会更快就位。 */
   add();
 })();
