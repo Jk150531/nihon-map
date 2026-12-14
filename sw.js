@@ -1,4 +1,12 @@
-const VER = 'v111';
+const VER = 'v112';
+var INLINE_FIX = "(function(){try{var m=/[?&]lang=(zh|en)(?:&|$)/.exec(location.search);if(m){document.documentElement.lang=m[1]==='zh'?'zh-CN':'en';}}catch(e){}"
++ "var JA={'Ashikaga Yoshiaki expelled':'足利義昭の追放','Onin War':'応仁の乱','Battle of Sekigahara':'関ヶ原の戦い'};"
++ "var ZH={'Ashikaga Yoshiaki expelled':'足利义昭追放','Onin War':'应仁之乱','Battle of Sekigahara':'关原之战'};"
++ "var K=/[\u3040-\u30ff]/;"
++ "function fixList(){var loc=document.documentElement.getAttribute('data-locale');if(loc!=='ja'&&loc!=='zh')return;var map=loc==='ja'?JA:ZH;var ul=document.getElementById('milestone-list');if(!ul)return;var ls=ul.querySelectorAll('li');for(var i=0;i<ls.length;i++){var n=ls[i];for(var k in map){if(n.textContent.indexOf(k)>=0){n.textContent=n.textContent.split(k).join(map[k]);}}}}"
++ "function burned(){var D=window.DYNASTY_DATA;if(!D)return false;var L=D.length?D:Object.keys(D).map(function(k){return D[k]});for(var i=0;i<L.length;i++){var ms=L[i]&&L[i].milestones;if(!ms||!ms.length)continue;for(var j=0;j<ms.length;j++){if(ms[j]&&K.test(String(ms[j].headline||'')))return true}return false}return false}"
++ "function tick(){try{fixList();var loc=document.documentElement.getAttribute('data-locale');if(loc==='zh'||loc==='en'){if(burned()){var key='__ni_rl2_'+loc;var n=+(sessionStorage.getItem(key)||0);if(n<3){sessionStorage.setItem(key,String(n+1));var u=new URL(location.href);u.searchParams.set('lang',loc);location.replace(u.toString());return;}}else{sessionStorage.removeItem('__ni_rl2_'+loc);}}}catch(e){}setTimeout(tick,1500);}"
++ "if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){setTimeout(tick,1200);});}else{setTimeout(tick,1200);}})();";
 const CORE = 'nihon-core-' + VER;
 const RUNTIME = 'nihon-rt-' + VER;
 const PRECACHE = [
@@ -60,19 +68,20 @@ self.addEventListener('fetch', function (e) {
         const c = await caches.open(CORE);
         return (await c.match('./')) || (await c.match('index.html')) || Response.error();
       }
-      /* 首帧语言对齐：静态页是 <html lang="ja">，带 ?lang=zh / ?lang=en 进来时，
-         日语层会在应用启动前按 lang 判成日语、把日文写进史志数据本体，
-         之后切语言只剩半页日文。这里在 <head> 后补一段内联脚本，先把 lang 写成 URL 指定的语言。 */
+      /* 注入两件事：
+         ① 首帧语言对齐：静态页是 <html lang="ja">，带 ?lang=zh / ?lang=en 进来时，
+            日语层会在应用启动前按 lang 判成日语、把日文写进史志数据本体。
+         ② 页面起来以后兜底：数据被烧成日文而界面是中文/英文时带 lang 重载一次；
+            日语界面里被英文补丁顶掉的那三条事件名换回日文。 */
       try {
-        const lm = /[?&]lang=(zh|en)(?:&|$)/.exec(url.search);
-        const ct = res.headers.get('content-type') || '';
-        if (lm && res.ok && ct.indexOf('text/html') >= 0) {
+        const ct0 = res.headers.get('content-type') || '';
+        if (res.ok && ct0.indexOf('text/html') >= 0) {
           const html = await res.text();
-          const tag = '<script>try{var m=/[?&]lang=(zh|en)(?:&|$)/.exec(location.search);if(m){document.documentElement.lang=m[1]==="zh"?"zh-CN":"en";}}catch(e){}</' + 'script>';
-          const out = html.replace(/<head([^>]*)>/i, function (s) { return s + tag; });
+          const tag = '<' + 'script>' + INLINE_FIX + '</' + 'script>';
+          const out = html.replace(/<head([^>]*)>/i, function (s2) { return s2 + tag; });
           if (out !== html) {
             const h = new Headers();
-            h.set('content-type', ct);
+            h.set('content-type', ct0);
             const cc = res.headers.get('cache-control');
             if (cc) h.set('cache-control', cc);
             return new Response(out, { status: res.status, statusText: res.statusText, headers: h });
