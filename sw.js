@@ -36,7 +36,7 @@ const PRECACHE = [
   'assets/nihon_sea_foam.webp?v=w4',
   'assets/nihon_sea_mask.webp?v=w4',
   'assets/nihon_relief_merc.webp?v=ja23b',
-  'icons/kiku_solid_192.webp'
+  'assets/icons/kiku_solid_192.webp'
 ];
 
 self.addEventListener('install', function (e) {
