@@ -225,7 +225,10 @@
       var r = k.getBoundingClientRect();
       if (r.height > 50 && r.top < 300) top = Math.round(r.bottom + 12);
     }
-    if (top > window.innerHeight * 0.52) top = 118;
+    /* 早先按「超过视口 52% 就退回顶部」判，图例一高（1603 那张 20 多条）卡片必然落回 118、
+       正好压住图例。改成按真实空间判：卡片底边留 90px 出来就往下放，真放不下才退回。 */
+    var need = b.offsetHeight || 190;
+    if (top + need > window.innerHeight - 90) top = 118;
     b.style.top = top + 'px';
   }
 
