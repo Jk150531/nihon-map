@@ -9,7 +9,7 @@
   if (window.__NI_MOBILE_HDR__) return;
   window.__NI_MOBILE_HDR__ = true;
 
-  var VER = 'mh1';
+  var VER = 'mh2';
   var CSS_ID = 'ni-mh-css';
 
   var CSS = [
@@ -39,6 +39,20 @@
     'height:34px!important;align-items:center!important}',
     /* 搜索框展开时它是整行输入条，导览条让位 */
     'html.ni-srch-open #ni-tour-mini{display:none!important}',
+    /* 导览条本体会在本站多出「点人溯事」「试读年号」两项而溢出 334px 被硬裁：
+       收字号与内距塞进一行，仍溢出则允许横向轻滑，不出现半截字 */
+    '#start-guide{overflow-x:auto!important;overflow-y:hidden!important;gap:0!important;',
+    'overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;',
+    'padding:0 4px!important;box-sizing:border-box!important}',
+    '#start-guide::-webkit-scrollbar{display:none!important}',
+    '#start-guide .sg-head{display:none!important}',
+    '#start-guide .sg-item{font-size:12px!important;line-height:22px!important;',
+    'padding:0 2px!important;margin:0!important;white-space:nowrap!important}',
+    '#start-guide .sg-sep{font-size:10px!important;margin:0!important;opacity:.55}',
+    '#start-guide .sg-close{width:18px!important;min-width:18px!important;',
+    'font-size:14px!important;margin-left:2px!important}',
+    /* 超窄屏（≤345px）一行放不下 5 项：允许轻滑，右缘内阴影示意后面还有内容 */
+    '#start-guide.ni-sg-over{box-shadow:inset -16px 0 12px -10px rgba(124,45,23,.4)}',
     '}',
     /* 超窄屏（≤345px，如 SE 一代）：TikTok 文字按钮放不下，收起，入口仍在「⋯」菜单 */
     '@media (max-width:345px){',
@@ -68,6 +82,13 @@
     }
   }
 
+  function fitGuide() {
+    var g = document.getElementById('start-guide');
+    if (!g) return;
+    var over = g.scrollWidth - g.clientWidth > 2;
+    if (g.classList.contains('ni-sg-over') !== over) g.classList.toggle('ni-sg-over', over);
+  }
+
   function watchSearch() {
     var box = document.getElementById('map-search-box');
     if (!box) return false;
@@ -90,8 +111,9 @@
     injectCSS();
     syncHeight();
     watchSearch();
+    fitGuide();
     // 顶栏高度受字体、缩放、旋屏影响，多触发点兜底
-    window.addEventListener('resize', syncHeight);
+    window.addEventListener('resize', function () { syncHeight(); fitGuide(); });
     window.addEventListener('orientationchange', function () { setTimeout(syncHeight, 120); });
     if (window.ResizeObserver) {
       try {
@@ -103,6 +125,7 @@
     var t = setInterval(function () {
       syncHeight();
       watchSearch();
+      fitGuide();
       if (++n > 12) clearInterval(t);
     }, 400);
   }
