@@ -296,3 +296,15 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(tick, 300); });
   else setTimeout(tick, 300);
 })();
+
+/* 首访补丁队列：把平时靠 Service Worker 注入的那批脚本在静态层补上
+   （点史志定位、史事勘误、史事注、手机顶栏、搜索补漏、史事卡）。
+   队列本身在 nihon_first_visit.js，这里只做一次挂载。 */
+(function () {
+  if (document.getElementById('nihon-fv-loader')) return;
+  var s = document.createElement('script');
+  s.id = 'nihon-fv-loader';
+  s.src = 'js/nihon_first_visit.js?v=fv1';
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
+})();
