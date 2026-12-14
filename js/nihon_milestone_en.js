@@ -1,4 +1,4 @@
-/* 日本站 · 英文界面断代大事标题（v143 / me1）
+/* 日本站 · 英文界面断代大事标题（v144 / me1）
    数据里的 headline 是中文，主包只在 en 界面翻了零星几条，右侧年表、图例标题、
    年份气泡上仍是中文（沙勿略、鹿児島に至る / 姉川の戦い / 長島一向一揆の平定 甚至还是日文）。
    写的是 milestone.headlineEn —— 主包 _enMilestoneHeadline 的第一优先级字段，
@@ -187,7 +187,25 @@
     if (tries > 60) clearInterval(iv);
   }, 2000);
 
+  /* 图例里「六角氏 / 三好氏 / 畠山氏 / 姉小路氏」这类漏翻的氏名：
+     nihon_en_polity_names.js 早已在跑，但它的 URL 是 ?v=epn1，老访客缓存里还是
+     没有姉小路那一版的旧内容；这里用新版本号再拉一次，并先把幂等旗标清掉，
+     让带新条目的版本真正执行（旧版若后到会被旗标挡住，不会回退）。 */
+  function loadPolityNames() {
+    try {
+      if (!isEn()) return;
+      var sc = document.getElementsByTagName('script');
+      for (var q = 0; q < sc.length; q++) if ((sc[q].src || '').indexOf('epn2') >= 0) return;
+      window.__NI_EN_POLITY__ = undefined;
+      var sp = document.createElement('script');
+      sp.src = 'js/nihon_en_polity_names.js?v=epn2';
+      sp.async = false;
+      (document.head || document.documentElement).appendChild(sp);
+    } catch (e) {}
+  }
+
   function boot() {
+    loadPolityNames();
     run();
     setTimeout(run, 800);
     setTimeout(run, 2500);
