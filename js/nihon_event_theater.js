@@ -62,11 +62,11 @@
 
   var S = {
     zh: { kicker: '史事播报', go: '前往事发地 ›', skip: '跳过 ›', mute: '不再自动播报',
-          site: '事发地 · ', empty: '本年无纪事' },
+          site: '事发地 · ', trace: '点地溯源 · ', empty: '本年无纪事' },
     ja: { kicker: '史話', go: '現地へ ›', skip: 'とばす ›', mute: '自動表示を止める',
-          site: '現地 · ', empty: 'この年の記事なし' },
+          site: '現地 · ', trace: '現地の沿革 · ', empty: 'この年の記事なし' },
     en: { kicker: 'Chronicle', go: 'Go to the site ›', skip: 'Skip ›', mute: 'Stop auto notes',
-          site: 'Site · ', empty: 'No entry this year' }
+          site: 'Site · ', trace: 'Place history · ', empty: 'No entry this year' }
   };
   function t() {
     var l = loc();
@@ -104,11 +104,18 @@
     + 'display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}'
     + '#ni-et .ni-et-foot{margin-top:9px;padding-top:7px;border-top:1px solid rgba(140,29,24,.12);'
     + 'display:flex;align-items:center;gap:10px}'
-    + '#ni-et .ni-et-site{font-size:10px;letter-spacing:.04em;color:rgba(122,100,74,.8);'
-    + 'max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    + '#ni-et .ni-et-site{display:inline-flex;align-items:center;gap:4px;max-width:168px;'
+    + 'padding:3px 9px 3px 7px;border:1px solid rgba(140,29,24,.2);border-radius:999px;'
+    + 'background:rgba(255,255,255,.62);color:#7b5a35;font:inherit;font-size:10px;'
+    + 'letter-spacing:.02em;cursor:pointer;transition:background .15s,border-color .15s,color .15s}'
+    + '#ni-et .ni-et-site:hover{background:rgba(140,29,24,.08);border-color:rgba(140,29,24,.52);color:#8c1d18}'
+    + '#ni-et .ni-et-site:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(140,29,24,.18)}'
+    + '#ni-et .ni-et-site svg{flex:0 0 auto;opacity:.82}'
+    + '#ni-et .ni-et-site-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    + '#ni-et .ni-et-site-caret{opacity:.55;margin-left:1px}'
     + '#ni-et .ni-et-go{margin-left:auto;border:1px solid rgba(140,29,24,.34);background:rgba(255,255,255,.55);'
     + 'color:#8c1d18;font:inherit;font-size:10.5px;padding:3px 8px;border-radius:999px;cursor:pointer;'
-    + 'letter-spacing:.02em;transition:background .15s,border-color .15s}'
+    + 'letter-spacing:.02em;transition:background .15s,border-color .15s;white-space:nowrap}'
     + '#ni-et .ni-et-go:hover{background:rgba(140,29,24,.09);border-color:rgba(140,29,24,.6)}'
     + '#ni-et .ni-et-mute{display:block;margin-top:6px;border:0;background:none;padding:0;'
     + 'font:inherit;font-size:9.5px;letter-spacing:.02em;color:rgba(150,130,108,.9);cursor:pointer}'
@@ -145,7 +152,9 @@
       + '<div class="ni-et-year"></div>'
       + '<div class="ni-et-title"></div>'
       + '<div class="ni-et-note"></div>'
-      + '<div class="ni-et-foot"><span class="ni-et-site"></span>'
+      + '<div class="ni-et-foot"><button type="button" class="ni-et-site">'
+      + '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M8 1.5a4.4 4.4 0 0 0-4.4 4.4c0 3.2 4.4 8.6 4.4 8.6s4.4-5.4 4.4-8.6A4.4 4.4 0 0 0 8 1.5zm0 6a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2z" fill="currentColor"/></svg>'
+      + '<span class="ni-et-site-txt"></span><span class="ni-et-site-caret">&#8250;</span></button>'
       + '<button type="button" class="ni-et-go"></button></div>'
       + '<button type="button" class="ni-et-mute"></button>';
     document.body.appendChild(box);
@@ -159,6 +168,11 @@
         ev.stopPropagation();
         store(OFF_KEY, '1');
         close();
+        return;
+      }
+      if (et.closest('.ni-et-site')) {
+        ev.stopPropagation();
+        tracePlace(items[cur]);
         return;
       }
       if (et.closest('.ni-et-go')) {
@@ -185,7 +199,17 @@
     b.querySelector('.ni-et-year').textContent = line + (era ? ' · ' + hant(era) : '');
     b.querySelector('.ni-et-title').textContent = hant(String(m.headline || ''));
     b.querySelector('.ni-et-note').textContent = hant(String(m.note || '').trim());
-    b.querySelector('.ni-et-site').textContent = m.site ? hant(w.site + m.site) : '';
+    var siteEl = b.querySelector('.ni-et-site');
+    var c0 = (m.siteCoords && m.siteCoords[0]) || null;
+    if (m.site && siteEl) {
+      siteEl.style.display = '';
+      var stxt = siteEl.querySelector('.ni-et-site-txt');
+      if (stxt) stxt.textContent = hant(String(m.site));
+      siteEl.title = hant((c0 ? w.trace : w.site) + String(m.site));
+      siteEl.setAttribute('data-c', c0 ? '1' : '');
+    } else if (siteEl) {
+      siteEl.style.display = 'none';
+    }
     b.querySelector('.ni-et-go').textContent = w.go;
     b.querySelector('.ni-et-go').style.display = m.siteCoords && m.siteCoords[0] ? '' : 'none';
   }
@@ -253,6 +277,30 @@
     if (box) box.classList.remove('is-on');
   }
 
+  /* 点「事发地」胶囊：先跳到事发年，再打开该地的历代沿革卡（app 自带 openGenealogyAt，
+     参考站那个地点胶囊就是这条路径）。没有坐标时退化成原来的前往事发地。 */
+  function tracePlace(m) {
+    if (!m) return;
+    var c = m.siteCoords && m.siteCoords[0];
+    if (!c) { goto(m); return; }
+    var a = app();
+    suppressUntil = Date.now() + 1600;
+    close();
+    var y = Math.round(Number(m.year) || (a && a.year) || 0);
+    try { if (a && a.jumpToYear) a.jumpToYear(y); } catch (e) {}
+    setTimeout(function () {
+      var ok = false;
+      try {
+        if (a && typeof a.openGenealogyAt === 'function') {
+          a.openGenealogyAt(Number(c[0]), Number(c[1]), String(m.site || ''));
+          ok = true;
+        }
+      } catch (e2) {}
+      if (ok) return;
+      try { a._panToward(c[0], c[1]); } catch (e3) {}
+    }, 240);
+  }
+
   function goto(m) {
     if (!m) return;
     var a = app();
@@ -298,7 +346,7 @@
     return out;
   }
 
-  /* 换年检测：只认用户动作带来的变化，首屏七秒内与连续拖动都不打扰 */
+  /* 换年检测：只认对用户动作带来的变化，首屏七秒内与连续拖动都不打扰 */
   function tick() {
     var a = app();
     if (!a || !a.dynasties || !a.dynasties.length) return;
