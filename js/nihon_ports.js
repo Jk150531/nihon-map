@@ -304,7 +304,7 @@
   if (document.getElementById('nihon-fv-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-fv-loader';
-  s.src = 'js/nihon_first_visit.js?v=fv1';
+  s.src = 'js/nihon_first_visit.js?v=fv2';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
