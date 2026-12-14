@@ -1,4 +1,4 @@
-const VER = 'v149';
+const VER = 'v150';
 var INLINE_FIX = "(function(){try{var m=/[?&]lang=(zh|en)(?:&|$)/.exec(location.search);if(m){document.documentElement.lang=m[1]==='zh'?'zh-CN':'en';}}catch(e){}"
 + "var JA={'Ashikaga Yoshiaki expelled':'足利義昭の追放','Onin War':'応仁の乱','Battle of Sekigahara':'関ヶ原の戦い'};"
 + "var ZH={'Ashikaga Yoshiaki expelled':'足利义昭追放','Onin War':'应仁之乱','Battle of Sekigahara':'关原之战'};"
@@ -23,7 +23,7 @@ const PRECACHE = [
   'js/nihon_gest.js?v=g3',
   'js/nihon_load.js?v=l3',
   'js/nihon_lang_align.js?v=la2',
-  'js/nihon_first_visit.js?v=fv12',
+  'js/nihon_first_visit.js?v=fv13',
   'js/nihon_event_theater.js?v=et12',
   'js/nihon_legend_delta.js?v=ld2',
   'js/nihon_mobile_hdr.js?v=mh4',
@@ -37,6 +37,7 @@ const PRECACHE = [
   'js/nihon_event_en.js?v=es1',
   'js/nihon_place_names_en.js?v=pn2',
   'js/nihon_note_en.js?v=nte1',
+  'js/nihon_note_click.js?v=nck1',
   'js/nihon_fullmap.js?v=f1',
   'js/nihon_diag.js?v=d1',
   'js/nihon_polity.js?v=p1',
@@ -89,7 +90,7 @@ self.addEventListener('fetch', function (e) {
          ② 页面起来以后兜底：数据被烧成日文而界面是中文/英文时带 lang 重载一次；
             日语界面里被英文补丁顶掉的那三条事件名换回日文；切回日语时地址栏也改回 lang=ja。
          另插入史志点击定位脚本、史事名搜索补漏脚本、史事「释/釋」注脚本、繁简互换脚本、史事播报卡、
-         图例「较上一帧」行、语言对齐层（三条英文名/地点在首访也换回日文或中文）、史事原文对读、名所关隘、英文年号、英文年表标题、英文人物略传、英文史事卡、英文要地标签与分期名、英文史事注。
+         图例「较上一帧」行、语言对齐层（三条英文名/地点在首访也换回日文或中文）、史事原文对读、名所关隘、英文年号、英文年表标题、英文人物略传、英文史事卡、英文要地标签与分期名、英文史事注、史事注点击不带动取景。
          首访时 nihon_first_visit.js 会按同一批 URL 先补一遍。 */
       try {
         const ct0 = res.headers.get('content-type') || '';
@@ -99,7 +100,8 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_lang_align.js?v=la2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_focus.js?v=f4"></' + 'script>'
             + '<' + 'script defer src="js/nihon_search_boost.js?v=sb1"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_milestone_note.js?v=nt4"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_milestone_note.js?v=nt5"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_note_click.js?v=nck1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_hant.js?v=ht1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_event_theater.js?v=et12"></' + 'script>'
             + '<' + 'script defer src="js/nihon_legend_delta.js?v=ld2"></' + 'script>'
