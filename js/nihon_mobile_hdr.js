@@ -1,15 +1,17 @@
-/* 大八洲図譜 · 移动端顶栏压缩 + 导览条收编
+/* 大八洲図譜 · 移动端顶栏压缩 + 导览条收编（mh4）
  * 对照参考站：手机端顶栏过高（68px）且导览胶囊浮在图例上。
  * 本脚本：①压薄顶栏（品牌行 + 控件行，总高约 48px）；②把 #ni-tour-mini 收到顶栏正下方通栏，
  * 不再压图例卡；③用 CSS 变量 --ni-hdr 随时跟踪顶栏真实高度（旋屏/字体缩放都跟手）。
  * 手机端只看 max-width:760px；桌面端只加一条：点地溯源（沿革卡）打开时导览小条退场。
+ * mh4：手机「編年」列表展开时史话卡压住前两条（点不动），列表开着让史话卡让位；
+ * 点中条目后自动收起列表，回到地图看气球与播报。
  */
 (function () {
   'use strict';
   if (window.__NI_MOBILE_HDR__) return;
   window.__NI_MOBILE_HDR__ = true;
 
-  var VER = 'mh3';
+  var VER = 'mh4';
   var CSS_ID = 'ni-mh-css';
 
   var CSS = [
@@ -39,6 +41,9 @@
     'height:34px!important;align-items:center!important}',
     /* 搜索框展开时它是整行输入条，导览条让位 */
     'html.ni-srch-open #ni-tour-mini{display:none!important}',
+    /* 編年列表展开：史话卡（z 56）正压列表前两条，让位 */
+    'html.ni-chron-open #ni-et{opacity:0!important;pointer-events:none!important;',
+    'transform:translateY(8px) scale(.985);transition:opacity .16s ease,transform .16s ease}',
     /* 导览条本体会在本站多出「点人溯事」「试读年号」两项而溢出 334px 被硬裁：
        收字号与内距塞进一行，仍溢出则允许横向轻滑，不出现半截字 */
     '#start-guide{overflow-x:auto!important;overflow-y:hidden!important;gap:0!important;',
@@ -131,11 +136,40 @@
     }
   }
 
+  /* 「編年」列表开着时史话卡让位，点中条目后自动收起列表 */
+  function watchChronicle() {
+    var btn = document.getElementById('act-mobile-chronicle');
+    if (!btn) return false;
+    var upd = function () {
+      var on = btn.getAttribute('aria-expanded') === 'true';
+      if (document.documentElement.classList.contains('ni-chron-open') !== on) {
+        document.documentElement.classList.toggle('ni-chron-open', on);
+      }
+    };
+    upd();
+    if (window.MutationObserver) {
+      try { new MutationObserver(upd).observe(btn, { attributes: true, attributeFilter: ['aria-expanded'] }); } catch (e) {}
+    }
+    var list = document.getElementById('milestone-list');
+    if (list) {
+      list.addEventListener('click', function (ev) {
+        if (window.innerWidth > 760) return;
+        var li = ev.target && ev.target.closest ? ev.target.closest('li') : null;
+        if (!li || btn.getAttribute('aria-expanded') !== 'true') return;
+        setTimeout(function () {
+          if (btn.getAttribute('aria-expanded') === 'true') btn.click();
+        }, 160);
+      }, true);
+    }
+    return true;
+  }
+
   function boot() {
     injectCSS();
     syncHeight();
     watchSearch();
     watchGenealogy();
+    watchChronicle();
     fitGuide();
     // 顶栏高度受字体、缩放、旋屏影响，多触发点兜底
     window.addEventListener('resize', function () { syncHeight(); fitGuide(); });
@@ -150,6 +184,7 @@
     var t = setInterval(function () {
       syncHeight();
       watchSearch();
+      watchChronicle();
       fitGuide();
       if (++n > 12) clearInterval(t);
     }, 400);

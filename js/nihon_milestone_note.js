@@ -1,4 +1,6 @@
 /* 史事注：给右栏每条史志挂一枚「释」小标，点开就地展开该条注释。
+   nt4：小标改为绝对定位在行尾——内联时短标题的标正好落在行中部，
+   手机点条目正中会命中它只展开注释、不定位到地点。
    数据源：atlasApp.dynasties[di].milestones[i].note（全部条目都有文案，此前从未露出）。
    与 nihon_focus.js 的点击定位共存：capture 阶段拦下标签与注文区的点击。 */
 (function () {
@@ -47,6 +49,8 @@
   }
 
   var CSS = ''
+    + '.ni-note-host{position:relative;padding-right:28px}'
+    + '.ni-note-host .ni-note-tag{position:absolute;right:0;top:2px;margin-left:0}'
     + '.ni-note-tag{display:inline-block;margin-left:5px;padding:0 3px;font-size:9.5px;line-height:15px;'
     + 'letter-spacing:.02em;color:#b5452f;border:1px solid rgba(181,69,47,.38);border-radius:2px;'
     + 'vertical-align:1px;cursor:pointer;user-select:none;background:rgba(255,255,255,.5);'
@@ -106,6 +110,7 @@
     panel.setAttribute('data-ni-raw', box);
     panel.appendChild(document.createTextNode(body));
 
+    head.classList.add('ni-note-host');
     head.appendChild(tag);
     li.appendChild(panel);
   }
