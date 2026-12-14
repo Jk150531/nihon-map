@@ -24,7 +24,8 @@
     '赤松': 'Akamatsu', '京極': 'Kyogoku', '一色': 'Isshiki', '石川': 'Ishikawa',
     '神保': 'Jinbo', '太田': 'Ota', '小山': 'Oyama', '宇都宮': 'Utsunomiya', '結城': 'Yuki',
     '里見': 'Satomi', '大崎': 'Osaki', '葛西': 'Kasai', '安東': 'Ando', '蠣崎': 'Kakizaki',
-    '大村': 'Omura', '有馬': 'Arima', '伊東': 'Ito', '菊池': 'Kikuchi', '阿蘇': 'Aso'
+    '大村': 'Omura', '有馬': 'Arima', '伊東': 'Ito', '菊池': 'Kikuchi', '阿蘇': 'Aso',
+    '姉小路': 'Anegakoji', '小寺': 'Kodera', '別所': 'Bessho', '浦上': 'Uragami'
   };
 
   function isEn() {
