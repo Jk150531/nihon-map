@@ -1,4 +1,4 @@
-/* 首访补丁队列（fv4）
+/* 首访补丁队列（fv5）
  *
  * 背景：站内一批补丁原本只靠 Service Worker 在导航响应里注入，第一次访问的人
  * （SW 还没接管那一屏）拿不到——点史志只跳年不定位、史事地名还是旧值、
@@ -20,7 +20,8 @@
     ['js/nihon_mobile_hdr.js?v=mh4', 'nihon_mobile_hdr'],
     ['js/nihon_search_boost.js?v=sb1', 'nihon_search_boost'],
     ['js/nihon_event_theater.js?v=et12', 'nihon_event_theater'],
-    ['js/nihon_clause_pairs.js?v=cp1', 'nihon_clause_pairs']
+    ['js/nihon_clause_pairs.js?v=cp1', 'nihon_clause_pairs'],
+    ['js/nihon_passes.js?v=ps1', 'nihon_passes']
   ];
 
   function add() {
