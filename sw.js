@@ -1,4 +1,4 @@
-const VER = 'v110';
+const VER = 'v111';
 const CORE = 'nihon-core-' + VER;
 const RUNTIME = 'nihon-rt-' + VER;
 const PRECACHE = [
@@ -54,11 +54,32 @@ self.addEventListener('fetch', function (e) {
 
   if (req.mode === 'navigate') {
     e.respondWith((async function () {
-      try { return await fetch(req); }
+      let res;
+      try { res = await fetch(req); }
       catch (err) {
         const c = await caches.open(CORE);
         return (await c.match('./')) || (await c.match('index.html')) || Response.error();
       }
+      /* 首帧语言对齐：静态页是 <html lang="ja">，带 ?lang=zh / ?lang=en 进来时，
+         日语层会在应用启动前按 lang 判成日语、把日文写进史志数据本体，
+         之后切语言只剩半页日文。这里在 <head> 后补一段内联脚本，先把 lang 写成 URL 指定的语言。 */
+      try {
+        const lm = /[?&]lang=(zh|en)(?:&|$)/.exec(url.search);
+        const ct = res.headers.get('content-type') || '';
+        if (lm && res.ok && ct.indexOf('text/html') >= 0) {
+          const html = await res.text();
+          const tag = '<script>try{var m=/[?&]lang=(zh|en)(?:&|$)/.exec(location.search);if(m){document.documentElement.lang=m[1]==="zh"?"zh-CN":"en";}}catch(e){}</' + 'script>';
+          const out = html.replace(/<head([^>]*)>/i, function (s) { return s + tag; });
+          if (out !== html) {
+            const h = new Headers();
+            h.set('content-type', ct);
+            const cc = res.headers.get('cache-control');
+            if (cc) h.set('cache-control', cc);
+            return new Response(out, { status: res.status, statusText: res.statusText, headers: h });
+          }
+        }
+      } catch (err) {}
+      return res;
     })());
     return;
   }
