@@ -1,4 +1,4 @@
-/* 首访补丁队列（fv2）
+/* 首访补丁队列（fv3）
  *
  * 背景：站内一批补丁原本只靠 Service Worker 在导航响应里注入，第一次访问的人
  * （SW 还没接管那一屏）拿不到——点史志只跳年不定位、史事地名还是旧值、
@@ -13,11 +13,11 @@
   window.__NI_FIRST_VISIT__ = 1;
 
   var Q = [
-    ['js/nihon_lang_align.js?v=la1', 'nihon_lang_align'],
-    ['js/nihon_events_gap.js?v=eg4', 'nihon_events_gap'],
-    ['js/nihon_milestone_note.js?v=nt3', 'nihon_milestone_note'],
+    ['js/nihon_lang_align.js?v=la2', 'nihon_lang_align'],
+    ['js/nihon_events_gap.js?v=eg5', 'nihon_events_gap'],
+    ['js/nihon_milestone_note.js?v=nt4', 'nihon_milestone_note'],
     ['js/nihon_focus.js?v=f4', 'nihon_focus'],
-    ['js/nihon_mobile_hdr.js?v=mh3', 'nihon_mobile_hdr'],
+    ['js/nihon_mobile_hdr.js?v=mh4', 'nihon_mobile_hdr'],
     ['js/nihon_search_boost.js?v=sb1', 'nihon_search_boost'],
     ['js/nihon_event_theater.js?v=et12', 'nihon_event_theater']
   ];
