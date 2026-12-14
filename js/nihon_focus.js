@@ -1,9 +1,10 @@
-/* 史志条目点击定位（v114）
+/* 史志条目点击定位（v115）
  *
  * 日本分支的事件各带 siteCoords（该事件发生地），但数据里没有 coord 字段。
- * 应用的点按逻辑只认 coord，于是点一下只是把年份跳过去、镜头纹丝不动，
- * 看不出「这件事发生在哪」。这里在点击时把该条的 siteCoords 补成 coord，
- * 应用自己的取景逻辑随即把镜头推近到事发地，再在原地点一下呼吸圈作为落点提示。
+ * 应用的点按逻辑只认 coord，于是点一下只是把年份跳过去、镜头纹丝不动。
+ * 这里在点击时把该条的 siteCoords 补成 coord，应用自己会取景一次；
+ * 版图类条目不推进反倒退回全国视野，所以补一次 _panToward 强制推近，
+ * 再在事发地画一次呼吸圈作为落点提示。
  */
 (function () {
   'use strict';
@@ -68,9 +69,17 @@
   }
 
   function schedule(coord) {
+    /* 应用自己会先动一次镜头（版图类条目反而会退回全国视野），这里补一次推近，
+       保证点任何一条都真的落到事发地 */
+    setTimeout(function () {
+      var a = app();
+      if (a && typeof a._panToward === 'function') {
+        try { a._panToward(coord[0], coord[1]); } catch (e) { /* 忽略 */ }
+      }
+    }, 120);
     /* 镜头动画约 0.4s，落点圈等它走完再画，位置才准 */
-    setTimeout(function () { ping(coord); }, 480);
-    setTimeout(function () { ping(coord); }, 1100);
+    setTimeout(function () { ping(coord); }, 760);
+    setTimeout(function () { ping(coord); }, 1400);
   }
 
   document.addEventListener('click', function (ev) {
