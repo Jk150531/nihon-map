@@ -1,7 +1,8 @@
 /* 史事播报：跳年或点史志条目时，在地图左上浮现一张编年小卡。
  * 与右栏列表互补——列表给全景，卡片给「这一年这件大事」的一句读法，
  * 并可直接把镜头推到事发地（siteCoords）。
- * 只在用户主动换年/点条目时出现，首屏静默；可一键永久关闭。 */
+ * 只在用户主动换年/点条目时出现，首屏静默；可一键永久关闭。
+ * 手机上是贴地图底边的横幅，不占地图中心。 */
 (function () {
   'use strict';
   if (window.__NI_ET__) return;
@@ -112,8 +113,19 @@
     + '#ni-et .ni-et-mute{display:block;margin-top:6px;border:0;background:none;padding:0;'
     + 'font:inherit;font-size:9.5px;letter-spacing:.02em;color:rgba(150,130,108,.9);cursor:pointer}'
     + '#ni-et .ni-et-mute:hover{color:#8c1d18;text-decoration:underline}'
-    + '@media (max-width:960px){#ni-et{display:none}}'
-    + '@media (prefers-reduced-motion:reduce){#ni-et{transition:none}}';
+    + '@media (prefers-reduced-motion:reduce){#ni-et{transition:none}}'
+    /* 手机：贴地图底边的横幅，不占地图中心那块 */
+    + '@media (max-width:960px){'
+    + '#ni-et{left:10px;right:10px;width:auto;top:auto;bottom:12px;padding:9px 12px 10px;'
+    + 'border-radius:8px;border-left-width:3px;box-shadow:0 6px 22px rgba(60,44,28,.2);'
+    + 'transform:translateY(10px)}'
+    + '#ni-et .ni-et-year{margin-top:5px;font-size:10px}'
+    + '#ni-et .ni-et-title{font-size:14.5px;margin-top:2px}'
+    + '#ni-et .ni-et-note{margin-top:4px;font-size:11px;line-height:1.6;-webkit-line-clamp:2}'
+    + '#ni-et .ni-et-foot{margin-top:6px;padding-top:6px}'
+    + '#ni-et .ni-et-mute{margin-top:5px;font-size:9px}'
+    + '#ni-et .ni-et-skip{font-size:11px;padding:2px 0}'
+    + '}';
 
   function build() {
     if (box) return box;
@@ -186,9 +198,27 @@
     }, 4600);
   }
 
+  function isPhone() { return window.innerWidth <= 960; }
+
   /* 左栏图例（#map-key）占着左上角，卡片来了就顺到它下面，别压着图例 */
   function place() {
     var b = build();
+    if (isPhone()) {
+      /* 手机没有左栏，卡片贴地图区底边，并且躲开「收起年表」那枚浮动按钮 */
+      var vh = window.innerHeight;
+      var vf = document.getElementById('viewport-frame');
+      var gap = 12;
+      if (vf) gap = Math.max(12, Math.round(vh - vf.getBoundingClientRect().bottom) + 10);
+      var dk = document.getElementById('ni-dock-toggle');
+      if (dk) {
+        var dr = dk.getBoundingClientRect();
+        if (dr.height > 0 && dr.top > vh * 0.5) gap = Math.max(gap, Math.round(vh - dr.top) + 8);
+      }
+      b.style.top = 'auto';
+      b.style.bottom = gap + 'px';
+      return;
+    }
+    b.style.bottom = '';
     var top = 118;
     var k = document.getElementById('map-key');
     if (k && k.offsetParent !== null) {
@@ -202,7 +232,6 @@
   function show(list) {
     if (!list || !list.length) return;
     if (isOff()) return;
-    if (window.innerWidth < 960) return;
     items = list.slice(0, 3);
     cur = 0;
     paint();
@@ -276,7 +305,7 @@
     lastYear = y; lastDi = di;
     if (Date.now() < suppressUntil) return;
     if (Date.now() - bootAt < 7000) return;
-    if (isOff() || window.innerWidth < 960) return;
+    if (isOff()) return;
     if (Date.now() - lastFired < 9000) return;
     clearTimeout(hideTimer);
     hideTimer = setTimeout(function () {
@@ -295,7 +324,7 @@
     if (!li) return;
     /* 「释」小标与注文区归史事注脚本管，点那里是要展开注释，不抢 */
     if (tgt.closest && (tgt.closest('.ni-note-tag') || tgt.closest('.ni-note-box'))) return;
-    if (isOff() || window.innerWidth < 960) return;
+    if (isOff()) return;
     var a = app();
     var d = a && a.dynasties && a.dynasties[a.dynastyIdx];
     if (!d) return;
