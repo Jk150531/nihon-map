@@ -1,4 +1,4 @@
-const VER = 'v113';
+const VER = 'v114';
 var INLINE_FIX = "(function(){try{var m=/[?&]lang=(zh|en)(?:&|$)/.exec(location.search);if(m){document.documentElement.lang=m[1]==='zh'?'zh-CN':'en';}}catch(e){}"
 + "var JA={'Ashikaga Yoshiaki expelled':'足利義昭の追放','Onin War':'応仁の乱','Battle of Sekigahara':'関ヶ原の戦い'};"
 + "var ZH={'Ashikaga Yoshiaki expelled':'足利义昭追放','Onin War':'应仁之乱','Battle of Sekigahara':'关原之战'};"
@@ -72,12 +72,14 @@ self.addEventListener('fetch', function (e) {
          ① 首帧语言对齐：静态页是 <html lang="ja">，带 ?lang=zh / ?lang=en 进来时，
             日语层会在应用启动前按 lang 判成日语、把日文写进史志数据本体。
          ② 页面起来以后兜底：数据被烧成日文而界面是中文/英文时带 lang 重载一次；
-            日语界面里被英文补丁顶掉的那三条事件名换回日文；切回日语时地址栏也改回 lang=ja。 */
+            日语界面里被英文补丁顶掉的那三条事件名换回日文；切回日语时地址栏也改回 lang=ja。
+         另插入史志点击定位脚本。 */
       try {
         const ct0 = res.headers.get('content-type') || '';
         if (res.ok && ct0.indexOf('text/html') >= 0) {
           const html = await res.text();
-          const tag = '<' + 'script>' + INLINE_FIX + '</' + 'script>';
+          const tag = '<' + 'script>' + INLINE_FIX + '</' + 'script>'
+            + '<' + 'script defer src="js/nihon_focus.js?v=f1"></' + 'script>';
           const out = html.replace(/<head([^>]*)>/i, function (s2) { return s2 + tag; });
           if (out !== html) {
             const h = new Headers();
