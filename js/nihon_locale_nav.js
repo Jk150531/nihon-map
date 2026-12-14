@@ -13,6 +13,115 @@
   if (window.__NI_LOCALE_NAV__) return;
   window.__NI_LOCALE_NAV__ = 1;
 
+  /* ---------- 0. 语言收尾（三处已知的半语言状态） ----------
+   * a) 日语层不是换字典，是把日文写进 DYNASTY_DATA 本体；从日语切到中文/英文后
+   *    只剩下界面壳是新的，史志事件名还是 足利義昭の追放。这里盯住 data-locale，
+   *    一旦「界面不是日语、数据里却有假名」，带 lang 参数重载一次，拿干净的一份。
+   * b) 英文三条事件在字典里是空白（1467 应仁、1573 义昭追放、1600 关原），
+   *    字典到位后补进去并重绘一次。
+   * c) 中文界面的断代名还是日文写法（鎌倉 / 江戸），正文混着 摂津・伏見 这类新字体。
+   */
+  var KANA_RE = /[\u3040-\u30ff]/;
+  function kanaData() {
+    var D = window.DYNASTY_DATA;
+    if (!D) return false;
+    var list = D.length ? D : Object.keys(D).map(function (k) { return D[k]; });
+    for (var i = 0; i < list.length; i++) {
+      var ms = list[i] && list[i].milestones;
+      if (!ms || !ms.length) continue;
+      for (var j = 0; j < ms.length; j++) {
+        if (ms[j] && KANA_RE.test(String(ms[j].headline || ''))) return true;
+      }
+      return false;
+    }
+    return false;
+  }
+  var relock = false;
+  function relangFix() {
+    if (relock) return;
+    var loc = document.documentElement.getAttribute('data-locale');
+    var u;
+    try { u = new URL(location.href); } catch (e) { return; }
+    var urlLang = u.searchParams.get('lang');
+    var zhOrEn = function (x) { return x === 'zh' || x === 'en'; };
+    var target = zhOrEn(loc) ? loc : (zhOrEn(urlLang) ? urlLang : '');
+    if (!target) return;
+    /* 壳是目标语言、数据还是日文（从日语切过来） → 重载；
+       壳还停在日语、地址栏已经写了目标语言 → 也是同一病灶，一起修 */
+    var need = (loc === target && kanaData()) || (loc === 'ja' && urlLang === target);
+    if (!need) return;
+    var key = '__ni_lrel_' + target + '_' + urlLang;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+      localStorage.setItem('ni-lang-pref', target);
+    } catch (e2) { /* 忽略 */ }
+    u.searchParams.set('lang', target);
+    relock = true;
+    location.replace(u.toString());
+  }
+
+  var EN_ADD = {
+    'sengoku:1467': ['Onin War', 'Heian-kyo'],
+    'azuchi:1573': ['Ashikaga Yoshiaki expelled', 'Yamashiro provincial seat'],
+    'azuchi:1600': ['Battle of Sekigahara', 'Mino provincial seat']
+  };
+  function enTopUp() {
+    var E = window.EN_LOCALE;
+    if (!E || !E.milestones) return false;
+    var n = 0, k;
+    for (k in EN_ADD) {
+      if (!E.milestones[k]) { E.milestones[k] = EN_ADD[k]; n++; }
+    }
+    if (!n) return false;
+    var a = window.atlasApp;
+    if (a) {
+      a.searchIndex = null;
+      if (a.locale === 'en') { try { a.applyLocale(); } catch (e) { /* 忽略 */ } }
+    }
+    return true;
+  }
+
+  var ZH_CHAR = {
+    '鎌倉': '镰仓', '江戸': '江户', '摂': '摄', '徳': '德', '豊': '丰', '県': '县',
+    '戦': '战', '島': '岛', '沢': '泽', '辺': '边', '黒': '黑', '広': '广',
+    '塚': '冢', '絵': '绘', '隠': '隐', '剣': '剑', '桜': '樱', '鉄': '铁',
+    '竜': '龙', '岡': '冈', '斎': '斋', '塩': '盐', '浜': '滨', '瀬': '濑',
+    '児': '儿', '覚': '觉', '観': '观', '権': '权', '楽': '乐', '図': '图'
+  };
+  function zhChars(el) {
+    if (!el) return;
+    var t = el.textContent || '';
+    var v = t.replace(/鎌倉|江戸|[摂徳豊県戦島沢辺黒広塚絵隠剣桜鉄竜岡斎塩浜瀬児覚観権楽図]/g, function (m) {
+      return ZH_CHAR[m] || m;
+    });
+    if (v !== t) el.textContent = v;
+  }
+  function zhWatch() {
+    if (document.documentElement.getAttribute('data-locale') !== 'zh') return;
+    ['dynasty-title', 'dynasty-badge', 'dynasty-summary'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      zhChars(el);
+      if (el.getAttribute('data-zhw')) return;
+      el.setAttribute('data-zhw', '1');
+      try {
+        new MutationObserver(function () { zhChars(el); }).observe(el, { childList: true, characterData: true, subtree: true });
+      } catch (e) { /* 忽略 */ }
+    });
+  }
+
+  function langPolish() {
+    enTopUp();
+    zhWatch();
+    relangFix();
+  }
+  [600, 1600, 3200, 5000].forEach(function (ms) { setTimeout(langPolish, ms); });
+  try {
+    new MutationObserver(function () { setTimeout(langPolish, 900); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-locale'] });
+  } catch (e3) { /* 忽略 */ }
+
   var SELF_HOST = location.host;
   var CANON = 'https://jk150531.github.io/nihon-map/';
   var ALLOW_OPEN = ['jk150531.github.io', 'www.tiktok.com', 'tiktok.com', 'github.com'];
