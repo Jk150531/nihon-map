@@ -1,0 +1,43 @@
+name: wall-sync
+
+# 把「[留言]」issue 同步成 data/wall.json，供站内留言墙读取（访客侧不限流）。
+on:
+  schedule:
+    - cron: "17 * * * *"      # 每小时第 17 分钟
+  workflow_dispatch:
+
+concurrency:
+  group: wall-sync
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  issues: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build snapshot
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: python3 scripts/sync_wall.py
+
+      - name: Commit if changed
+        run: |
+          git config user.name "wall-sync"
+          git config user.email "actions@users.noreply.github.com"
+          if git diff --quiet -- data/wall.json; then
+            echo "no change"
+          else
+            git add data/wall.json
+            git commit -m "chore(wall): sync guestbook snapshot"
+            git push
+          fi
