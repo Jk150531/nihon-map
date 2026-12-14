@@ -186,6 +186,19 @@
     }, 4600);
   }
 
+  /* 左栏图例（#map-key）占着左上角，卡片来了就顺到它下面，别压着图例 */
+  function place() {
+    var b = build();
+    var top = 118;
+    var k = document.getElementById('map-key');
+    if (k && k.offsetParent !== null) {
+      var r = k.getBoundingClientRect();
+      if (r.height > 50 && r.top < 300) top = Math.round(r.bottom + 12);
+    }
+    if (top > window.innerHeight * 0.52) top = 118;
+    b.style.top = top + 'px';
+  }
+
   function show(list) {
     if (!list || !list.length) return;
     if (isOff()) return;
@@ -193,6 +206,7 @@
     items = list.slice(0, 3);
     cur = 0;
     paint();
+    place();
     var b = build();
     clearTimeout(hideTimer);
     /* 先落位再淡入，避免首帧从上滑进来 */
