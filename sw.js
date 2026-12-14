@@ -1,4 +1,4 @@
-const VER = 'v147';
+const VER = 'v148';
 var INLINE_FIX = "(function(){try{var m=/[?&]lang=(zh|en)(?:&|$)/.exec(location.search);if(m){document.documentElement.lang=m[1]==='zh'?'zh-CN':'en';}}catch(e){}"
 + "var JA={'Ashikaga Yoshiaki expelled':'足利義昭の追放','Onin War':'応仁の乱','Battle of Sekigahara':'関ヶ原の戦い'};"
 + "var ZH={'Ashikaga Yoshiaki expelled':'足利义昭追放','Onin War':'应仁之乱','Battle of Sekigahara':'关原之战'};"
@@ -23,7 +23,7 @@ const PRECACHE = [
   'js/nihon_gest.js?v=g3',
   'js/nihon_load.js?v=l3',
   'js/nihon_lang_align.js?v=la2',
-  'js/nihon_first_visit.js?v=fv10',
+  'js/nihon_first_visit.js?v=fv11',
   'js/nihon_event_theater.js?v=et12',
   'js/nihon_legend_delta.js?v=ld2',
   'js/nihon_mobile_hdr.js?v=mh4',
@@ -35,7 +35,7 @@ const PRECACHE = [
   'js/nihon_milestone_en.js?v=me1',
   'js/nihon_bio_en.js?v=be1',
   'js/nihon_event_en.js?v=es1',
-  'js/nihon_place_names_en.js?v=pn1',
+  'js/nihon_place_names_en.js?v=pn2',
   'js/nihon_fullmap.js?v=f1',
   'js/nihon_diag.js?v=d1',
   'js/nihon_polity.js?v=p1',
@@ -99,7 +99,7 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_focus.js?v=f4"></' + 'script>'
             + '<' + 'script defer src="js/nihon_search_boost.js?v=sb1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_milestone_note.js?v=nt4"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_hant.js?v=ht1"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_sant.js?v=ht1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_event_theater.js?v=et12"></' + 'script>'
             + '<' + 'script defer src="js/nihon_legend_delta.js?v=ld2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_mobile_hdr.js?v=mh4"></' + 'script>'
@@ -111,7 +111,7 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_milestone_en.js?v=me1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_bio_en.js?v=be1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_event_en.js?v=es1"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_place_names_en.js?v=pn1"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_place_names_en.js?v=pn2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_wall_gh.js?v=wg2"></' + 'script>';
           const out = html.replace(/<head([^>]*)>/i, function (s2) { return s2 + tag; });
           if (out !== html) {
