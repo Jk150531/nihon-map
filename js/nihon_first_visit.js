@@ -13,6 +13,7 @@
   window.__NI_FIRST_VISIT__ = 1;
 
   var Q = [
+    ['js/nihon_lang_align.js?v=la1', 'nihon_lang_align'],
     ['js/nihon_events_gap.js?v=eg4', 'nihon_events_gap'],
     ['js/nihon_milestone_note.js?v=nt3', 'nihon_milestone_note'],
     ['js/nihon_focus.js?v=f4', 'nihon_focus'],
