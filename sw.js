@@ -1,4 +1,4 @@
-const VER = 'v114';
+const VER = 'v115';
 var INLINE_FIX = "(function(){try{var m=/[?&]lang=(zh|en)(?:&|$)/.exec(location.search);if(m){document.documentElement.lang=m[1]==='zh'?'zh-CN':'en';}}catch(e){}"
 + "var JA={'Ashikaga Yoshiaki expelled':'足利義昭の追放','Onin War':'応仁の乱','Battle of Sekigahara':'関ヶ原の戦い'};"
 + "var ZH={'Ashikaga Yoshiaki expelled':'足利义昭追放','Onin War':'应仁之乱','Battle of Sekigahara':'关原之战'};"
