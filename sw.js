@@ -1,4 +1,4 @@
-const VER = 'v132';
+const VER = 'v133';
 var INLINE_FIX = "(function(){try{var m=/[?&]lang=(zh|en)(?:&|$)/.exec(location.search);if(m){document.documentElement.lang=m[1]==='zh'?'zh-CN':'en';}}catch(e){}"
 + "var JA={'Ashikaga Yoshiaki expelled':'足利義昭の追放','Onin War':'応仁の乱','Battle of Sekigahara':'関ヶ原の戦い'};"
 + "var ZH={'Ashikaga Yoshiaki expelled':'足利义昭追放','Onin War':'应仁之乱','Battle of Sekigahara':'关原之战'};"
@@ -36,7 +36,7 @@ const PRECACHE = [
   'assets/nihon_sea_foam.webp?v=w4',
   'assets/nihon_sea_mask.webp?v=w4',
   'assets/nihon_relief_merc.webp?v=ja23b',
-  'assets/icons/kiku_solid_192.webp'
+  'icons/kiku_solid_192.webp'
 ];
 
 self.addEventListener('install', function (e) {
@@ -94,7 +94,7 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_mobile_hdr.js?v=mh2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_seat_chip.js?v=sc1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_events_gap.js?v=eg1"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_wall_gh.js?v=wg1"></' + 'script>';
+            + '<' + 'script defer src="js/nihon_wall_gh.js?v=wg2"></' + 'script>';
           const out = html.replace(/<head([^>]*)>/i, function (s2) { return s2 + tag; });
           if (out !== html) {
             const h = new Headers();
