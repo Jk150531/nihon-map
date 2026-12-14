@@ -1,4 +1,4 @@
-const VER = 'v115';
+const VER = 'v116';
 var INLINE_FIX = "(function(){try{var m=/[?&]lang=(zh|en)(?:&|$)/.exec(location.search);if(m){document.documentElement.lang=m[1]==='zh'?'zh-CN':'en';}}catch(e){}"
 + "var JA={'Ashikaga Yoshiaki expelled':'足利義昭の追放','Onin War':'応仁の乱','Battle of Sekigahara':'関ヶ原の戦い'};"
 + "var ZH={'Ashikaga Yoshiaki expelled':'足利义昭追放','Onin War':'应仁之乱','Battle of Sekigahara':'关原之战'};"
@@ -79,7 +79,7 @@ self.addEventListener('fetch', function (e) {
         if (res.ok && ct0.indexOf('text/html') >= 0) {
           const html = await res.text();
           const tag = '<' + 'script>' + INLINE_FIX + '</' + 'script>'
-            + '<' + 'script defer src="js/nihon_focus.js?v=f1"></' + 'script>';
+            + '<' + 'script defer src="js/nihon_focus.js?v=f2"></' + 'script>';
           const out = html.replace(/<head([^>]*)>/i, function (s2) { return s2 + tag; });
           if (out !== html) {
             const h = new Headers();
