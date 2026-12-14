@@ -3,11 +3,12 @@
    与 nihon_focus.js 的点击定位共存：capture 阶段拦下标签与注文区的点击。 */
 (function () {
   'use strict';
-  var TAG = { zh: '释', ja: '註', en: 'note' };
-  var HEAD = { zh: '史事注', ja: '史註', en: 'Note' };
+  var TAG = { zh: '释', 'zh-tw': '釋', ja: '註', en: 'note' };
+  var HEAD = { zh: '史事注', 'zh-tw': '史事註', ja: '史註', en: 'Note' };
 
   function locale() {
     var d = document.documentElement.getAttribute('data-locale') || '';
+    if (d === 'zh-tw') return 'zh-tw';
     if (d.indexOf('en') === 0) return 'en';
     if (d.indexOf('ja') === 0) return 'ja';
     if (d.indexOf('zh') === 0) return 'zh';
@@ -96,7 +97,14 @@
     hd.className = 'ni-note-head';
     hd.textContent = HEAD[locale()];
     panel.appendChild(hd);
-    panel.appendChild(document.createTextNode(box));
+    var body = box;
+    try {
+      if (locale() === 'zh-tw' && window.ZH_HANT_CONV && typeof window.ZH_HANT_CONV.toHant === 'function') {
+        body = window.ZH_HANT_CONV.toHant(box);
+      }
+    } catch (eC) {}
+    panel.setAttribute('data-ni-raw', box);
+    panel.appendChild(document.createTextNode(body));
 
     head.appendChild(tag);
     li.appendChild(panel);
@@ -126,6 +134,23 @@
     for (var i = 0; i < tags.length; i++) tags[i].textContent = TAG[ld];
     var heads = document.querySelectorAll('.ni-note-box .ni-note-head');
     for (var j = 0; j < heads.length; j++) heads[j].textContent = HEAD[ld];
+    /* 注文本身也要跟着语言重排：存了原文（简体），切繁时现算。 */
+    var boxes = document.querySelectorAll('.ni-note-box');
+    for (var k = 0; k < boxes.length; k++) {
+      var b = boxes[k];
+      var raw = b.getAttribute('data-ni-raw');
+      if (!raw) continue;
+      var out = raw;
+      try {
+        if (ld === 'zh-tw' && window.ZH_HANT_CONV && typeof window.ZH_HANT_CONV.toHant === 'function') {
+          out = window.ZH_HANT_CONV.toHant(raw);
+        }
+      } catch (eR) {}
+      for (var m = b.childNodes.length - 1; m >= 0; m--) {
+        if (b.childNodes[m].nodeType === 3) b.removeChild(b.childNodes[m]);
+      }
+      b.appendChild(document.createTextNode(out));
+    }
   }
 
   document.addEventListener('click', function (e) {
