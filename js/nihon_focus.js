@@ -153,7 +153,7 @@
               era: ['试读年号', '年号を読む', 'Read the era'] };
 
   function relabel() {
-    var bs = document.querySelectorAll('#start-guide .ni-sg-item');
+    var bs = document.querySelectorAll('.ni-sg-item');
     for (var i = 0; i < bs.length; i++) {
       var t = LAB[bs[i].getAttribute('data-ni-act')];
       if (t) bs[i].textContent = L(t[0], t[1], t[2]);
@@ -181,6 +181,34 @@
     return true;
   }
 
+  /* 预设了年份或刷新回来的老访客看不到功能导览条，这时只留一枚小胶囊，
+     免得两个入口彻底消失 */
+  function fallback() {
+    if (document.getElementById('ni-tour-mini')) return;
+    var g = document.getElementById('start-guide');
+    if (g && !g.classList.contains('is-hidden') && g.getBoundingClientRect().width > 10) return;
+    var css = document.getElementById('ni-tour-mini-css');
+    if (!css) {
+      css = document.createElement('style');
+      css.id = 'ni-tour-mini-css';
+      css.textContent = '#ni-tour-mini{position:fixed;left:50%;top:104px;transform:translateX(-50%);z-index:70;'
+        + 'display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;'
+        + 'background:rgba(250,246,236,.94);border:1px solid rgba(140,29,24,.16);'
+        + 'box-shadow:0 4px 14px rgba(60,44,28,.1);font:12px/1.3 "Songti SC",serif}'
+        + '#ni-tour-mini button{border:0;background:none;color:#8c1d18;font:inherit;cursor:pointer;padding:2px 4px}'
+        + '#ni-tour-mini button:hover{text-decoration:underline}'
+        + '#ni-tour-mini i{color:#c2b399;font-style:normal}'
+        + '@media (max-width:820px){#ni-tour-mini{top:96px}}';
+      document.head.appendChild(css);
+    }
+    var d = document.createElement('div');
+    d.id = 'ni-tour-mini';
+    d.innerHTML = '<button type="button" class="ni-sg-item" data-ni-act="stroll">' + L(LAB.stroll[0], LAB.stroll[1], LAB.stroll[2]) + '</button>'
+      + '<i>·</i>'
+      + '<button type="button" class="ni-sg-item" data-ni-act="era">' + L(LAB.era[0], LAB.era[1], LAB.era[2]) + '</button>';
+    document.body.appendChild(d);
+  }
+
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest ? ev.target.closest('.ni-sg-item') : null;
     if (!b) return;
@@ -194,6 +222,7 @@
     if (++tries > 60 || inject()) { clearInterval(timer); }
   }, 500);
   inject();
+  setTimeout(function () { try { fallback(); } catch (e) {} }, 6000);
   try {
     new MutationObserver(relabel).observe(document.documentElement, { attributes: true, attributeFilter: ['data-locale'] });
   } catch (e) {}
