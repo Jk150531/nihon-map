@@ -96,9 +96,11 @@
   }, true);
 })();
 
-/* ---- 初来乍到（对照江山时序的引导条）：把顶部那行死提示换成三个能点的入口 ---- */
+/* ---- 初来乍到：往应用自带的功能导览条里补两个能真的动起来的入口 ----
+ * 应用自己已有一条 #start-guide（初来乍到 ｜ 点人溯事 · 寻一处故地 · 国名小试），
+ * 这里不另起一条，只往里加「随芭蕉行脚」「试读年号」两项，样式沿用 .sg-item。
+ */
 (function () {
-  var KEY = 'ni-tour-v1';
   function app() { return window.atlasApp; }
   function L(zh, ja, en) {
     var d = document.documentElement.getAttribute('data-locale') || 'ja';
@@ -118,11 +120,11 @@
     t.textContent = txt;
     t.style.opacity = '1';
     clearTimeout(t.__h);
-    t.__h = setTimeout(function () { t.style.opacity = '0'; }, 2600);
+    t.__h = setTimeout(function () { t.style.opacity = '0'; }, 2800);
   }
-  function yearNow() { var a = app(); return a ? Math.round(a.year) : null; }
 
-  function tourStroll() {
+  /* 芭蕉行脚：《奥の細道》一路的年份，逐站推过去 */
+  function stroll() {
     var a = app(); if (!a) return;
     var stops = [1600, 1635, 1689, 1707, 1853, 1868];
     var i = 0;
@@ -135,83 +137,68 @@
     })();
   }
 
-  function tourBattle() {
+  function eraRead() {
     var a = app(); if (!a) return;
-    var pool = [];
-    (a.dynasties || []).forEach(function (d) {
-      (d.milestones || []).forEach(function (m) {
-        if (/戦|战|役|合戦/.test(String(m.headline || '')) && m.siteCoords && m.siteCoords[0]) pool.push(m);
-      });
-    });
-    if (!pool.length) return;
-    var m = pool[Math.floor(Math.random() * pool.length)];
-    var c = m.siteCoords[0];
-    if (!m.coord) m.coord = [Number(c[0]), Number(c[1])];
-    try { a.jumpToYear(m.year); } catch (e) {}
-    setTimeout(function () {
-      if (typeof a._panToward === 'function') { try { a._panToward(m.coord[0], m.coord[1]); } catch (e) {} }
-      toast(m.year + ' · ' + String(m.headline || '').replace(/<[^>]*>/g, '') + (m.site ? ' · ' + m.site : ''));
-    }, 60);
-  }
-
-  function tourEra() {
-    var a = app(); if (!a) return;
-    var y = yearNow(); if (y === null) return;
+    var y = Math.round(a.year);
+    if (y < 645) {
+      toast(L('公元 ' + y + ' 年 · 年号始于大化元年（645）', '西暦 ' + y + ' 年 · 年号は大化元年（645）から',
+        y + ' CE · era names begin with Taika 1 (645)'));
+      return;
+    }
     var era = a.formatEraLabel ? a.formatEraLabel(y, a.dynasties[a.dynastyIdx]) : '';
     toast(L('公元 ' + y + ' 年 = ' + era, '西暦 ' + y + ' 年 = ' + era, y + ' CE = ' + era));
   }
 
-  var closed = false;
-  function paint() {
-    if (closed || document.getElementById('ni-tour-bar')) return;
-    var bar = document.createElement('div');
-    bar.id = 'ni-tour-bar';
-    bar.innerHTML = '<span class="ni-tour-lead">' + L('初来乍到', 'はじめての方へ', 'New here?') + '</span>'
-      + '<button type="button" class="ni-tour-chip" data-act="stroll">' + L('随芭蕉行脚', '芭蕉の足跡をたどる', 'Follow Basho') + '</button>'
-      + '<button type="button" class="ni-tour-chip" data-act="battle">' + L('寻一处古战场', '古戦場をひとつ', 'Find a battlefield') + '</button>'
-      + '<button type="button" class="ni-tour-chip" data-act="era">' + L('试读年号', '年号を読む', 'Read the era') + '</button>'
-      + '<button type="button" class="ni-tour-x" aria-label="close">×</button>';
-    document.body.appendChild(bar);
-    var g = document.getElementById('gesture-guide');
-    if (g) { bar.__g = g; g.style.visibility = 'hidden'; }
-    bar.addEventListener('click', function (ev) {
-      var b = ev.target.closest ? ev.target.closest('[data-act],.ni-tour-x') : null;
-      if (!b) return;
-      if (b.classList.contains('ni-tour-x')) {
-        closed = true;
-        try { localStorage.setItem(KEY, '1'); } catch (e) {}
-        if (bar.__g) bar.__g.style.visibility = '';
-        bar.remove();
-        return;
-      }
-      var act = b.getAttribute('data-act');
-      if (act === 'stroll') tourStroll();
-      else if (act === 'battle') tourBattle();
-      else if (act === 'era') tourEra();
-    });
+  var LAB = { stroll: ['随芭蕉行脚', '芭蕉の足跡をたどる', 'Follow Basho'],
+              era: ['试读年号', '年号を読む', 'Read the era'] };
+
+  function relabel() {
+    var bs = document.querySelectorAll('#start-guide .ni-sg-item');
+    for (var i = 0; i < bs.length; i++) {
+      var t = LAB[bs[i].getAttribute('data-ni-act')];
+      if (t) bs[i].textContent = L(t[0], t[1], t[2]);
+    }
   }
 
-  try {
-    if (localStorage.getItem(KEY)) return;
-  } catch (e) {}
-  var css = document.createElement('style');
-  css.textContent = '#ni-tour-bar{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:70;'
-    + 'display:flex;align-items:center;gap:6px;padding:5px 8px 5px 13px;max-width:calc(100vw - 24px);'
-    + 'background:rgba(250,246,236,.96);border:1px solid rgba(140,29,24,.2);border-radius:999px;'
-    + 'box-shadow:0 6px 18px rgba(60,44,28,.14);font:12.5px/1.35 "Songti SC","Hiragino Mincho ProN",serif;color:#3b2f24}'
-    + '#ni-tour-bar .ni-tour-lead{opacity:.7;white-space:nowrap}'
-    + '#ni-tour-bar .ni-tour-chip{white-space:nowrap;border:1px solid rgba(140,29,24,.32);background:rgba(255,253,247,.9);'
-    + 'color:#8c1d18;border-radius:999px;padding:3px 10px;font:inherit;cursor:pointer;transition:background .18s,color .18s}'
-    + '#ni-tour-bar .ni-tour-chip:hover{background:#8c1d18;color:#fdf8ee}'
-    + '#ni-tour-bar .ni-tour-x{border:0;background:none;color:#8a7a64;font-size:14px;line-height:1;cursor:pointer;padding:0 2px}'
-    + '@media (max-width:820px){#ni-tour-bar{top:56px;left:8px;right:8px;transform:none;flex-wrap:wrap;'
-    + 'justify-content:center;border-radius:14px;padding:7px 8px}}';
-  document.head.appendChild(css);
+  function inject() {
+    var g = document.getElementById('start-guide');
+    if (!g || g.querySelector('.ni-sg-item') || g.classList.contains('is-hidden')) return false;
+    var host = g.querySelector('.sg-close') || null;
+    var frag = document.createDocumentFragment();
+    ['stroll', 'era'].forEach(function (act) {
+      var sep = document.createElement('span');
+      sep.className = 'sg-sep ni-sg-sep';
+      sep.textContent = '·';
+      frag.appendChild(sep);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sg-item ni-sg-item';
+      b.setAttribute('data-ni-act', act);
+      b.textContent = L(LAB[act][0], LAB[act][1], LAB[act][2]);
+      frag.appendChild(b);
+    });
+    if (host) g.insertBefore(frag, host); else g.appendChild(frag);
+    return true;
+  }
+
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.ni-sg-item') : null;
+    if (!b) return;
+    var act = b.getAttribute('data-ni-act');
+    if (act === 'stroll') stroll();
+    else if (act === 'era') eraRead();
+  }, true);
+
   var tries = 0;
   var timer = setInterval(function () {
-    if (++tries > 40) { clearInterval(timer); return; }
-    paint();
-  }, 600);
-  paint();
-
+    if (++tries > 60 || inject()) { clearInterval(timer); }
+  }, 500);
+  inject();
+  try {
+    new MutationObserver(relabel).observe(document.documentElement, { attributes: true, attributeFilter: ['data-locale'] });
+  } catch (e) {}
+  try {
+    var host0 = document.getElementById('start-guide');
+    if (host0) new MutationObserver(function () { if (!inject()) relabel(); }).observe(host0, { childList: true });
+  } catch (e) {}
 })();
