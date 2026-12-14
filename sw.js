@@ -1,4 +1,4 @@
-const VER = 'v135';
+const VER = 'v136';
 var INLINE_FIX = "(function(){try{var m=/[?&]lang=(zh|en)(?:&|$)/.exec(location.search);if(m){document.documentElement.lang=m[1]==='zh'?'zh-CN':'en';}}catch(e){}"
 + "var JA={'Ashikaga Yoshiaki expelled':'足利義昭の追放','Onin War':'応仁の乱','Battle of Sekigahara':'関ヶ原の戦い'};"
 + "var ZH={'Ashikaga Yoshiaki expelled':'足利义昭追放','Onin War':'应仁之乱','Battle of Sekigahara':'关原之战'};"
@@ -22,11 +22,12 @@ const PRECACHE = [
   'js/nihon_locale_nav.js?v=ln3',
   'js/nihon_gest.js?v=g3',
   'js/nihon_load.js?v=l3',
+  'js/nihon_first_visit.js?v=fv1',
   'js/nihon_event_theater.js?v=et12',
   'js/nihon_legend_delta.js?v=ld2',
   'js/nihon_mobile_hdr.js?v=mh3',
   'js/nihon_seat_chip.js?v=sc1',
-  'js/nihon_events_gap.js?v=eg2',
+  'js/nihon_events_gap.js?v=eg3',
   'js/nihon_fullmap.js?v=f1',
   'js/nihon_diag.js?v=d1',
   'js/nihon_polity.js?v=p1',
@@ -79,7 +80,7 @@ self.addEventListener('fetch', function (e) {
          ② 页面起来以后兜底：数据被烧成日文而界面是中文/英文时带 lang 重载一次；
             日语界面里被英文补丁顶掉的那三条事件名换回日文；切回日语时地址栏也改回 lang=ja。
          另插入史志点击定位脚本、史事名搜索补漏脚本、史事「释/釋」注脚本、繁简互换脚本、史事播报卡、
-         图例「较上一帧」行。 */
+         图例「较上一帧」行。首访时 nihon_first_visit.js 会按同一批 URL 先补一遍。 */
       try {
         const ct0 = res.headers.get('content-type') || '';
         if (res.ok && ct0.indexOf('text/html') >= 0) {
@@ -93,7 +94,7 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_legend_delta.js?v=ld2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_mobile_hdr.js?v=mh3"></' + 'script>'
             + '<' + 'script defer src="js/nihon_seat_chip.js?v=sc1"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_events_gap.js?v=eg2"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_events_gap.js?v=eg3"></' + 'script>'
             + '<' + 'script defer src="js/nihon_wall_gh.js?v=wg2"></' + 'script>';
           const out = html.replace(/<head([^>]*)>/i, function (s2) { return s2 + tag; });
           if (out !== html) {
