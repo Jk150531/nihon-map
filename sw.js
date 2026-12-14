@@ -1,4 +1,4 @@
-const VER = 'v125';
+const VER = 'v126';
 var INLINE_FIX = "(function(){try{var m=/[?&]lang=(zh|en)(?:&|$)/.exec(location.search);if(m){document.documentElement.lang=m[1]==='zh'?'zh-CN':'en';}}catch(e){}"
 + "var JA={'Ashikaga Yoshiaki expelled':'足利義昭の追放','Onin War':'応仁の乱','Battle of Sekigahara':'関ヶ原の戦い'};"
 + "var ZH={'Ashikaga Yoshiaki expelled':'足利义昭追放','Onin War':'应仁之乱','Battle of Sekigahara':'关原之战'};"
@@ -22,7 +22,7 @@ const PRECACHE = [
   'js/nihon_locale_nav.js?v=ln3',
   'js/nihon_gest.js?v=g3',
   'js/nihon_load.js?v=l3',
-  'js/nihon_event_theater.js?v=et7',
+  'js/nihon_event_theater.js?v=et10',
   'js/nihon_fullmap.js?v=f1',
   'js/nihon_diag.js?v=d1',
   'js/nihon_polity.js?v=p1',
@@ -74,7 +74,7 @@ self.addEventListener('fetch', function (e) {
             日语层会在应用启动前按 lang 判成日语、把日文写进史志数据本体。
          ② 页面起来以后兜底：数据被烧成日文而界面是中文/英文时带 lang 重载一次；
             日语界面里被英文补丁顶掉的那三条事件名换回日文；切回日语时地址栏也改回 lang=ja。
-         另插入史志点击定位脚本、史事名搜索补漏脚本、史事「释/釋」注脚本、繁简互换脚本。 */
+         另插入史志点击定位脚本、史事名搜索补漏脚本、史事「释/釋」注脚本、繁简互换脚本、史事播报卡。 */
       try {
         const ct0 = res.headers.get('content-type') || '';
         if (res.ok && ct0.indexOf('text/html') >= 0) {
@@ -84,7 +84,7 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_search_boost.js?v=sb1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_milestone_note.js?v=nt3"></' + 'script>'
             + '<' + 'script defer src="js/nihon_hant.js?v=ht1"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_event_theater.js?v=et7"></' + 'script>';
+            + '<' + 'script defer src="js/nihon_event_theater.js?v=et10"></' + 'script>';
           const out = html.replace(/<head([^>]*)>/i, function (s2) { return s2 + tag; });
           if (out !== html) {
             const h = new Headers();
