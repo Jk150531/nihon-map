@@ -32,7 +32,7 @@
       author: "作者",
       openGithub: "已在 GitHub 打开：登录后点 Submit 就会出现在墙上。",
       tooShort: "至少写四个字再发。",
-      hintWall: "留言公开可见，作者会在 GitHub 里回复，回复也会显示在这里。",
+      hintWall: "留言公开可见，一般 20 分钟内出现在这里；作者的回复也同步到墙上。",
       goRepo: "在 GitHub 上看全部"
     },
     en: {
@@ -47,7 +47,7 @@
       author: "author",
       openGithub: "Opened on GitHub — sign in, hit Submit, and it appears here.",
       tooShort: "Write at least four characters.",
-      hintWall: "Notes are public. Replies are posted on GitHub and mirrored here.",
+      hintWall: "Notes are public and appear here within about 20 minutes. Replies appear here too.",
       goRepo: "See all on GitHub"
     }
   };
@@ -333,7 +333,7 @@
     var paneWall = document.createElement("div");
     paneWall.className = "ni-wall-pane is-on";
     paneWall.setAttribute("data-pane", "wall");
-    paneWall.innerHTML = '<div class="ni-wall-note">' + esc(tt().hintWall) + '</div>' +
+    paneWall.innerHTML = '<div class="ni-wall-note">' + esc(tt().hintWall) + "</div>" +
       '<div class="ni-wall-list" id="ni-wall-list"><div class="ni-wall-empty">' + esc(tt().loading) + "</div></div>";
 
     var paneWrite = document.createElement("div");

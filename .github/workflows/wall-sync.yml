@@ -3,7 +3,7 @@ name: wall-sync
 # 把「[留言]」issue 同步成 data/wall.json，供站内留言墙读取（访客侧不限流）。
 on:
   schedule:
-    - cron: "17 * * * *"      # 每小时第 17 分钟
+    - cron: "*/20 * * * *"    # 每 20 分钟同步一次（有变化才提交）
   workflow_dispatch:
 
 concurrency:

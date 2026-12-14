@@ -83,11 +83,24 @@ def main():
         page += 1
 
     items.sort(key=lambda x: (x.get("at") or ""), reverse=True)
+    items = items[:MAX_ITEMS]
+
+    # 内容没变就一行都不写：否则 generated_at 每次都变，会让 Actions 每小时产生一个空提交。
+    if os.path.exists("data/wall.json"):
+        try:
+            with open("data/wall.json", encoding="utf-8") as f:
+                prev = json.load(f)
+            if prev.get("items") == items and prev.get("repo") == repo:
+                print("wall unchanged:", len(items))
+                return 0
+        except Exception:
+            pass
+
     out = {
         "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "repo": repo,
         "count": len(items),
-        "items": items[:MAX_ITEMS],
+        "items": items,
     }
     os.makedirs("data", exist_ok=True)
     with open("data/wall.json", "w", encoding="utf-8") as f:
