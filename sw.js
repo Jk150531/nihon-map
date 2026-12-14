@@ -1,11 +1,11 @@
-const VER = 'v112';
+const VER = 'v113';
 var INLINE_FIX = "(function(){try{var m=/[?&]lang=(zh|en)(?:&|$)/.exec(location.search);if(m){document.documentElement.lang=m[1]==='zh'?'zh-CN':'en';}}catch(e){}"
 + "var JA={'Ashikaga Yoshiaki expelled':'足利義昭の追放','Onin War':'応仁の乱','Battle of Sekigahara':'関ヶ原の戦い'};"
 + "var ZH={'Ashikaga Yoshiaki expelled':'足利义昭追放','Onin War':'应仁之乱','Battle of Sekigahara':'关原之战'};"
 + "var K=/[\u3040-\u30ff]/;"
 + "function fixList(){var loc=document.documentElement.getAttribute('data-locale');if(loc!=='ja'&&loc!=='zh')return;var map=loc==='ja'?JA:ZH;var ul=document.getElementById('milestone-list');if(!ul)return;var ls=ul.querySelectorAll('li');for(var i=0;i<ls.length;i++){var n=ls[i];for(var k in map){if(n.textContent.indexOf(k)>=0){n.textContent=n.textContent.split(k).join(map[k]);}}}}"
 + "function burned(){var D=window.DYNASTY_DATA;if(!D)return false;var L=D.length?D:Object.keys(D).map(function(k){return D[k]});for(var i=0;i<L.length;i++){var ms=L[i]&&L[i].milestones;if(!ms||!ms.length)continue;for(var j=0;j<ms.length;j++){if(ms[j]&&K.test(String(ms[j].headline||'')))return true}return false}return false}"
-+ "function tick(){try{fixList();var loc=document.documentElement.getAttribute('data-locale');if(loc==='zh'||loc==='en'){if(burned()){var key='__ni_rl2_'+loc;var n=+(sessionStorage.getItem(key)||0);if(n<3){sessionStorage.setItem(key,String(n+1));var u=new URL(location.href);u.searchParams.set('lang',loc);location.replace(u.toString());return;}}else{sessionStorage.removeItem('__ni_rl2_'+loc);}}}catch(e){}setTimeout(tick,1500);}"
++ "function tick(){try{fixList();var loc=document.documentElement.getAttribute('data-locale');if(loc==='ja'){var uj=new URL(location.href);var vj=uj.searchParams.get('lang');if(vj&&vj!=='ja'){uj.searchParams.set('lang','ja');history.replaceState(history.state,'',uj.toString());}}if(loc==='zh'||loc==='en'){if(burned()){var key='__ni_rl2_'+loc;var n=+(sessionStorage.getItem(key)||0);if(n<3){sessionStorage.setItem(key,String(n+1));var u=new URL(location.href);u.searchParams.set('lang',loc);location.replace(u.toString());return;}}else{sessionStorage.removeItem('__ni_rl2_'+loc);}}}catch(e){}setTimeout(tick,1500);}"
 + "if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){setTimeout(tick,1200);});}else{setTimeout(tick,1200);}})();";
 const CORE = 'nihon-core-' + VER;
 const RUNTIME = 'nihon-rt-' + VER;
@@ -72,7 +72,7 @@ self.addEventListener('fetch', function (e) {
          ① 首帧语言对齐：静态页是 <html lang="ja">，带 ?lang=zh / ?lang=en 进来时，
             日语层会在应用启动前按 lang 判成日语、把日文写进史志数据本体。
          ② 页面起来以后兜底：数据被烧成日文而界面是中文/英文时带 lang 重载一次；
-            日语界面里被英文补丁顶掉的那三条事件名换回日文。 */
+            日语界面里被英文补丁顶掉的那三条事件名换回日文；切回日语时地址栏也改回 lang=ja。 */
       try {
         const ct0 = res.headers.get('content-type') || '';
         if (res.ok && ct0.indexOf('text/html') >= 0) {
