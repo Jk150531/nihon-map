@@ -2,7 +2,7 @@ const VER = 'v134';
 var INLINE_FIX = "(function(){try{var m=/[?&]lang=(zh|en)(?:&|$)/.exec(location.search);if(m){document.documentElement.lang=m[1]==='zh'?'zh-CN':'en';}}catch(e){}"
 + "var JA={'Ashikaga Yoshiaki expelled':'足利義昭の追放','Onin War':'応仁の乱','Battle of Sekigahara':'関ヶ原の戦い'};"
 + "var ZH={'Ashikaga Yoshiaki expelled':'足利义昭追放','Onin War':'应仁之乱','Battle of Sekigahara':'关原之战'};"
-+ "var K=/[\\u3040-\\u30ff]/;"
++ "var K=/[\u3040-\u30ff]/;"
 + "function fixList(){var loc=document.documentElement.getAttribute('data-locale');if(loc!=='ja'&&loc!=='zh')return;var map=loc==='ja'?JA:ZH;var ul=document.getElementById('milestone-list');if(!ul)return;var ls=ul.querySelectorAll('li');for(var i=0;i<ls.length;i++){var n=ls[i];for(var k in map){if(n.textContent.indexOf(k)>=0){n.textContent=n.textContent.split(k).join(map[k]);}}}}"
 + "function burned(){var D=window.DYNASTY_DATA;if(!D)return false;var L=D.length?D:Object.keys(D).map(function(k){return D[k]});for(var i=0;i<L.length;i++){var ms=L[i]&&L[i].milestones;if(!ms||!ms.length)continue;for(var j=0;j<ms.length;j++){if(ms[j]&&K.test(String(ms[j].headline||'')))return true}return false}return false}"
 + "function tick(){try{fixList();var loc=document.documentElement.getAttribute('data-locale');if(loc==='ja'){var uj=new URL(location.href);var vj=uj.searchParams.get('lang');if(vj&&vj!=='ja'){uj.searchParams.set('lang','ja');history.replaceState(history.state,'',uj.toString());}}if(loc==='zh'||loc==='en'){if(burned()){var key='__ni_rl2_'+loc;var n=+(sessionStorage.getItem(key)||0);if(n<3){sessionStorage.setItem(key,String(n+1));var u=new URL(location.href);u.searchParams.set('lang',loc);location.replace(u.toString());return;}}else{sessionStorage.removeItem('__ni_rl2_'+loc);}}}catch(e){}setTimeout(tick,1500);}"
