@@ -50,6 +50,7 @@ const PRECACHE = [
   'js/nihon_lang_align.js?v=la2',
   'js/nihon_first_visit.js?v=fv17',
   'js/nihon_event_theater.js?v=et12',
+  'js/nihon_trace_touch.js?v=tt1',
   'js/nihon_legend_delta.js?v=ld5',
   'js/nihon_mobile_hdr.js?v=mh4',
   'js/nihon_seat_chip.js?v=sc1',
