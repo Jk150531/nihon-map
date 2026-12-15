@@ -211,11 +211,9 @@
     return inr.sort(function (a, b) { return a[0] - b[0]; });
   }
 
-  function patch(A) {
-    if (!A || A.__niPEEd) return;
-    A.__niPEEd = true;
+  function wrap(A) {
     var orig = typeof A._polityEvents === "function" ? A._polityEvents.bind(A) : null;
-    A._polityEvents = function (pol) {
+    var fn = function (pol) {
       var key = lookup(pol);
       /* 快照政权在个别时序下传进来时还没有 zh/title，退回用当前打开的政权判 */
       if (!key && (!pol || !pol.zh)) key = lookup(this.activePolity);
@@ -233,35 +231,47 @@
         return { year: e[0], dynasty: null, milestone: null, coord: null, landmark: { zh: e[1], en: e[2] } };
       });
     };
+    A._polityEvents = fn;
+    A.__niPEEd = true;
+    A.__niPEEdFn = fn;
+  }
+
+  function repaint(A) {
     if (A.activePolity && typeof A._renderChroniclePane === "function") {
       try { A._renderChroniclePane(A.dynasties[A.dynastyIdx]); } catch (e) {}
     }
-    /* 兜底自愈：政权档案已经打开、却画成了「零星提及」的空态，说明这次渲染没吃到本表，
-       稍后再重画一次（每次渲染最多重试一次，避免来回循环）。 */
-    var list = typeof document !== "undefined" && document.getElementById("milestone-list");
-    if (list && typeof MutationObserver === "function") {
-      var tick = 0;
-      new MutationObserver(function () {
-        if (list.querySelector(".polity-empty") && lookup(A.activePolity) && tick < 2) {
-          tick++;
-          setTimeout(function () {
-            try { A._renderChroniclePane(A.dynasties[A.dynastyIdx]); } catch (e) {}
-          }, 140);
-        }
-      }).observe(list, { childList: true });
-    }
   }
 
-  /* nihon_polity.js 也在包装 _polityEvents，且它自己会给「查不到条目」的政权补一份时代年表。
-     要压住那份年表，本模块必须包在它外面，所以等它先挂（A.__niPolityPatched）或等够时间再挂。 */
-  var tries = 0, seen = 0;
+  /* 兜底自愈：政权档案已经打开、却画成了「零星提及」的空态，说明这次渲染没吃到本表，
+     稍后再重画一次（每次挂载最多两次，避免来回循环）。 */
+  function observe(A) {
+    if (A.__niPEObs) return;
+    var list = document.getElementById("milestone-list");
+    if (!list || typeof MutationObserver !== "function") return;
+    A.__niPEObs = true;
+    var tick = 0;
+    new MutationObserver(function () {
+      if (list.querySelector(".polity-empty") && lookup(A.activePolity) && tick < 2) {
+        tick++;
+        setTimeout(function () { repaint(A); }, 140);
+      }
+    }).observe(list, { childList: true });
+  }
+
+  /* 立刻挂：不等 nihon_polity.js。若它稍后才挂上来（会把本模块包在里面，结果是
+     「本表有数据就用本表、没有才由它补时代年表」——正是想要的叠加），
+     这里发现最外层不是自己就再包一次，保持压在最外层。 */
+  var tries = 0;
   var timer = setInterval(function () {
     tries++;
     var A = window.atlasApp;
-    if (A && A.dynasties) {
-      seen++;
-      if (A.__niPolityPatched || seen > 16) { patch(A); clearInterval(timer); return; }
+    if (A && A.dynasties && typeof A._polityEvents === "function") {
+      if (A._polityEvents !== A.__niPEEdFn) {
+        wrap(A);
+        repaint(A);
+        observe(A);
+      }
     }
-    if (tries > 240) clearInterval(timer);
-  }, 250);
+    if (tries > 480) clearInterval(timer);
+  }, 120);
 })();
