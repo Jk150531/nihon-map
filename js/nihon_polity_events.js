@@ -217,6 +217,8 @@
     var orig = typeof A._polityEvents === "function" ? A._polityEvents.bind(A) : null;
     A._polityEvents = function (pol) {
       var key = lookup(pol);
+      /* 快照政权在个别时序下传进来时还没有 zh/title，退回用当前打开的政权判 */
+      if (!key && (!pol || !pol.zh)) key = lookup(this.activePolity);
       if (!key) {
         /* 未收录的政权仍用主包年表，但同样按「图中所见」起讫年份收一下，
            否则 1590—1602 的政权会列出 1570 年的事 */
@@ -233,6 +235,20 @@
     };
     if (A.activePolity && typeof A._renderChroniclePane === "function") {
       try { A._renderChroniclePane(A.dynasties[A.dynastyIdx]); } catch (e) {}
+    }
+    /* 兜底自愈：政权档案已经打开、却画成了「零星提及」的空态，说明这次渲染没吃到本表，
+       稍后再重画一次（每次渲染最多重试一次，避免来回循环）。 */
+    var list = typeof document !== "undefined" && document.getElementById("milestone-list");
+    if (list && typeof MutationObserver === "function") {
+      var tick = 0;
+      new MutationObserver(function () {
+        if (list.querySelector(".polity-empty") && lookup(A.activePolity) && tick < 2) {
+          tick++;
+          setTimeout(function () {
+            try { A._renderChroniclePane(A.dynasties[A.dynastyIdx]); } catch (e) {}
+          }, 140);
+        }
+      }).observe(list, { childList: true });
     }
   }
 
