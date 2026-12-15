@@ -57,17 +57,31 @@ try {
   var TIKTOK = "https://www.tiktok.com/@jk150531";
   var DROP = [];   /* 不再整块删节点：删了主包会重建，容易和它的刷新循环打起来 */
 
+  /* 繁中一律归到 hant 这一档 */
+  function fold(v) {
+    if (!v) return null;
+    v = String(v).toLowerCase();
+    if (v === "zh-tw" || v === "zh-hk" || v === "zh-mo" || v === "zh-hant" || v === "hant") return "hant";
+    if (v === "zh" || v === "zh-cn") return "zh";
+    if (v === "ja" || v === "en") return v;
+    return null;
+  }
   function loc() {
-    /* 主包 applyLocale 后先改 atlasApp.locale，DOM 上的 data-locale 会晚一拍，
-       所以这里以 atlasApp.locale 为准，避免切完语言菜单还停在上一种语言。 */
+    /* 坑：日文页面主包把 atlasApp.locale 报成 "en"（界面文案实际是日文），
+       以前以它为准则整个 ⋯ 菜单在日文界面里变成英文；繁中页面又因为键名是
+       zh-tw 而不落 "hant" 档，菜单退回简体。所以先认 DOM 上的 data-locale。 */
+    var d = fold(document.documentElement.getAttribute("data-locale"));
+    if (d) return d;
     try {
       var a = window.atlasApp;
-      if (a && (a.locale === "ja" || a.locale === "en" || a.locale === "zh" || a.locale === "hant")) return a.locale;
+      var f = fold(a && a.locale);
+      if (f) return f;
     } catch (e) {}
-    var d = document.documentElement.getAttribute("data-locale");
-    if (d === "ja" || d === "en" || d === "zh" || d === "hant") return d;
-    var m = /[?&]lang=(ja|en|zh|hant)/.exec(location.search);
-    return m ? m[1] : "ja";
+    var hl = fold(document.documentElement.lang);
+    if (hl) return hl;
+    var m = /[?&]lang=([a-z-]+)/.exec(location.search);
+    var q = m ? fold(m[1]) : null;
+    return q || "ja";
   }
 
   var NOTE = {
