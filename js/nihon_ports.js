@@ -12,10 +12,17 @@
     var ja = n.indexOf('ja') === 0, en = n.indexOf('en') === 0;
     var man = false;
     try { man = localStorage.getItem('ni-lang-manual') === '1'; } catch (e1) {}
-    var m = /[?&]lang=(ja|en|zh|zh-tw)/.exec(location.search);
-    if (ja && !man && p !== 'ja') { p = 'ja'; try { localStorage.setItem(K, 'ja'); } catch (e2) {} }
+    /* 顺序陷阱（v231）：交替式写成 (ja|en|zh|zh-tw) 时，正则先吃 `zh` 就停，
+       `?lang=zh-tw` 会被读成 zh，随后把地址改写成 lang=zh —— 繁体分享链整条落简体。
+       这里把长写法排前面，并兼容 zh-hk / zh-mo / hant。 */
+    var m = /[?&]lang=(zh-tw|zh-hant|zh-hk|zh-mo|hant|ja|en|zh)/i.exec(location.search);
+    var mv = m ? String(m[1]).toLowerCase() : '';
+    if ((mv === 'zh-hk' || mv === 'zh-mo' || mv === 'zh-hant' || mv === 'hant')) mv = 'zh-tw';
+    /* v231：日文浏览器只在「地址里没写 lang」时才把自己的偏好塞进 localStorage，
+       否则分享出去的 ?lang=en / ?lang=zh 链在日文浏览器里会被改写成日文。 */
+    if (ja && !man && !m && p !== 'ja') { p = 'ja'; try { localStorage.setItem(K, 'ja'); } catch (e2) {} }
     var want = (p === 'ja' || p === 'en' || p === 'zh' || p === 'zh-tw') ? p
-      : (m ? m[1] : (ja ? 'ja' : (en ? 'en' : 'zh')));
+      : (mv ? mv : (ja ? 'ja' : (en ? 'en' : 'zh')));
     var u = new URL(location.href);
     if (want && u.searchParams.get('lang') !== want) {
       u.searchParams.set('lang', want);
