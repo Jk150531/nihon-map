@@ -1,4 +1,4 @@
-const VER = 'v156';
+const VER = 'v157';
 var ERA_FIX = "(function(){try{var T='645 Taika;650 Hakuchi;686 Shuchō;701 Taihō;704 Keiun;708 Wadō;715 Reiki;717 Yōrō;724 Jinki;729 Tenpyō;749 Tenpyō-shōhō;757 Tenpyō-hōji;765 Tenpyō-jingo;767 Jingo-keiun;770 Hōki;781 Ten’ō;782 Enryaku;806 Daidō;810 Kōnin;824 Tenchō;834 Jōwa;848 Kashō;851 Ninju;854 Saikō;857 Tentoku;859 Jōgan;877 Gangyō;885 Ninna;889 Kanpyō;898 Shōtai;901 Engi;923 Enchō;931 Jōhei;938 Tengyō;947 Tenryaku;957 Tentoku;961 Ōwa;964 Kōhō;968 Anna;970 Tenroku;973 Ten’en;976 Jōgen;978 Tengen;983 Eikan;985 Kanna;987 Eien;989 Eiso;990 Shōryaku;995 Chōtoku;999 Chōhō;1004 Kankō;1012 Chōwa;1017 Kannin;1021 Jian;1024 Manju;1028 Chōgen;1037 Chōryaku;1040 Chōkyū;1044 Kantoku;1046 Eishō;1053 Tengi;1058 Kōhei;1065 Jiryaku;1069 Enkyū;1074 Jōhō;1077 Jōryaku;1081 Eihō;1084 Ōtoku;1087 Kanji;1094 Kahō;1096 Eichō;1097 Jōtoku;1099 Kōwa;1104 Chōji;1106 Kajō;1108 Tennin;1110 Ten’ei;1113 Eikyū;1118 Gen’ei;1120 Hōan;1124 Tenji;1126 Daiji;1131 Tenshō;1132 Chōshō;1135 Hōen;1141 Eiji;1142 Kōji;1144 Ten’yō;1145 Kyūan;1151 Ninpei;1154 Kyūju;1156 Hōgen;1159 Heiji;1160 Eiryaku;1161 Ōhō;1163 Chōkan;1165 Eiman;1166 Nin’an;1169 Kaō;1171 Jōan;1175 Angen;1177 Jishō;1181 Yōwa;1182 Juei;1184 Genryaku;1185 Bunji;1190 Kenkyū;1199 Shōji;1201 Kennin;1204 Genkyū;1206 Ken’ei;1207 Jōgen;1211 Kenryaku;1214 Kempō;1219 Jōkyū;1222 Jōō;1224 Gennin;1225 Karoku;1228 Antei;1229 Kangi;1232 Jōei;1233 Tenpuku;1234 Bunryaku;1235 Katei;1238 Ryakunin;1239 En’ō;1240 Ninji;1243 Kangen;1247 Hōji;1249 Kenchō;1256 Kōgen;1257 Shōka;1259 Shōgen;1260 Bun’ō;1261 Kōchō;1264 Bun’ei;1275 Kenji;1278 Kōan;1288 Shōō;1293 Einin;1299 Shōan;1302 Kengen;1303 Kagen;1306 Tokuji;1308 Enkyō;1311 Ōchō;1312 Shōwa;1317 Bunshō;1319 Gen’ō;1321 Genkō;1324 Shōchū;1326 Karyaku;1329 Gentoku;1331 Genkō;1334 Kenmu;1336 Engen;1338 Ryakuō;1342 Kōei;1345 Jōwa;1350 Kannō;1352 Bunna;1354 Enbun;1361 Kōan;1362 Jōji;1368 Ōan;1375 Eiwa;1379 Kōryaku;1381 Eitoku;1384 Shitoku;1387 Kakei;1389 Kōō;1390 Meitoku;1394 Ōei;1428 Shōchō;1429 Eikyō;1441 Kakitsu;1444 Bun’an;1449 Hōtoku;1452 Kyōtoku;1455 Kōshō;1457 Chōroku;1460 Kanshō;1466 Bunshō;1467 Ōnin;1469 Bunmei;1487 Chōkyō;1489 Entoku;1492 Meiō;1501 Bunki;1504 Eishō;1521 Daiei;1528 Kyōroku;1532 Tenbun;1555 Kōji;1558 Eiroku;1570 Genki;1573 Tenshō;1592 Bunroku;1596 Keichō;1615 Genna;1624 Kan’ei;1644 Shōhō;1648 Keian;1652 Jōō;1655 Meireki;1658 Manji;1661 Kanbun;1673 Enpō;1681 Tenna;1684 Jōkyō;1688 Genroku;1704 Hōei;1711 Shōtoku;1716 Kyōhō;1736 Genbun;1741 Kanpō;1744 Enkyō;1748 Kan’en;1751 Hōreki;1764 Meiwa;1772 An’ei;1781 Tenmei;1789 Kansei;1801 Kyōwa;1804 Bunka;1818 Bunsei;1830 Tenpō;1844 Kōka;1848 Kaei;1854 Ansei;1860 Man’en;1861 Bunkyū;1864 Genji;1865 Keiō;1868 Meiji';"
 + "var R={},P=T.split(';'),i,k,q;for(i=0;i<P.length;i++){q=P[i].indexOf(' ');k=+P[i].slice(0,q);R[k]=P[i].slice(q+1);}"
 + "var K=Object.keys(R).map(Number).sort(function(a,b){return a-b});"
@@ -47,6 +47,7 @@ const PRECACHE = [
   'js/nihon_phase_head_en.js?v=phe1',
   'js/nihon_polity_terms_en.js?v=ptm1',
   'js/nihon_geo_remark_en.js?v=rmk1',
+  'js/nihon_license_note_en.js?v=dsl1',
   'js/nihon_note_en.js?v=nte1',
   'js/nihon_note_click.js?v=nck1',
   'js/nihon_ms_en_guard.js?v=msg1',
@@ -103,7 +104,7 @@ self.addEventListener('fetch', function (e) {
          ② 页面起来以后兜底：数据被烧成日文而界面是中文/英文时带 lang 重载一次；
             日语界面里被英文补丁顶掉的那三条事件名换回日文；切回日语时地址栏也改回 lang=ja。
          另插入首帧英文年号（内联，先于主包装配 year bubble）、史志点击定位脚本、史事名搜索补漏脚本、史事「释/釋」注脚本、繁简互换脚本、史事播报卡、
-         图例「较上一帧」行、语言对齐层（三条英文名/地点在首访也换回日文或中文）、史事原文对读、名所关隘、英文年号、英文年表标题、英文人物略传、英文史事卡、英文要地标签与分期名、英文史事注、史事注点击不带动取景、英文年表残行自愈、英文全书面板当期说明、英文分期抬头补漏、英文势力名补译、英文要地地望注与今市名。
+         图例「较上一帧」行、语言对齐层（三条英文名/地点在首访也换回日文或中文）、史事原文对读、名所关隘、英文年号、英文年表标题、英文人物略传、英文史事卡、英文要地标签与分期名、英文史事注、史事注点击不带动取景、英文年表残行自愈、英文全书面板当期说明、英文分期抬头补漏、英文势力名补译、英文要地地望注与今市名、侧栏许可正文三语。
          首访时 nihon_first_visit.js 会按同一批 URL 先补一遍。 */
       try {
         const ct0 = res.headers.get('content-type') || '';
@@ -131,6 +132,7 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_phase_head_en.js?v=phe1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_polity_terms_en.js?v=ptm1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_geo_remark_en.js?v=rmk1"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_license_note_en.js?v=dsl1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_note_en.js?v=nte1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_ms_en_guard.js?v=msg1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_pl_note_en.js?v=pln1"></' + 'script>'
