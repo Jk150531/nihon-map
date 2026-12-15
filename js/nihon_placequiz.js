@@ -408,11 +408,19 @@
   function bind() {
     document.addEventListener('click', function (ev) {
       var t = ev.target && ev.target.closest ? ev.target.closest('[data-ni-act="place"]') : null;
-      if (!t) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      if (state) { stop(); return; }
-      start();
+      if (t) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (state) { stop(); return; }
+        start();
+        return;
+      }
+      /* 答题时点图只算作答：手机上一击会被底下那层的「地点溯源」接走，
+         它的卡片会盖住答题卡。这里把图上的 click 全部截住。 */
+      if (state && ev.target && ev.target.closest && ev.target.closest('#atlas-svg')) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
     }, true);
     document.addEventListener('pointerdown', function (ev) {
       if (!state || state.done) return;
