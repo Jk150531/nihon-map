@@ -144,7 +144,7 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_search_boost.js?v=sb1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_milestone_note.js?v=nt5"></' + 'script>'
             + '<' + 'script defer src="js/nihon_note_click.js?v=nck1"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_hant.js?v=ht1"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_hant.js?v=ht3"></' + 'script>'
             + '<' + 'script defer src="js/nihon_event_theater.js?v=et12"></' + 'script>'
             + '<' + 'script defer src="js/nihon_legend_delta.js?v=ld2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_mobile_hdr.js?v=mh4"></' + 'script>'
