@@ -319,6 +319,12 @@
   <script defer src="js/nihon_bio_more.js?v=bm3"></script>
   <script defer src="js/nihon_en_source.js?v=src2"></script>
   <script defer src="js/nihon_gene_en.js?v=ge1"></script>
+  <!-- v204：首访（SW 尚未接管那一次导航）也要有收尾层与原文对读。
+       SW 注入层只在已受控的导航里生效，第一次打开时 polish(po4)/clause_pairs(cp4) 都不在，
+       英文界面右栏标题就会回落「人物 · 略伝」，原文面板也只剩英文一栏。两个文件都自带
+       __NI_*__ 幂等守卫，第二遍由 SW 注入时直接 return，不会重复跑。 -->
+  <script defer src="js/nihon_polish.js?v=po4"></script>
+  <script defer src="js/nihon_clause_pairs.js?v=cp4"></script>
   <div id="atlas-shell">
     <header id="nav-bar">
       <div class="brand-group">
