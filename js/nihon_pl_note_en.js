@@ -11,7 +11,7 @@
   var EN = {
     '推古天皇与厩戸皇子摄政，遣隋使通好，佛教东传；朝廷势力及于畿内与东海，出云、筑紫仍为地方势力所据。':
       'Empress Suiko and Prince Shotoku rule as regents; missions to Sui open the way and Buddhism spreads east. Court power reaches the Kinai and the Tokai, while Izumo and Tsukushi stay in the hands of local chiefs.',
-    '壬申之乱后天武天皇集权，八色姓与律令雏形并立；畿外诸国置国司，东北仍以城柵羈縻。':
+    '壬申之乱后天武天皇集权，八色姓与律令雏形并立；畿外诸国置国司，东北仍以城柵羁縻。':
       'After the Jinshin War Emperor Tenmu centralizes power; the eight-rank kabane and the first codes stand side by side. Provinces beyond the Kinai receive governors, and the northeast is still held through frontier stockades.',
     '大宝元年（701）律令厘定五畿七道六十八国，国界大体沿用至明治；虾夷地、琉球不在令制之内。':
       'In 701 the Taiho Code fixes five home provinces, seven circuits and sixty-eight provinces, borders that hold broadly until Meiji; Ezo land and Ryukyu lie outside the provincial system.',
