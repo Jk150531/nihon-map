@@ -1,0 +1,39 @@
+name: patch-passes-frames
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-passes-frames.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clarify 1600 frame caveat in passes page
+        run: |
+          python3 - <<'PYEOF'
+          import base64, json
+          B = json.loads(r'''{"o1": "MTYwMCDlubTnnIvplqLjg7bljp/kuKTkvqfnmoToibLlnZfvvIwxODY5IOW5tOeci+euseaguemWouW6n+atoumCo+S4gOW5tOOAgg==", "n1": "MTYwMCDlubTov5nkuIDluKflnKjlnLDlm77kuIrku43nrpflnKjjgIwxNTk44oCUMTYwMuOAjeaute+8jOminOiJsuaYr+mWouODtuWOn+S5i+WJjeeahOWIhumFje+8jOaImOWQjumHjeaOkuimgeeciyAxNjAz77ybMTg2OSDlubTnnIvnrrHmoLnplqLlup/mraLpgqPkuIDlubTjgII=", "o2": "PGEgaHJlZj0iLi4vP3llYXI9MTYwMCI+MTYwMCDlubTvvIjplqLjg7bljp/vvIk8L2E+", "n2": "PGEgaHJlZj0iLi4vP3llYXI9MTYwMCI+MTYwMCDlubTvvIjplqLjg7bljp8gwrcg5bGeIDE1OTjigJQxNjAyIOaute+8iTwvYT4KICA8YSBocmVmPSIuLi8/eWVhcj0xNjAzIj4xNjAzIOW5tO+8iOmWouODtuWOn+S5i+WQju+8iTwvYT4="}''')
+          T = {k: base64.b64decode(v).decode() for k, v in B.items()}
+          p = 'topics/passes.html'
+          s = open(p, encoding='utf-8').read()
+          if T['n1'] in s:
+              print('already patched')
+              raise SystemExit(0)
+          for a, c in ((T['o1'], T['n1']), (T['o2'], T['n2'])):
+              if a not in s:
+                  print('MISS', a[:30].encode('unicode_escape').decode())
+                  raise SystemExit(1)
+              s = s.replace(a, c)
+          open(p, 'w', encoding='utf-8').write(s)
+          print('passes ok', len(s.encode()))
+          PYEOF
+      - name: Commit
+        run: |
+          git config user.name "nihon-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add topics/passes.html
+          git commit -m "fix(topics): note that year=1600 maps to the 1598-1602 stage, link 1603" || echo "no changes"
+          git push
