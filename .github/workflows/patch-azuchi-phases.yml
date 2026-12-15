@@ -1,0 +1,48 @@
+name: patch-azuchi-phases
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-azuchi-phases.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch azuchi phase table into sw.js
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          PAYLOAD = ('(function(){if(window.__NIHON_AZUCHI_FIX__)return;window.__NIHON_AZUCHI_FIX__=1;var P=[{until:1575,snap:\'s_sengoku_1573\',overview:\'\\u5929\\u6b63 \\u00b7 \\u7ec7\\u7530\\u757f\\u5185\\u4e00\\u7edf\'},{until:1582,snap:\'s_azuchi_1575\',overview:\'\\u5929\\u6b63\\u4e09\\u5e74 \\u00b7 \\u957f\\u7be0\\u4e4b\\u6218\'},{until:1590,snap:\'s_azuchi_1582\',overview:\'\\u5929\\u6b63\\u5341\\u5e74 \\u00b7 \\u672c\\u80fd\\u5bfa\\u4e0e\\u5c71\\u5d0e\'},{until:1598,snap:\'s_azuchi_1590\',overview:\'\\u5929\\u6b63\\u5341\\u516b \\u00b7 \\u5c0f\\u7530\\u539f\\u4e0e\\u5168\\u56fd\\u7edf\\u4e00\'},{until:1603,snap:\'s_azuchi_1598\',overview:\'\\u5e86\\u957f\\u4e4b\\u5f79 \\u00b7 \\u4e94\\u5927\\u8001\\u4f53\\u5236\'}];function ap(){var d=window.DYNASTY_DATA;if(!d||!d.length)return false;for(var i=0;i<d.length;i++){var x=d[i];if(!x||x.key!==\'azuchi\'||!x.phases)continue;var g=x.phases.map(function(q){return q.until}).join(\',\');if(g===\'1575,1582,1590,1598,1603\')return true;if(g!==\'1582,1585,1590,1598,1603\')return false;x.phases=P.map(function(q){return{until:q.until,snap:q.snap,overview:q.overview}});window.__NIHON_AZUCHI_STATE__=\'patched\';return true}return false}if(ap())return;var n=0,iv=setInterval(function(){n++;if(ap()||n>250)clearInterval(iv)},30);setTimeout(function(){clearInterval(iv)},9000)})();')
+          p = pathlib.Path('sw.js')
+          s = p.read_text(encoding='utf-8')
+          if 'AZUCHI_FIX' in s:
+              print('already patched')
+          else:
+              line = 'var AZUCHI_FIX = ' + json.dumps(PAYLOAD, ensure_ascii=False) + ';\n'
+              i = s.index('var INLINE_FIX = ')
+              s = s[:i] + line + s[i:]
+              old = "const tag = '<' + 'script>' + ERA_FIX + INLINE_FIX + '</' + 'script>'"
+              new = "const tag = '<' + 'script>' + ERA_FIX + INLINE_FIX + AZUCHI_FIX + '</' + 'script>'"
+              if old not in s:
+                  print('tag marker missing'); raise SystemExit(1)
+              s = s.replace(old, new)
+              if "const VER = 'v174';" in s:
+                  s = s.replace("const VER = 'v174';", "const VER = 'v175';")
+              elif "const VER = 'v175';" not in s:
+                  print('VER marker unexpected'); raise SystemExit(1)
+              p.write_text(s, encoding='utf-8'); print('patched', len(s))
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --quiet -- sw.js; then
+            echo 'no change'
+          else
+            git add sw.js
+            git commit -m 'fix(map): azuchi phase table off by one (1575 nagashino frame) + sw VER v175'
+            git push
+          fi
