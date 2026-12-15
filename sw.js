@@ -61,6 +61,7 @@ const PRECACHE = [
   'js/nihon_legend_delta.js?v=ld6',
   'js/nihon_view_url.js?v=vu1',
   'js/nihon_ui_lang.js?v=ul1',
+  'js/nihon_disc_zh.js?v=dz1',
   'js/nihon_mobile_hdr.js?v=mh4',
   'js/nihon_seat_chip.js?v=sc1',
   'js/nihon_events_gap.js?v=eg5',
