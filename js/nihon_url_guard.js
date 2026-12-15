@@ -1,0 +1,72 @@
+/* 地址栏语言守卫（v231 / ug1）
+ *
+ * 现象：分享 ?lang=ja 的链接，在英文浏览器里打开会先显示日文，主包随后按它自己的
+ * 内部编码把地址写成 ?lang=en，日语层的 setMode 又触发一次整页重载 —— 落地变英文。
+ * 反方向也一样：?lang=en 在日文浏览器里被写成 ja。繁体的 ?lang=zh-tw 早期会被
+ * nihon_ports.js 的旧正则吃成 zh（那处已单独修掉）。
+ *
+ * 判据：界面当前语言写在 <html data-locale>（ja / zh / zh-tw / en），它才是真话；
+ * 地址栏的 lang 必须与之一致。这里接管 history.replaceState：主包写地址时若 lang
+ * 与 data-locale 不符，先按界面语言改回来再写。启动阶段 data-locale 还没落定时不干预。
+ */
+(function () {
+  'use strict';
+
+  var MAP = { ja: 'ja', zh: 'zh', 'zh-tw': 'zh-tw', en: 'en', hant: 'zh-tw' };
+
+  function uiLang() {
+    var d = (document.documentElement.getAttribute('data-locale') || '').toLowerCase();
+    return MAP[d] || '';
+  }
+
+  function fix(u) {
+    var want = uiLang();
+    if (!want || !u) return u;
+    try {
+      var url = new URL(u, location.href);
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return u;
+      if (url.searchParams.get('lang') === want) return u;
+      url.searchParams.set('lang', want);
+      return url.toString();
+    } catch (e) { return u; }
+  }
+
+  var native = history.replaceState;
+  try {
+    history.replaceState = function (state, title, url) {
+      if (url == null) return native.call(history, state, title, url);
+      return native.call(history, state, title, fix(url));
+    };
+  } catch (e) {}
+
+  // pushState 同样守一道（语言切换若走 push 也不会脏）
+  var pushNative = history.pushState;
+  try {
+    history.pushState = function (state, title, url) {
+      if (url == null) return pushNative.call(history, state, title, url);
+      return pushNative.call(history, state, title, fix(url));
+    };
+  } catch (e) {}
+
+  // 已经写歪的历史记录：启动后几秒内按界面语言纠正一次
+  function correct() {
+    var want = uiLang();
+    if (!want) return;
+    try {
+      var cur = new URL(location.href).searchParams.get('lang');
+      if (cur !== want) {
+        var u = new URL(location.href);
+        u.searchParams.set('lang', want);
+        native.call(history, history.state || null, '', u.toString());
+      }
+    } catch (e) {}
+  }
+  [600, 1500, 3000, 6000, 12000].forEach(function (ms) { setTimeout(correct, ms); });
+  try {
+    new MutationObserver(correct).observe(document.documentElement, {
+      attributes: true, attributeFilter: ['data-locale']
+    });
+  } catch (e) {}
+
+  window.__NI_URL_GUARD__ = { fix: fix, correct: correct };
+})();
