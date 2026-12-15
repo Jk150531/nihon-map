@@ -334,3 +334,77 @@
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
+
+/* 首访语言守卫（lg2）：SW 注入层里那道守卫（v170/v172）要等 SW 装好才存在，
+   而应用启动时内部先按英文壳 setMode('en')，会把地址栏写成 ?lang=en。
+   日语浏览器在首访（没有 SW）就会被 locale_nav 判成「壳是 ja、地址写 en」，
+   再整页重载一次才回到日语。守卫下沉到这里 —— 本文件排在 n29_data / n29_app
+   之前执行，首访也生效；手动在语言菜单切过（ni-lang-manual=1）就不拦，
+   切英文照常。 */
+(function () {
+  try {
+    if (window.__NIHON_LANG_GUARD_STATIC__) return;
+    window.__NIHON_LANG_GUARD_STATIC__ = 1;
+    var n = (navigator.language || navigator.userLanguage || '').toLowerCase();
+    if (n.indexOf('ja') !== 0) return;
+    function manual() { try { return localStorage.getItem('ni-lang-manual') === '1'; } catch (e) { return false; } }
+    function fixUrl(u) {
+      try {
+        if (u == null || manual()) return u;
+        var s = String(u);
+        if (s.indexOf('lang=en') < 0) return u;
+        return s.split('lang=en').join('lang=ja');
+      } catch (e) { return u; }
+    }
+    function wrap(proto, name) {
+      try {
+        var f = proto[name];
+        if (typeof f !== 'function' || f.__niGuard) return;
+        var w = function (a, b, c) {
+          if (proto === History.prototype) return f.call(this, a, b, fixUrl(c));
+          return f.call(this, a, b, c);
+        };
+        w.__niGuard = 1;
+        proto[name] = w;
+      } catch (e) {}
+    }
+    wrap(History.prototype, 'replaceState');
+    wrap(History.prototype, 'pushState');
+    try {
+      var sa = Element.prototype.setAttribute;
+      if (sa && !sa.__niGuard) {
+        var wa = function (k, v) {
+          try {
+            if (k === 'data-locale' && v === 'en' && this === document.documentElement && !manual()
+                && this.getAttribute('data-locale') !== 'en') v = 'ja';
+          } catch (e1) {}
+          return sa.apply(this, arguments);
+        };
+        wa.__niGuard = 1;
+        Element.prototype.setAttribute = wa;
+      }
+    } catch (e2) {}
+  } catch (e) {}
+})();
+
+/* 主页静态出链（pn3）：主页正文几乎全是脚本画的，爬虫读不到几行字。
+   在 body 末尾挂一条 1×1 裁剪的隐藏导航（不占版面、不影响首屏），
+   把静态专题页做成主页的站内出链；SW 注入层里如果已经挂过（同 id）就跳过。 */
+(function () {
+  try {
+    if (document.getElementById('ni-topics-index')) return;
+    var nav = document.createElement('nav');
+    nav.id = 'ni-topics-index';
+    nav.setAttribute('aria-hidden', 'true');
+    nav.setAttribute('tabindex', '-1');
+    nav.setAttribute('style', 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0');
+    nav.innerHTML = '<h2>专题图志 · 考据专题索引（静态页）</h2><ul>'
+      + '<li><a href="topics/index.html">专题图志 · 考据索引（応仁の乱、関ヶ原、元寇、廃藩置県）</a></li>'
+      + '<li><a href="topics/onin-1467.html">応仁の乱历史地图（1467—1477 · 山城国京都）</a></li>'
+      + '<li><a href="topics/sekigahara-1600.html">関ヶ原の戦い历史地图（1600 · 美浓国不破郡）</a></li>'
+      + '<li><a href="topics/genko-1274.html">元寇历史地图（1274 文永之役 · 1281 弘安之役 · 博多湾）</a></li>'
+      + '<li><a href="topics/haihan-chiken-1871.html">廃藩置県历史地图（1871 · 二百六十一藩到四十七都道府县）</a></li>'
+      + '</ul>';
+    (document.body || document.documentElement).appendChild(nav);
+  } catch (e) {}
+})();
