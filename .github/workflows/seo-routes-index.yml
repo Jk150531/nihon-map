@@ -1,0 +1,90 @@
+name: seo-routes-index
+on:
+  push:
+    paths:
+      - '.github/workflows/seo-routes-index.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Link routes topic from topics index, sitemap and home seo nav
+        run: |
+          python3 - <<'PYEOF'
+          def rd(p):
+              return open(p, encoding='utf-8').read()
+          def wr(p, s):
+              open(p, 'w', encoding='utf-8').write(s)
+          def rep(s, a, c):
+              if a not in s:
+                  print('MISS', a[:30].encode('unicode_escape').decode())
+                  raise SystemExit(1)
+              return s.replace(a, c)
+
+          p = 'topics/index.html'
+          s = rd(p)
+          if 'routes.html' not in s:
+              s = rep(s, '关隘要冲一篇，共二十一篇。', '关隘要冲一篇、行脚歌枕一篇，共二十二篇。')
+              s = rep(s, '关隘一篇：按体裁分开的四个入口', '关隘一篇、行脚一篇：按体裁分开的五个入口')
+              s = rep(s, '关隘要冲四类入口，共二十一篇。', '关隘要冲、行脚歌枕五类入口，共二十二篇。')
+              s = rep(s, '"numberOfItems":4,', '"numberOfItems":5,')
+              s = rep(s, '{"@type":"ListItem","position":4,"name":"关隘要冲","url":"https://jk150531.github.io/nihon-map/topics/passes.html"}',
+                         '{"@type":"ListItem","position":4,"name":"关隘要冲","url":"https://jk150531.github.io/nihon-map/topics/passes.html"},{"@type":"ListItem","position":5,"name":"行脚歌枕","url":"https://jk150531.github.io/nihon-map/topics/routes.html"}')
+              s = rep(s, '共二十一篇，按体裁分四个入口：整段时代看断代，一件事看事件，一个人看行迹，一个地方看关隘。',
+                         '共二十二篇，按体裁分五个入口：整段时代看断代，一件事看事件，一个人看行迹，一个地方看关隘，一条路看行脚。')
+              a = '<a class="card" href="passes.html"><b>'
+              i = s.find(a)
+              if i < 0:
+                  print('passes card missing')
+                  raise SystemExit(1)
+              j = s.find('</a>', i) + 4
+              card = '\n  <a class="card" href="routes.html"><b>行脚与歌枕 · 一篇</b><span>芭蕉『おくのほそ道』1689 年的十九站、西行法师的陆奥与高野、八处歌枕（逢坂、白河の関、勿来関、住の江、難波潟、天の橋立、田子の浦、吉野）。每条给令制国与今地，和歌标出歌集与番号。</span></a>'
+              s = s[:j] + card + s[j:]
+              a2 = '<div class="cards">\n  <a class="card" href="passes.html">'
+              if a2 not in s:
+                  print('recent anchor missing')
+                  raise SystemExit(1)
+              first = '<div class="cards">\n  <a class="card" href="routes.html"><b>行脚与歌枕 · 一张地图装不下人的顺序</b><span>元禄二年三月二十七日出立、九月到大垣；三月走过白河の関，五月二十七到立石寺，七月金沢折返。八处歌枕里六处在畿内与东海道——取材地图和疆域图不是一张。</span></a>\n  <a class="card" href="passes.html">'
+              s = s.replace(a2, first, 1)
+              wr(p, s)
+              print('topics/index.html ok', len(s.encode()))
+
+          p = 'sitemap.xml'
+          s = rd(p)
+          if 'topics/routes.html' not in s:
+              a = '<url><loc>https://jk150531.github.io/nihon-map/topics/passes.html</loc>'
+              i = s.find(a)
+              if i < 0:
+                  print('sitemap anchor missing')
+                  raise SystemExit(1)
+              j = s.find('</url>\n', i) + 7
+              line = '  <url><loc>https://jk150531.github.io/nihon-map/topics/routes.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>\n'
+              s = s[:j] + line + s[j:]
+              wr(p, s)
+              print('sitemap ok', s.count('<url>'))
+
+          p = 'index.html'
+          s = rd(p)
+          if 'topics/routes.html' not in s:
+              s = rep(s, '专题页共二十一篇（另有四个入口页），按体裁分开：断代四篇、事件十三篇、行迹三篇、关隘一篇。',
+                         '专题页共二十二篇（另有四个入口页），按体裁分开：断代四篇、事件十三篇、行迹三篇、关隘一篇、行脚一篇。')
+              i = s.find('seo-topics-directory')
+              j = s.find('</section>', i)
+              if i < 0 or j < i:
+                  print('nav not found')
+                  raise SystemExit(1)
+              group = '<h4>行脚歌枕一篇</h4><ul>\n<li><a href="topics/routes.html"><strong>行脚と歌枕 · 三条路线与八处歌枕</strong></a> — 芭蕉『おくのほそ道』1689 年的十九站（江戸深川到美濃大垣）、西行法师的嵯峨・陸奥・伊勢・高野・弘川寺、八处歌枕与所引和歌；各给令制国与今地，并挂到 750／1185／1689 三帧上。</li>\n</ul>\n'
+              s = s[:j] + group + s[j:]
+              wr(p, s)
+              print('index.html ok', len(s.encode()))
+          PYEOF
+      - name: Commit
+        run: |
+          git config user.name "nihon-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add topics/index.html sitemap.xml index.html
+          git commit -m "seo: link routes topic from topics index, sitemap and home seo directory" || echo "no changes"
+          git push
