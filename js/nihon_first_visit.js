@@ -21,7 +21,7 @@
     ['js/nihon_mobile_hdr.js?v=mh4', 'nihon_mobile_hdr'],
     ['js/nihon_search_boost.js?v=sb1', 'nihon_search_boost'],
     ['js/nihon_event_theater.js?v=et12', 'nihon_event_theater'],
-    ['js/nihon_clause_pairs.js?v=cp1', 'nihon_clause_pairs'],
+    ['js/nihon_clause_pairs.js?v=cp2', 'nihon_clause_pairs'],
     ['js/nihon_passes.js?v=ps1', 'nihon_passes'],
     ['js/nihon_era_en.js?v=ee1', 'nihon_era_en'],
     ['js/nihon_milestone_en.js?v=me1', 'nihon_milestone_en'],
