@@ -127,7 +127,10 @@
   }
 
   function stageZh() {
-    if (locale() !== 'zh') return;
+    /* v221：zh-tw / zh-hk 同样要过这一层。图例抬头来自数据源（日文），
+       繁体读者此前只能看到「慶長の役 · 五大老」；这里先按简体换字，
+       再由 nihon_hant_jp.js 的繁体表把「长/县」等写成「長/縣」。 */
+    if (!/^zh/.test(locale())) return;
     var els = document.querySelectorAll('#map-key .key-heading, #map-key .key-entry, #map-key .key-phase-badge');
     for (var i = 0; i < els.length; i++) {
       var w = document.createTreeWalker(els[i], NodeFilter.SHOW_TEXT), n;
