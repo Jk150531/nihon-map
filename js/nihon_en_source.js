@@ -165,34 +165,46 @@
     var title = String(m.headline || "");
     txt(el("src-sheet-title"), CJK.test(title) ? e.head : title);
 
+    /* 窄屏（手机）把英文放在前面：原文是一段汉文，先读译文才读得下去 */
+    var mob = (window.innerWidth || document.documentElement.clientWidth || 1440) < 720;
+    var blocks = [
+      { cls: "zi", lab: "Original · kanbun", body: zi },
+      { cls: "bai", lab: "English", body: e.tr }
+    ];
+    if (mob) blocks.reverse();
+
     var pairs = el("src-sheet-pairs");
     if (pairs) {
       pairs.innerHTML = "";
-      var row = document.createElement("div");
-      row.className = "src-pair";
-      var z = document.createElement("div");
-      z.className = "zi";
-      z.textContent = zi;
-      row.appendChild(z);
-      pairs.appendChild(row);
+      for (var j = 0; j < blocks.length; j++) {
+        var row = document.createElement("div");
+        row.className = "src-pair";
+        var cell = document.createElement("div");
+        cell.className = blocks[j].cls;
+        var tg = document.createElement("span");
+        tg.className = "t";
+        tg.textContent = blocks[j].lab;
+        /* .bai .t 原本是块级小标；原文那一块没有这条样式，补一个行内块，免得标签和正文黏在一起 */
+        if (blocks[j].cls === "zi") tg.style.cssText = "display:block;margin-bottom:6px";
+        cell.appendChild(tg);
+        cell.appendChild(document.createTextNode(blocks[j].body));
+        row.appendChild(cell);
+        pairs.appendChild(row);
+      }
     }
 
     var dui = el("src-sheet-dui");
     if (dui) {
       dui.innerHTML = "";
-      var cells = [
-        { cls: "cell zi", lab: "Original · kanbun", body: zi },
-        { cls: "cell bai", lab: "English", body: e.tr }
-      ];
-      for (var i = 0; i < cells.length; i++) {
+      for (var k = 0; k < blocks.length; k++) {
         var c = document.createElement("div");
-        c.className = cells[i].cls;
+        c.className = "cell " + blocks[k].cls;
         var lab = document.createElement("div");
         lab.className = "lab";
-        lab.textContent = cells[i].lab;
+        lab.textContent = blocks[k].lab;
         var body = document.createElement("div");
         body.className = "txt";
-        body.textContent = cells[i].body;
+        body.textContent = blocks[k].body;
         c.appendChild(lab);
         c.appendChild(body);
         dui.appendChild(c);
