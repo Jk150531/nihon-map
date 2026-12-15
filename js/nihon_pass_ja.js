@@ -64,11 +64,28 @@
     return true;
   }
 
+  var rebuilt = 0;
   function ensure() {
     if (!isJa()) return 0;
     install();
     var a = window.atlasApp;
-    return patch(a && a.searchIndex);
+    var ix = a && a.searchIndex;
+    /* 关隘表是后填进 ATLAS_LORE_DATA 的：索引有可能在建它的那一刻还没有 pass 条目，
+       结果是日文界面搜「関ヶ原」只剩史事、没有关隘那一行。这里发现缺了就作废索引让主包重建一次
+       （每次页面只做一次，重建后条目就带着日文表记了）。 */
+    if (ix && ix.length && !rebuilt) {
+      var hasPass = false;
+      for (var i = 0; i < ix.length; i++) if (ix[i] && ix[i].kind === "pass") { hasPass = true; break; }
+      if (!hasPass) {
+        var D = window.ATLAS_LORE_DATA;
+        if (D && Array.isArray(D.STRATEGIC_PASSES) && D.STRATEGIC_PASSES.length) {
+          rebuilt = 1;
+          try { a.searchIndex = null; } catch (e) {}
+          return 0;
+        }
+      }
+    }
+    return patch(ix);
   }
 
   /* 索引是按需构建/切语言重建的，输入前先补一拍，保证渲染时已经是日文 */
