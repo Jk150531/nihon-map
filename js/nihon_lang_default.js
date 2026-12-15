@@ -30,8 +30,13 @@
        地址里的 lang 也始终等于界面当前语言（下面 keepUrl 维持），刷新不会变味。 */
     var p = stored();
     if (p) return p;
-    var q = /[?&]lang=(ja|en|zh|zh-tw)/.exec(initialUrl());
-    if (q) return q[1];
+    /* v231：交替式必须长写法在前，否则 `?lang=zh-tw` 会被 zh 先吃成简体 */
+    var q = /[?&]lang=(zh-tw|zh-hant|zh-hk|zh-mo|hant|ja|en|zh)/i.exec(initialUrl());
+    if (q) {
+      var qv = String(q[1]).toLowerCase();
+      if ((qv === 'zh-hk' || qv === 'zh-mo' || qv === 'zh-hant' || qv === 'hant')) qv = 'zh-tw';
+      return qv;
+    }
     var n = (navigator.language || navigator.userLanguage || '').toLowerCase();
     if (n.indexOf('zh') === 0) return 'zh';
     if (n.indexOf('ja') === 0) return 'ja';
