@@ -15,7 +15,14 @@
   var MAP = { ja: 'ja', zh: 'zh', 'zh-tw': 'zh-tw', en: 'en', hant: 'zh-tw' };
 
   function uiLang() {
-    var d = (document.documentElement.getAttribute('data-locale') || '').toLowerCase();
+    var de = document.documentElement;
+    var d = (de.getAttribute('data-locale') || '').toLowerCase();
+    var h = (de.getAttribute('lang') || '').toLowerCase();
+    /* 点「繁」按钮时界面只把 <html lang> 改成 zh-Hant，data-locale 仍是 zh；
+       此时真话在 lang 上，按繁体算，否则分享出去的链接会退回简体。 */
+    if (h === 'zh-hant' || h === 'zh-tw' || h === 'zh-hk' || h === 'zh-mo') return 'zh-tw';
+    if (h === 'ja' && !d) return 'ja';
+    if (h === 'en' && !d) return 'en';
     return MAP[d] || '';
   }
 
@@ -64,7 +71,7 @@
   [600, 1500, 3000, 6000, 12000].forEach(function (ms) { setTimeout(correct, ms); });
   try {
     new MutationObserver(correct).observe(document.documentElement, {
-      attributes: true, attributeFilter: ['data-locale']
+      attributes: true, attributeFilter: ['data-locale', 'lang']
     });
   } catch (e) {}
 
