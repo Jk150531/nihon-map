@@ -92,6 +92,25 @@
     return t.indexOf('未找到') >= 0 || ul.children.length === 0;
   }
 
+  function isHant() {
+    var de = document.documentElement;
+    var h = (de.getAttribute('lang') || '').toLowerCase();
+    if (h === 'zh-hant' || h === 'zh-tw' || h === 'zh-hk' || h === 'zh-mo') return true;
+    var d = (de.getAttribute('data-locale') || '').toLowerCase();
+    return d === 'zh-tw' || d === 'zh-hk' || d === 'zh-mo' || d === 'hant';
+  }
+
+  /* 繁体界面里这几行还是简体（「史事 · 补」「关原之战」）：补漏行是这里现拼的，
+     不经过主包的繁化。有 ZH_HANT_CONV 就过一遍，没有就原样。 */
+  function hant(s) {
+    if (!s || !isHant()) return s;
+    var c = window.ZH_HANT_CONV;
+    if (c && typeof c.toHant === 'function') {
+      try { return c.toHant(s); } catch (e) { /* 回落原样 */ }
+    }
+    return s;
+  }
+
   function render(q, hits, append) {
     var ul = list();
     if (!ul || !hits.length) return;
@@ -115,20 +134,48 @@
       var d = document.createElement('div');
       var main = document.createElement('span');
       main.className = 'sr-main';
-      main.textContent = h.head;
+      main.textContent = hant(h.head);
       var sub = document.createElement('span');
       sub.className = 'sr-sub';
-      sub.textContent = h.year + '年' + (h.site ? ' · ' + h.site : '');
+      sub.textContent = h.year + '年' + (h.site ? ' · ' + hant(h.site) : '');
       d.appendChild(main);
       d.appendChild(sub);
       var tag = document.createElement('span');
       tag.className = 'sr-tag';
       tag.setAttribute('data-bucket', 'event');
-      tag.textContent = append ? '史事 · 补' : '史事';
+      tag.textContent = append ? (isHant() ? '史事 · 補' : '史事 · 补') : '史事';
       li.appendChild(d);
       li.appendChild(tag);
       ul.appendChild(li);
     });
+    /* 主包/繁化层会在我写完这几行之后再动文字，补一轮收尾，保证繁体界面里
+       标题、副行、胶签三处都是繁体（「關原之戰」「史事 · 補」） */
+    [0, 400, 1200].forEach(function (ms) { setTimeout(function () { fixRows(ul); }, ms); });
+    watchList(ul);
+  }
+
+  function fixRows(ul) {
+    if (!isHant()) return;
+    var els = ul.querySelectorAll('.sr-main, .sr-sub, .sr-tag');
+    for (var i = 0; i < els.length; i++) {
+      var t = els[i].textContent;
+      var c = hant(t);
+      if (c !== t) els[i].textContent = c;
+    }
+  }
+
+  /* 主包自己那几行（人物、城、史事）在繁体界面里也会漏字：例如「1600年 · 关原 · 大坂城」。
+     列表一变就补一遍，只在真的不一样时才写，转换是幂等的，不会来回打架。 */
+  function watchList(ul) {
+    if (!ul || ul.__niHantFix) return;
+    ul.__niHantFix = 1;
+    var timer = 0;
+    try {
+      new MutationObserver(function () {
+        if (timer) return;
+        timer = setTimeout(function () { timer = 0; fixRows(ul); }, 120);
+      }).observe(ul, { childList: true, subtree: true, characterData: true });
+    } catch (e) {}
   }
 
   function ring(coord) {
