@@ -42,7 +42,7 @@ const PRECACHE = [
   'js/n29_glue.js?v=n29h',
   'js/nihon_ports.js?v=p8',
   'js/nihon_more.js?v=m3',
-  'js/nihon_lang_default.js?v=ld7',
+  'js/nihon_lang_default.js?v=ld8',
   'js/nihon_polish.js?v=po4',
   'js/nihon_locale_nav.js?v=ln3',
   'js/nihon_gest.js?v=g3',
@@ -137,7 +137,7 @@ self.addEventListener('fetch', function (e) {
         if (res.ok && ct0.indexOf('text/html') >= 0) {
           const html = await res.text();
           const tag = '<' + 'script>' + ERA_FIX + INLINE_FIX + AZUCHI_FIX + '</' + 'script>'
-            + '<' + 'script defer src="js/nihon_lang_default.js?v=ld7"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_lang_default.js?v=ld8"></' + 'script>'
             + '<' + 'script defer src="js/nihon_lang_align.js?v=la2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_focus.js?v=f4"></' + 'script>'
             + '<' + 'script defer src="js/nihon_search_boost.js?v=sb1"></' + 'script>'
