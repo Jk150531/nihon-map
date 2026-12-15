@@ -470,6 +470,9 @@ Object.assign(DATA, {
     var en = A.locale === "en";
     var el = document.getElementById("dynasty-summary");
     if (el) {
+      /* 站子在首帧后会按浏览器语言再切一次界面，切完说明段不一定重画，
+         记下这次用的语言，低频看门狗发现语言变了会补一次 */
+      el.setAttribute("data-ni-lang", A.locale || "");
       var want = (en ? pr[1] : pr[0]) || pr[0];
       /* 本据已经单列一行，说明段就不再重复开头那句「本据…」 */
       if (lookup(A.activePolity) && SEAT[lookup(A.activePolity)]) {
@@ -602,4 +605,15 @@ Object.assign(DATA, {
     }
     if (tries > 480) clearInterval(timer);
   }, 120);
+
+  /* 语言切换、或主包在别处重画说明段之后，低频校准（幂等，只在不等时写一次） */
+  setInterval(function () {
+    var A = window.atlasApp;
+    if (!A || !A.activePolity) return;
+    var pane = document.getElementById("chronicle-pane");
+    if (!pane || pane.className.indexOf("is-polity-mode") < 0) return;
+    var el = document.getElementById("dynasty-summary");
+    if (el && el.getAttribute("data-ni-lang") === (A.locale || "")) return;
+    try { patchSummary(A); } catch (e) {}
+  }, 800);
 })();
