@@ -48,3 +48,57 @@
      而队列脚本自身都会轮询等 DYNASTY_DATA / atlasApp，早插入只会更快就位。 */
   add();
 })();
+
+/* 考証図志入口（tl1）：八篇静态考据页原先只能从 about.html 页脚进，应用里没有门。
+   ⋯ 菜单是静态 HTML，这里补一个同构条目（同 class、同 role、同图标规格），
+   标题与副题随 data-locale 换成日／中／英，菜单开合与样式沿用既有 .more-pop-link。 */
+(function () {
+  var ID = 'lnk-more-topics';
+  var TXT = {
+    ja: ['考証図志 · 事件から読む', '元寇から廃藩置県まで、八篇'],
+    zh: ['专题图志 · 从事件读地图', '元寇到废藩置县，八篇考据'],
+    en: ['Topic Atlas · eight event studies', 'From the Mongol invasions to 1871']
+  };
+  function loc() {
+    var l = document.documentElement.getAttribute('data-locale') || 'ja';
+    return TXT[l] ? l : 'ja';
+  }
+  function paint() {
+    var a = document.getElementById(ID);
+    if (!a) return;
+    var t = TXT[loc()];
+    var t1 = a.querySelector('.more-link-title');
+    var t2 = a.querySelector('.more-link-sub');
+    if (t1 && t1.textContent !== t[0]) t1.textContent = t[0];
+    if (t2 && t2.textContent !== t[1]) t2.textContent = t[1];
+  }
+  function add() {
+    var pop = document.getElementById('more-popover');
+    if (!pop) return false;
+    var a = document.getElementById(ID);
+    if (!a) {
+      a = document.createElement('a');
+      a.id = ID;
+      a.className = 'more-pop-link';
+      a.setAttribute('role', 'menuitem');
+      a.setAttribute('href', 'topics/index.html');
+      a.innerHTML = '<svg class="btn-svg" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">'
+        + '<path d="M2.7 3.5c0-.7.5-1.2 1.2-1.2h2.9c.5 0 .9.2 1.2.6.3-.4.7-.6 1.2-.6h2.9c.7 0 1.2.5 1.2 1.2v8.6h-3.6c-.7 0-1.2.3-1.5.8'
+        + 'M8.1 2.9v9.7M2.7 12.1V3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>'
+        + '</svg><span class="more-link-text"><span class="more-link-title"></span>'
+        + '<span class="more-link-sub"></span></span>';
+      pop.appendChild(a);
+    }
+    paint();
+    return true;
+  }
+  if (!add()) {
+    try {
+      var mo = new MutationObserver(function () { if (add()) mo.disconnect(); });
+      mo.observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e) {}
+  }
+  try {
+    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-locale', 'lang'] });
+  } catch (e) {}
+})();
