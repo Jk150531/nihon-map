@@ -29,6 +29,41 @@
     '比律賓': 'Philippines'
   };
 
+  /* 中文界面的邻国名：底图与主包给的是日文写法（モスクワ／スペイン領／ロシア帝国），
+     简体界面照抄就成了「左侧国名是片假名」。这张表只做汉字化，不改年代判断逻辑。 */
+  var ZH = {
+    '漢・中国': '汉·中国', '三国・中国': '三国·中国', '晋・中国': '晋·中国',
+    '東晋・中国': '东晋·中国', '南北朝・中国': '南北朝·中国', '隋・中国': '隋·中国',
+    '唐・中国': '唐·中国', '五代・中国': '五代·中国', '宋・中国': '宋·中国',
+    '元・中国': '元·中国', '明・中国': '明·中国', '清・中国': '清·中国',
+    '民国・中国': '民国·中国', '中国': '中国',
+    '三国・朝鮮': '三国·朝鲜', '統一新羅': '统一新罗', '高麗': '高丽', '朝鮮': '朝鲜',
+    '日本領朝鮮': '日本领朝鲜', '韓国・朝鮮': '韩国·朝鲜',
+    '北方諸族': '北方诸族', 'モスクワ': '莫斯科', 'ロシア帝国': '俄罗斯帝国',
+    'ソ連': '苏联', 'ロシア': '俄罗斯',
+    '夷洲': '夷洲', '臺灣': '台湾', '日本領台湾': '日本领台湾', '台湾': '台湾',
+    '先住民諸族': '原住民诸族', 'スペイン領': '西班牙领地', 'アメリカ領': '美国领地',
+    '比律賓': '菲律宾'
+  };
+
+  function loc() { return document.documentElement.getAttribute('data-locale') || ''; }
+  function isHant() { return /^zh-(tw|hk|mo)/.test(loc()) || loc() === 'zh-hant'; }
+  function isZh() { return loc() === 'zh' || isHant(); }
+  function zhOut(s) {
+    if (!isHant()) return s;
+    try { if (window.ZH_HANT_CONV && window.ZH_HANT_CONV.toHant) return window.ZH_HANT_CONV.toHant(s); } catch (e) {}
+    return s;
+  }
+  /* 日文原名 → 当前界面写法 */
+  function nameZh(raw) {
+    var v = ZH[raw];
+    if (!v) {
+      v = raw.replace(/・/g, '·');
+      if (v === raw) return null;   /* 不是邻国表里的名字就交给调用方 */
+    }
+    return zhOut(v);
+  }
+
   function china(y) {
     if (y < 220) return '漢・中国';
     if (y < 265) return '三国・中国';
@@ -99,7 +134,9 @@
   function label(raw, y) {
     var name = eraName(raw, y);
     if (!name) return null;
-    return (isEn() ? (EN[name] || name) : name);
+    if (isEn()) return EN[name] || name;
+    if (isZh()) return nameZh(name) || name;
+    return name;
   }
 
   /* 英文字面反查回日文原名，才能判断是内政还是邻国 */
@@ -117,7 +154,8 @@
       var name = eraName(t, y);
       if (!name) name = eraName(fromEn(t), y);
       if (!name) return all;
-      return '<div class="tt-sub">' + yearText(y) + ' · ' + (isEn() ? (EN[name] || name) : name) + '</div>';
+      var shown = isEn() ? (EN[name] || name) : (isZh() ? (nameZh(name) || name) : name);
+      return '<div class="tt-sub">' + yearText(y) + ' · ' + shown + '</div>';
     });
   }
 
@@ -153,8 +191,8 @@
   }
 
   function tick() {
-    if (!wrapTip()) return;
     syncShapes();
+    wrapTip();
   }
 
   function boot() {
