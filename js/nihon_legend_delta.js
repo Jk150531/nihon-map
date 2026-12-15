@@ -39,10 +39,10 @@
   }
 
   var T = {
-    zh: { tag: '较上一帧', add: '登场', gone: '归并', ren: '改称', same: '无变化', more: '+{n}', first: '起始帧' },
-    'zh-tw': { tag: '較上一幀', add: '登場', gone: '歸併', ren: '改稱', same: '無變化', more: '+{n}', first: '起始幀' },
-    ja: { tag: '前の画面から', add: '登場', gone: '併合', ren: '改称', same: '変化なし', more: '+{n}', first: '最初の画面' },
-    en: { tag: 'vs previous frame', add: 'appear', gone: 'absorbed', ren: 'renamed', same: 'no change', more: '+{n}', first: 'first frame' }
+    zh: { tag: '较上一帧', add: '登场', gone: '归并', ren: '改称', same: '无变化', more: '等{n}家', first: '起始帧' },
+    'zh-tw': { tag: '較上一幀', add: '登場', gone: '歸併', ren: '改稱', same: '無變化', more: '等{n}家', first: '起始幀' },
+    ja: { tag: '前の画面から', add: '登場', gone: '併合', ren: '改称', same: '変化なし', more: 'ほか{n}', first: '最初の画面' },
+    en: { tag: 'vs previous frame', add: 'appear', gone: 'absorbed', ren: 'renamed', same: 'no change', more: 'and {n} more', first: 'first frame' }
   };
 
   /* 势力身份归一：去掉括号限定（（残）「（倭王）」等），统一错序写法 */
