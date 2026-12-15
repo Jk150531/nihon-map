@@ -350,6 +350,11 @@
        点「← 返回…全景」也回不到时代名。这里补一层守护：点完按 activePolity 重画一次、
        档案打开期间低频守着不被覆盖、返回时补一次时代渲染。模块 5 KB，无网络请求。 -->
   <script defer src="js/nihon_polity_card.js?v=pc1"></script>
+  <!-- v208：政权档案的「相关大事」原先是整代年表（毛利氏的卡片里列着石山合战、本能寺之变，
+       蝦夷的卡片列着全日本七十年事），与参考站「点哪国看哪国」不符。这里挂一张各政权自有年表，
+       渲染时按该国在图中的起讫年份截取，期内无条目取最近三条；未收录的政权仍走主包逻辑。
+       数据 24 个政权 111 条，整模块 11 KB，无网络请求。 -->
+  <script defer src="js/nihon_polity_events.js?v=pe1"></script>
   <div id="atlas-shell">
     <header id="nav-bar">
       <div class="brand-group">
