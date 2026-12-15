@@ -48,7 +48,7 @@ const PRECACHE = [
   'js/nihon_gest.js?v=g3',
   'js/nihon_load.js?v=l3',
   'js/nihon_lang_align.js?v=la2',
-  'js/nihon_first_visit.js?v=fv16',
+  'js/nihon_first_visit.js?v=fv17',
   'js/nihon_event_theater.js?v=et12',
   'js/nihon_legend_delta.js?v=ld2',
   'js/nihon_mobile_hdr.js?v=mh4',
@@ -57,6 +57,7 @@ const PRECACHE = [
   'js/nihon_clause_pairs.js?v=cp4',
   'js/nihon_en_source.js?v=src2',
   'js/nihon_gene_en.js?v=ge1',
+  'js/nihon_placequiz.js?v=pq1',
   'js/nihon_passes.js?v=ps1',
   'js/nihon_era_en.js?v=ee1',
   'js/nihon_milestone_en.js?v=me1',
@@ -140,11 +141,12 @@ self.addEventListener('fetch', function (e) {
           const tag = '<' + 'script>' + ERA_FIX + INLINE_FIX + AZUCHI_FIX + '</' + 'script>'
             + '<' + 'script defer src="js/nihon_lang_default.js?v=ld8"></' + 'script>'
             + '<' + 'script defer src="js/nihon_lang_align.js?v=la2"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_focus.js?v=f4"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_focus.js?v=f5"></' + 'script>'
             + '<' + 'script defer src="js/nihon_search_boost.js?v=sb1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_milestone_note.js?v=nt5"></' + 'script>'
             + '<' + 'script defer src="js/nihon_note_click.js?v=nck1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_hant.js?v=ht3"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_placequiz.js?v=pq1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_event_theater.js?v=et12"></' + 'script>'
             + '<' + 'script defer src="js/nihon_legend_delta.js?v=ld2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_mobile_hdr.js?v=mh4"></' + 'script>'
