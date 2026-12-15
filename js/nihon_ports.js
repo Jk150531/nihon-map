@@ -193,9 +193,23 @@
   function el(id) { return document.getElementById(id); }
   function locale() { return document.documentElement.getAttribute("data-locale") || "ja"; }
 
+  function isHant() {
+    var m = locale();
+    return m === "zh-tw" || m === "zh-hk" || m === "zh-mo" || m === "zh-hant";
+  }
+  /* 繁体读者读简体表：借 zh_hant.js 的转换器（懒加载，未就绪时先出简体、下一拍再转） */
+  function hant(s) {
+    if (!isHant()) return s;
+    try {
+      if (window.ZH_HANT_CONV && window.ZH_HANT_CONV.toHant) return window.ZH_HANT_CONV.toHant(s);
+    } catch (e) {}
+    return s;
+  }
+
   function nameOf(p) {
     var m = locale();
-    return m === "zh" ? p[1] : m === "en" ? p[2] : p[0];
+    if (m === "zh" || isHant()) return hant(p[1]);
+    return m === "en" ? p[2] : p[0];
   }
 
   function ensureGroup() {
@@ -227,7 +241,9 @@
     var g = ensureGroup();
     if (!g) return;
     var y = Number(a.year || 0);
-    var key = y + "|" + zoomKey(a) + "|" + locale();
+    /* 繁体读者：转换器未到位时先画简体，等 zh_hant.js 到货后 key 变化自动重画一遍 */
+    var key = y + "|" + zoomKey(a) + "|" + locale() +
+      (isHant() && !window.ZH_HANT_CONV ? "|h0" : "|h1");
     if (!force && key === lastKey) { sync(); return; }
     lastKey = key;
 
@@ -320,8 +336,8 @@
       var lc = locale(), pe = EN[p[0]], pj = JA[p[0]];
       if (lc === "en") {
         tip.textContent = pe ? p[2] + " (" + pe[0] + ") · " + pe[1] : p[2] + " (" + p[7] + ") · " + p[8];
-      } else if (lc === "zh") {
-        tip.textContent = p[1] + "（" + p[7] + "）· " + p[8];
+      } else if (lc === "zh" || isHant()) {
+        tip.textContent = hant(p[1] + "（" + p[7] + "）· " + p[8]);
       } else {
         tip.textContent = pj ? p[0] + "（" + pj[0] + "）· " + pj[1] : p[0] + "（" + p[7] + "）· " + p[8];
       }
@@ -403,7 +419,7 @@
     if (old && old.style.display !== "none") old.style.display = "none";
     var chip = el("chk-corridors");
     if (chip && chip.parentElement) {
-      var t = locale() === "zh" ? "各时代重要港口（点开看港湾与年代）"
+      var t = (locale() === "zh" || isHant()) ? hant("各时代重要港口（点开看港湾与年代）")
         : locale() === "en" ? "Major ports by era" : "各時代の重要港湾（港湾と年代）";
       if (chip.parentElement.title !== t) chip.parentElement.title = t;
     }
