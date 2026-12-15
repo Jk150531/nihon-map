@@ -88,6 +88,55 @@
     ["室蘭港", "室兰港", "Muroran", 140.97, 42.32, 1872, 1945, "明治—昭和", "胆振石炭与炼铁输出港"]
   ];
 
+  /* 英文界面的港湾说明：主表 note/era 只有中文，英文界面原先直接漏出中文。
+     按日文港名索引，缺项自动退回中文，不会出现空白。 */
+  var EN = {
+    "難波津": ["Kofun–Heian", "Gateway to the Kinai; departure port for missions to Sui and Tang China"],
+    "住吉津": ["Kofun–Heian", "In front of Sumiyoshi Shrine; the old Sumiyoshi landing"],
+    "博多津": ["Kofun–Edo", "Chief landing on the western sea; missions to Tang China, later Song and Ming trade"],
+    "伊都国港": ["Yayoi", "Where the Gold Seal of the King of Na was found; a third-century trading base"],
+    "坊津": ["Kofun–Azuchi", "Fine harbour on the Nankaidō; stopover for Tang missions, later Nanban trade"],
+    "敦賀津": ["Asuka–Edo", "Gateway on the Japan Sea side; embassies from Balhae and Hokuriku goods"],
+    "土崎湊": ["Nara–Edo", "Port of call for kitamaebune in Akita County, Dewa Province"],
+    "塩竈港": ["Nara–Edo", "Outer port of Taga Castle, seat of Mutsu Province"],
+    "小浜": ["Nara–Edo", "Seat of Wakasa Province; transshipment port on the Japan Sea side"],
+    "桑名": ["Nara–Azuchi", "Head of Ise Bay; ferry crossing on the Tōkaidō"],
+    "大輪田泊": ["Heian–Azuchi", "Built by Taira no Kiyomori; artificial harbour for Song trade"],
+    "厳島": ["Heian–Azuchi", "Taira sea routes and the shrine town of Itsukushima"],
+    "尾道": ["Heian–Edo", "Key junction on the western Inland Sea route"],
+    "鎌倉（由比ヶ浜）": ["Kamakura", "Outer port of the shogunate; Song merchant ships called here"],
+    "堺": ["Nanbokuchō–Edo", "Self-governing city; Ming tally trade and the gun trade"],
+    "上関": ["Nanbokuchō–Azuchi", "Inland Sea gateway port of the Ōuchi of Suō"],
+    "温泉津": ["Muromachi–Edo", "Export port for the silver and copper of Iwami Ginzan"],
+    "酒田": ["Muromachi–Edo", "Mouth of the Mogami River; northern trade and kitamaebune"],
+    "直江津": ["Muromachi–Edo", "Seat of Echigo Province; Hokuriku sea transshipment"],
+    "平戸": ["Sengoku–Edo", "Portuguese and Dutch trading houses; Nanban trade"],
+    "長崎": ["Sengoku–Edo", "Opened 1571; the only European trade port in the seclusion era"],
+    "大坂": ["Azuchi–Edo", "Became the national entrepôt after Hideyoshi built his castle"],
+    "松前": ["Edo", "Matsumae domain; window on Ezo and the northern trade"],
+    "江戸（日本橋）": ["Edo", "River banks and Nihonbashi; shogunal goods hub"],
+    "厳原": ["Edo", "Tsushima domain; Korean embassies and Japan–Korea trade"],
+    "三国湊": ["Edo", "Mikuni in Echizen; kitamaebune and Russian ship landings"],
+    "輪島": ["Edo", "Wajima in Noto; lacquerware and kitamaebune calls"],
+    "浦賀": ["Edo", "Entrance to Edo Bay; Perry's arrival in 1853"],
+    "下田": ["Late Edo", "Opened under the 1854 Treaty of Kanagawa"],
+    "箱館": ["Late Edo", "Opened 1854; southern gateway to Hokkaido"],
+    "横浜": ["Late Edo–Shōwa", "Opened 1859; leading port of the silk trade"],
+    "神戸": ["Meiji–Shōwa", "Opened 1868; modern port rebuilt from Hyōgo-tsu"],
+    "新潟": ["Meiji–Shōwa", "Treaty port of 1858; actually opened in 1869"],
+    "門司": ["Meiji–Shōwa", "Gateway to Kyushu; coal export port"],
+    "若松": ["Meiji–Shōwa", "Dōkai Bay; export port for the Chikuhō coalfield"],
+    "小樽": ["Meiji–Shōwa", "Picked by the Hokkaido Colonisation Office; coal and herring exports"],
+    "兵庫津": ["Azuchi–Edo", "Successor to Ōwada-no-tomari; western Japan shipping hub in the Edo period"],
+    "長崎港": ["Meiji–Shōwa", "Mitsubishi Nagasaki shipyards; terminus of routes to China and Europe"],
+    "函館港": ["Meiji–Shōwa", "Southern tip of Hokkaido; northern fisheries and trade with Russia"],
+    "大阪港": ["Meiji–Shōwa", "Mouth of the Aji River; national goods and textile exports"],
+    "東京港": ["Meiji–Shōwa", "Shibaura and Fukagawa; capital supplies and foreign trade"],
+    "博多港": ["Meiji–Shōwa", "North coast of Kyushu; routes to Korea and north China"],
+    "敦賀港": ["Meiji–Shōwa", "Japan Sea terminus for routes to Russia and Manchuria"],
+    "室蘭港": ["Meiji–Shōwa", "Iburi coal and iron export port"]
+  };
+
   var NS = "http://www.w3.org/2000/svg";
   var lastKey = "", group = null, wired = false;
 
@@ -219,7 +268,14 @@
       t.textContent = nameOf(p);
       nod.appendChild(t);
       var tip = document.createElementNS(NS, "title");
-      tip.textContent = p[0] + "（" + p[7] + "）· " + p[8];
+      var lc = locale(), pe = EN[p[0]];
+      if (lc === "en") {
+        tip.textContent = pe ? p[2] + " (" + pe[0] + ") · " + pe[1] : p[2] + " (" + p[7] + ") · " + p[8];
+      } else if (lc === "zh") {
+        tip.textContent = p[1] + "（" + p[7] + "）· " + p[8];
+      } else {
+        tip.textContent = p[0] + "（" + p[7] + "）· " + p[8];
+      }
       nod.appendChild(tip);
       g.appendChild(nod);
       placed.push({ x: xy[0], y: xy[1], t: t });
