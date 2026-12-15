@@ -329,6 +329,105 @@ Object.assign(DATA, {
   ]
 });
 
+  /* 各国沿革：档案里的说明原是一句模板（「「毛利氏」为安土桃山时期并立的政权之一…」），
+     参考站每位政权都写自己的源流与终局，这里按本据·起家·终局三段补齐；未收录的仍用模板。 */
+  var PROFILE = {
+    "織田氏": ["本据尾张那古野，后移岐阜、安土。信长以桶狭间起家，1568 年拥足利义昭入京，1573 年逐义昭而废室町幕府，1576 年筑安土城；1582 年本能寺之变中横死，家业归于秀吉。",
+      "Based at Nagoya in Owari, later Gifu and Azuchi. Nobunaga rose at Okehazama, entered Kyoto with Yoshiaki in 1568, drove him out in 1573 and ended the Muromachi shogunate; he built Azuchi in 1576 and died at Honnoji in 1582."],
+    "今川氏": ["本据骏河今川馆。足利一门的守护大名，义元时领骏河·远江·三河，1560 年桶狭间战死；氏真失三河，1568 年为武田氏所灭。",
+      "Based at the Imagawa mansion in Suruga. A shogunal deputy house of Ashikaga descent; Yoshimoto held Suruga, Totomi and Mikawa until his death at Okehazama in 1560, and the house fell to the Takeda in 1568."],
+    "武田氏": ["本据甲斐踯躅崎馆。信虎·晴信两代据甲斐，晴信（信玄）攻略信浓，1572 年三方原破德川，1575 年长篠败于织德联军，1582 年为织田军所灭。",
+      "Based at Tsutsujigasaki in Kai. Shingen expanded into Shinano, beat the Tokugawa at Mikatagahara in 1572, was broken at Nagashino in 1575, and the house fell to Oda armies in 1582."],
+    "上杉氏": ["本据越后春日山城。长尾景虎继上杉名迹，1561 年就任关东管领，与武田氏五度川中岛交战；1598 年移封会津，1601 年转米泽。",
+      "Based at Kasugayama in Echigo. Nagao Kagetora inherited the Uesugi name and the Kanto deputy post in 1561, fought the Takeda five times at Kawanakajima, and was moved to Aizu in 1598 and Yonezawa in 1601."],
+    "北条氏": ["本据相模小田原城。早云 1493 年入伊豆起家，氏康时领关东八国，1590 年小田原之役为秀吉所灭。",
+      "Based at Odawara in Sagami. Sozui took Izu in 1493; under Ujiyasu the house held eight Kanto provinces, and it fell to Hideyoshi at Odawara in 1590."],
+    "毛利氏": ["本据安艺吉田郡山城，后移广岛。元就以国人众起家，1555 年严岛破陶氏，1566 年灭尼子；1585 年从军四国，关原后减封长门·周防。",
+      "Based at Koriyama in Aki, later Hiroshima. Motonari rose from a local house, broke the Sue at Miyajima in 1555 and destroyed the Amago in 1566; after Sekigahara the house was cut back to Nagato and Suo."],
+    "尼子氏": ["本据出云月山富田城。晴久领山阴八国，与毛利氏长期相争，1566 年月山富田城落，尼子氏灭。",
+      "Based at Gassan Toda in Izumo. Haruhisa held eight Sanin provinces and fought the Mori for decades until the castle fell and the house was destroyed in 1566."],
+    "朝倉氏": ["本据越前一乘谷馆。孝景以下三代经营越前，义景时文事最盛；1573 年为信长所攻，一乘谷焚毁，朝仓氏灭。",
+      "Based at Ichijodani in Echizen. Three generations ruled the province and made Ichijodani a centre of letters; Nobunaga destroyed the house and burned the town in 1573."],
+    "六角氏": ["本据南近江观音寺城。室町期南近江守护，义贤 1568 年为信长所逐，1573 年观音寺城落。",
+      "Based at Kannonji in southern Omi. Shogunal deputies of southern Omi; Yoshikata was driven out by Nobunaga in 1568 and the castle fell in 1573."],
+    "三好氏": ["本据摄津芥川山城·饭盛山城。长庆以下割据畿内，1565 年弑将军义辉，1568 年为信长逐出京都。",
+      "Based at Akutagawa and Iimoriyama in Settsu. The house dominated the Kinai, killed shogun Yoshiteru in 1565, and was driven from Kyoto by Nobunaga in 1568."],
+    "畠山氏": ["本据河内高屋城。河内·纪伊守护，政长与义就两流相争，畿内战乱即由其内讧而起。",
+      "Based at Takaya in Kawachi. Shogunal deputies of Kawachi and Kii; the feud of Masanaga and Yoshinao helped set off the wars of the Kinai."],
+    "島津氏": ["本据萨摩内城。贵久四兄弟统一萨摩·大隅，1578 年耳川破大友，1587 年降于秀吉；关原从东军，保住本领。",
+      "Based at Uchi in Satsuma. The four brothers of Takahisa unified Satsuma and Osumi, broke the Otomo at Mimikawa in 1578 and submitted to Hideyoshi in 1587, keeping their lands after Sekigahara."],
+    "大友氏": ["本据丰后府内馆。宗麟领丰后·筑后，与毛利争北九州，1578 年耳川大败，1587 年九州征伐后大幅减封。",
+      "Based at Funai in Bungo. Sorin held Bungo and Chikugo and fought the Mori in Kyushu until the disaster at Mimikawa in 1578; the house was heavily reduced in 1587."],
+    "龍造寺氏": ["本据肥前村中城。隆信并肥前诸豪，1584 年冲田畷为岛津所败而死，家业由家臣锅岛氏承继。",
+      "Based at Muranaka in Hizen. Takanobu absorbed the Hizen lords but was killed by the Shimazu at Okitanawate in 1584; the estate passed to his retainer Nabeshima."],
+    "長宗我部氏": ["本据土佐冈丰城。元亲统一土佐并席卷四国，1585 年降于秀吉，仅存土佐一国。",
+      "Based at Oko in Tosa. Motochika unified Tosa and overran Shikoku, submitted to Hideyoshi in 1585 and kept only Tosa."],
+    "河野氏": ["本据伊予汤筑城。伊予守护，通直·通政时倚毛利氏抗长宗我部，1585 年降于秀吉。",
+      "Based at Yuzuki in Iyo. Shogunal deputies of Iyo; leaning on the Mori against the Chosokabe, they submitted to Hideyoshi in 1585."],
+    "伊達氏": ["本据陆奥米泽城。稙宗·晴宗父子相争引发天文之乱；政宗 1589 年并芦名领，1590 年小田原参阵保本领，后移仙台。",
+      "Based at Yonezawa in Mutsu. The civil war of Tanemune and Harumune shook the north; Masamune took the Ashina lands in 1589, saved his domain at Odawara in 1590 and later moved to Sendai."],
+    "蘆名氏": ["本据陆奥黑川城。会津一带的领主，1589 年摺上原之战败于伊达政宗，蘆名氏灭。",
+      "Based at Kurokawa in Mutsu. Lords of Aizu, destroyed by Date Masamune at Suriagehara in 1589."],
+    "佐竹氏": ["本据常陆太田城。常陆守护，义重与北条氏相抗，1590 年参小田原之阵，关原后转出羽秋田。",
+      "Based at Ota in Hitachi. Shogunal deputies of Hitachi who held out against the Hojo, joined the Odawara campaign in 1590 and were moved to Akita in Dewa after Sekigahara."],
+    "里見氏": ["本据安房久留里城。义尧·义弘父子与北条氏争房总，1590 年后改易减封。",
+      "Based at Kururi in Awa. Yoshitaka and Yoshihiro contested the Boso peninsula with the Hojo and were reduced after 1590."],
+    "姉小路氏": ["本据飞驒古川。飞驒国司家，良赖并合飞驒一国，1585 年为金森长近所逐。",
+      "Based at Furukawa in Hida. The provincial deputy house; Yorichika united Hida and was displaced by Kanamori Nagachika in 1585."],
+    "豊臣政権": ["本据大坂城。秀吉 1583 年筑大坂，1585 年就关白，1590 年小田原平定而统一天下；1598 年殁，1600 年关原后失势。",
+      "Based at Osaka. Hideyoshi built Osaka in 1583, took the regency in 1585 and unified the realm at Odawara in 1590; he died in 1598 and the regime fell after Sekigahara."],
+    "徳川氏": ["本据三河冈崎，1590 年转封关东而入江户。家康 1600 年关原取胜而掌实权，1603 年开幕。",
+      "Based at Okazaki in Mikawa, moved to Edo in 1590. Ieyasu won Sekigahara in 1600 and founded the shogunate in 1603."],
+    "奥州藤原氏": ["本据陆奥平泉。清衡·基衡·秀衡三代经营平泉，凭黄金与马匹致富，1189 年为源赖朝所灭。",
+      "Based at Hiraizumi in Mutsu. Three generations built a golden culture on gold and horses until Minamoto no Yoritomo destroyed the house in 1189."],
+    "諸国国造": ["无统一本据，各国国造分治其地。大和朝廷以国造统地方，645 年改新后转为郡司，律令制下并入国郡里。",
+      "No single seat: each kuni no miyatsuko ruled his own district under Yamato. After the Taika Reform of 645 they became district officers within the provincial system."],
+    "大和朝廷": ["本据大和·飞鸟，后移平城京。自邪马台以来的王权渐成律令国家，710 年迁平城京。",
+      "Based in Yamato and Asuka, later Nara. The royal power that grew from Yamatai became a statute-based state and moved to Heijo in 710."],
+    "吉備": ["本据冈山平野。吉备国造领吉备之地，古坟规模冠于西国；689 年前后分为备前·备中·备后。",
+      "Based on the Okayama plain. The Kibi house raised the greatest tombs of western Japan until the land was split into Bizen, Bitchu and Bingo around 689."],
+    "出雲": ["本据出云。出云国造世袭奉祭出云大社，以神话与祭祀之国立于大和朝廷之西。",
+      "Based in Izumo. The hereditary kuni no miyatsuko served Izumo Taisha, a land of myth and ritual west of the Yamato court."],
+    "筑紫国造": ["本据筑紫。九州北部的国造，掌西海交通与外交；527 年磐井之乱为其抗拒朝廷的顶点。",
+      "Based in Tsukushi. The house controlled the western sea route and diplomacy; Iwai's revolt of 527 marked its defiance of the court."],
+    "毛野": ["本据上野·下野。东国的国造，开拓关东平原；534 年前后分为上毛野·下毛野。",
+      "Based in Kozuke and Shimotsuke. A Kanto chieftain house that opened the plain, divided into Kami- and Shimo-Keno around 534."],
+    "隼人": ["本据大隅·萨摩。南九州的隼人叛服无常，682 年大隅隼人起兵；700 年前后置国司、编入户籍。",
+      "Based in Osumi and Satsuma. The Hayato of southern Kyushu rose and submitted by turns until provinces and household registers took them in around 700."],
+    "蝦夷": ["本据东北，无统一之王。阿倍比罗夫·坂上田村麻吕相继征讨，城栅北进；中世以后由松前氏统辖渡岛。",
+      "The northeast, with no single ruler. Court generals from Abe no Hirafu to Sakanoue Tamuramaro pushed stockades northward, and in medieval times the Matsumae governed the far north."],
+    "琉球": ["本据首里。1429 年尚巴志统一三山，1609 年岛津侵入而属萨摩，1879 年废藩置县。",
+      "Based at Shuri. Sho Hashi united the three kingdoms in 1429; the Shimazu invaded in 1609 and Ryukyu became a Satsuma dependency until 1879."],
+    "朝廷": ["本据京都。院政期由上皇执权，白河·鸟羽相继；1167 年平清盛任太政大臣，朝廷权威尽归平氏。",
+      "Based in Kyoto. Cloistered emperors ruled in turn, until Kiyomori became chancellor in 1167 and court authority passed to the Taira."],
+    "鎌倉幕府": ["本据相模镰仓。源氏三代而绝，北条氏以执权掌实权；1274·1281 年两度击退元军，1333 年灭亡。",
+      "Based at Kamakura. The Minamoto line ended in three generations and the Hojo ruled as regents; the shogunate repelled two Mongol invasions and fell in 1333."],
+    "元": ["本据大都，征东行省设于高丽。1274·1281 年两度东征日本，皆因风涛与幕府抵抗而败。",
+      "Based at Dadu, with the Eastern Expedition province in Korea. Two invasions of Japan in 1274 and 1281 both failed to weather and to samurai resistance."],
+    "北朝": ["本据京都。持明院统由足利氏拥立，与吉野南朝并立；1392 年南北朝合一。",
+      "Based in Kyoto. The Jimyoin line, backed by the Ashikaga, held the capital against Yoshino until the courts reunited in 1392."],
+    "南朝": ["本据吉野。大觉寺统后醍醐于此开南朝，历四代；1392 年让神器而合一。",
+      "Based at Yoshino. Go-Daigo of the Daikakuji line opened the Southern Court there; four reigns later it handed over the regalia in 1392."],
+    "明治政府": ["本据东京。1868 年王政复古、五条誓文，1869 年版籍奉还，1871 年废藩置县。",
+      "Based in Tokyo. The Restoration and the Charter Oath came in 1868, the domains returned their registers in 1869 and were abolished as prefectures in 1871."],
+    "大日本帝国": ["本据东京。1889 年颁布帝国宪法，1890 年开设帝国议会；此后日清·日露两战，1910 年合并韩国。",
+      "Based in Tokyo. The constitution came in 1889 and the Diet opened in 1890; wars with China and Russia followed, and Korea was annexed in 1910."]
+  };
+
+  function profileOf(pol) {
+    var k = lookup(pol);
+    return k && PROFILE[k] ? PROFILE[k] : null;
+  }
+
+  function patchSummary(A) {
+    var el = document.getElementById("dynasty-summary");
+    if (!el) return;
+    var pr = profileOf(A.activePolity);
+    if (!pr) return;
+    var want = (A.locale === "en" ? pr[1] : pr[0]) || pr[0];
+    if (el.textContent.trim() !== want) el.textContent = want;
+  }
+
   /* 图例有的政权写简体、有的写繁体（镰仓幕府／鎌倉幕府、虾夷／蝦夷），
      先在常用字上折成一体，再比对；个别同义写法另设别名。 */
   var FOLD = { "镰":"鎌", "仓":"倉", "虾":"蝦", "备":"備", "云":"雲", "东":"東", "丰":"豊",
@@ -399,6 +498,7 @@ Object.assign(DATA, {
   }
 
   function repaint(A) {
+    try { patchSummary(A); } catch (e) {}
     if (A.activePolity && typeof A._renderChroniclePane === "function") {
       try { A._renderChroniclePane(A.dynasties[A.dynastyIdx]); } catch (e) {}
     }
@@ -413,11 +513,18 @@ Object.assign(DATA, {
     A.__niPEObs = true;
     var tick = 0;
     new MutationObserver(function () {
+      patchSummary(A);
       if (list.querySelector(".polity-empty") && lookup(A.activePolity) && tick < 2) {
         tick++;
         setTimeout(function () { repaint(A); }, 140);
       }
     }).observe(list, { childList: true });
+    /* 说明段每次重画都会覆盖，单独盯一眼，画完再校准 */
+    var sum = document.getElementById("dynasty-summary");
+    if (sum) {
+      new MutationObserver(function () { patchSummary(A); })
+        .observe(sum, { childList: true, characterData: true, subtree: true });
+    }
   }
 
   /* 立刻挂：不等 nihon_polity.js。若它稍后才挂上来（会把本模块包在里面，结果是
