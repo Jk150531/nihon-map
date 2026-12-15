@@ -104,7 +104,15 @@
   function app() { return window.atlasApp; }
   function L(zh, ja, en) {
     var d = document.documentElement.getAttribute('data-locale') || 'ja';
-    return d === 'zh' ? zh : d === 'en' ? en : ja;
+    if (d === 'zh') return zh;
+    if (d === 'en') return en;
+    /* 繁体是 v205 才通的入口，此前只分 zh / en / 其余（=ja），繁体读者于是看到日文标签。
+       这里把 zh 文案过一遍繁化，转换器没就位时退回简体，至少不是日文。 */
+    if (d === 'zh-tw') {
+      var C = window.ZH_HANT_CONV;
+      return (C && typeof C.toHant === 'function') ? C.toHant(zh) : zh;
+    }
+    return ja;
   }
   function toast(txt) {
     var t = document.getElementById('ni-tour-toast');
