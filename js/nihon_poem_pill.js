@@ -60,7 +60,7 @@
   if (document.getElementById('nihon-floatfix-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-floatfix-loader';
-  s.src = 'js/nihon_floatfix.js?v=ff1';
+  s.src = 'js/nihon_floatfix.js?v=ff2';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
