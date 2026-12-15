@@ -31,8 +31,11 @@
       var p = localStorage.getItem('ni-lang-pref');
       if (p === 'ja' || p === 'en' || p === 'zh' || p === 'zh-tw') return p;
     } catch (e) {}
-    var m = /[?&]lang=(ja|en|zh|zh-tw)/.exec(location.search);
-    if (m) return m[1];
+    var m = /[?&]lang=(zh-tw|zh-hant|zh-hk|zh-mo|hant|ja|en|zh)/i.exec(location.search);
+    if (m) {
+      var mv = String(m[1]).toLowerCase();
+      return ((mv === 'zh-hk' || mv === 'zh-mo' || mv === 'zh-hant' || mv === 'hant')) ? 'zh-tw' : mv;
+    }
     var n = (navigator.language || 'zh').toLowerCase();
     if (n.indexOf('ja') === 0) return 'ja';
     if (n.indexOf('en') === 0) return 'en';
