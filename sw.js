@@ -40,10 +40,11 @@ const PRECACHE = [
   'css/china_link.css?v=cn1',
   'css/tiktok_link.css?v=tt4',
   'js/n29_glue.js?v=n29h',
-  'js/nihon_ports.js?v=p10',
+  'js/nihon_ports.js?v=p11',
+  'js/nihon_url_guard.js?v=ug1',
   'js/nihon_more.js?v=m4',
-  'js/nihon_lang_default.js?v=ld8',
-  'js/nihon_polish.js?v=po5',
+  'js/nihon_lang_default.js?v=ld9',
+  'js/nihon_polish.js?v=po6',
   'js/nihon_locale_nav.js?v=ln3',
   'js/nihon_gest.js?v=g3',
   'js/nihon_load.js?v=l3',
@@ -88,7 +89,7 @@ const PRECACHE = [
   'js/nihon_poem_quiz_en.js?v=pq1',
   'js/nihon_search_en.js?v=se1',
   'js/nihon_search_ms_en.js?v=ms3',
-  'js/nihon_fullmap.js?v=f1',
+  'js/nihon_fullmap.js?v=f2',
   'js/nihon_diag.js?v=d1',
   'js/nihon_polity.js?v=p1',
   'js/nihon_brand.js?v=bd1',
@@ -150,7 +151,7 @@ self.addEventListener('fetch', function (e) {
         if (res.ok && ct0.indexOf('text/html') >= 0) {
           const html = await res.text();
           const tag = '<' + 'script>' + ERA_FIX + INLINE_FIX + AZUCHI_FIX + '</' + 'script>'
-            + '<' + 'script defer src="js/nihon_lang_default.js?v=ld8"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_lang_default.js?v=ld9"></' + 'script>'
             + '<' + 'script defer src="js/nihon_lang_align.js?v=la2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_focus.js?v=f5"></' + 'script>'
             + '<' + 'script defer src="js/nihon_search_boost.js?v=sb1"></' + 'script>'
