@@ -26,8 +26,10 @@
   function locale() {
     var d = document.documentElement.getAttribute('data-locale');
     if (d) return d;
-    var q = /[?&]lang=(ja|en|zh|zh-tw)/.exec(location.search);
-    return q ? q[1] : '';
+    var q = /[?&]lang=(zh-tw|zh-hant|zh-hk|zh-mo|hant|ja|en|zh)/i.exec(location.search);
+    if (!q) return '';
+    var qv = String(q[1]).toLowerCase();
+    return ((qv === 'zh-hk' || qv === 'zh-mo' || qv === 'zh-hant' || qv === 'hant')) ? 'zh-tw' : qv;
   }
 
   /* ---- 2. 英文模式下收起未翻译的人物列表 ---- */
