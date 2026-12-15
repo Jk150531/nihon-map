@@ -375,7 +375,14 @@
     for (var i = 0; i < hosts.length; i++) {
       var h = hosts[i];
       if (h.querySelector('[data-ni-act="place"]')) { placed = true; continue; }
+      /* 锚点优先级：已有「试读年号」→ 条内最后一颗 sg-item。
+         后者是给 focus.js 还没到位时的兜底：首访指引条一出现就该有第三条入口，
+         不能等另一支脚本把前两条建好才补上。 */
       var era = h.querySelector('[data-ni-act="era"]');
+      if (!era) {
+        var items = h.querySelectorAll('.sg-item');
+        era = items.length ? items[items.length - 1] : null;
+      }
       if (!era) continue;
       var sep = era.previousElementSibling;
       /* 必须紧跟在「试读年号」之后插入：首访指引条末尾还有一颗 × 关闭，
