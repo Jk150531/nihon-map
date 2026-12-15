@@ -53,6 +53,7 @@ const PRECACHE = [
   'js/nihon_trace_touch.js?v=tt1',
   'js/nihon_rail_year.js?v=ry1',
   'js/nihon_tap_guard.js?v=tg1',
+  'js/nihon_hant_jp.js?v=hj1',
   'js/nihon_legend_delta.js?v=ld5',
   'js/nihon_mobile_hdr.js?v=mh4',
   'js/nihon_seat_chip.js?v=sc1',
