@@ -1,0 +1,50 @@
+name: patch-azuchi-more
+on:
+  push:
+    paths:
+      - '.github/workflows/patch-azuchi-more.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Append azuchi phase fix to js/nihon_more.js
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          src = pathlib.Path('.github/workflows/patch-azuchi-phases.yml').read_text(encoding='utf-8')
+          m = re.search(r'^\s*PAYLOAD = (\(.*\))$', src, re.M)
+          ns = {}
+          exec('PAYLOAD = ' + m.group(1), ns)
+          PAYLOAD = ns['PAYLOAD']
+          p = pathlib.Path('js/nihon_more.js')
+          s = p.read_text(encoding='utf-8')
+          if '__NIHON_AZUCHI_FIX__' in s:
+              print('already appended')
+          else:
+              p.write_text(s.rstrip('\n') + '\n' + PAYLOAD + '\n', encoding='utf-8')
+              print('appended', len(p.read_text(encoding='utf-8')))
+          sw = pathlib.Path('sw.js')
+          t = sw.read_text(encoding='utf-8')
+          if "const VER = 'v175';" in t:
+              sw.write_text(t.replace("const VER = 'v175';", "const VER = 'v176';"), encoding='utf-8')
+              print('ver v176')
+          elif "const VER = 'v176';" in t:
+              print('ver already v176')
+          else:
+              print('VER unexpected'); raise SystemExit(1)
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --quiet -- js/nihon_more.js sw.js; then
+            echo 'no change'
+          else
+            git add js/nihon_more.js sw.js
+            git commit -m 'fix(map): run azuchi phase fix from nihon_more.js too (first visit) + sw VER v176'
+            git push
+          fi
