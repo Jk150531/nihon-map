@@ -2,6 +2,14 @@
 <html lang="ja" data-build="nihon35">
 <head>
   <script>
+  /* v205：把「用户点进来时想读哪种字形」在第一个脚本里就记下来。
+     主包的语言补丁会在 boot 后几百毫秒内把 ?lang=zh-tw 改写成 ?lang=zh，
+     等各模块跑起来时这条线索已经没了，繁体分享链于是落到简体。 */
+  window.__NI_BOOT_LANG__ = (function () {
+    try { return new URLSearchParams(location.search).get('lang') || ''; } catch (e) { return ''; }
+  })();
+  </script>
+  <script>
   /* 定时器调度器（gv1）：本站 30 多个脚本各自挂 setInterval（50~1700ms），
      在小米平板 5 这类机器上就是几十路定时器轮番打断渲染。
      这里把 <800ms 的间隔统一收进一个 220ms 调度器：
@@ -325,6 +333,13 @@
        __NI_*__ 幂等守卫，第二遍由 SW 注入时直接 return，不会重复跑。 -->
   <script defer src="js/nihon_polish.js?v=po4"></script>
   <script defer src="js/nihon_clause_pairs.js?v=cp4"></script>
+  <!-- v205：参考站（江山时序）首屏语言区就是「简 | 繁」，繁体是一等入口。
+       本站繁简引擎 nihon_hant.js(ht3) 原先只在 SW 注入层里，首访（未受控导航）拿不到，
+       语言菜单只剩 日本語/English/简体中文。这里静态挂上，切繁体时才懒加载 js/zh_hant.js，
+       不增加首屏体积（10 KB，自带 __NI_HANT__ 幂等守卫）。
+       ht3 补第二处缺口：人物小传/史事/地图势力名是 applyLocale 之后才写进 DOM 的，
+       只转一次会留下半简半繁，改成热区补扫 + MutationObserver 跟随重建。 -->
+  <script defer src="js/nihon_hant.js?v=ht3"></script>
   <div id="atlas-shell">
     <header id="nav-bar">
       <div class="brand-group">
