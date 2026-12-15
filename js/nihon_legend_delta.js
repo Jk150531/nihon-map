@@ -39,10 +39,10 @@
   }
 
   var T = {
-    zh: { tag: '较上一帧', add: '登场', gone: '归并', ren: '改称', same: '无变化', more: '等{n}家', first: '起始帧' },
-    'zh-tw': { tag: '較上一幀', add: '登場', gone: '歸併', ren: '改稱', same: '無變化', more: '等{n}家', first: '起始幀' },
-    ja: { tag: '前の画面から', add: '登場', gone: '併合', ren: '改称', same: '変化なし', more: 'ほか{n}', first: '最初の画面' },
-    en: { tag: 'vs previous frame', add: 'appear', gone: 'absorbed', ren: 'renamed', same: 'no change', more: 'and {n} more', first: 'first frame' }
+    zh: { tag: '较上一帧', add: '登场', gone: '归并', ren: '改称', same: '无变化', more: '等{n}家', first: '起始帧', sum: '{v} {n} 家' },
+    'zh-tw': { tag: '較上一幀', add: '登場', gone: '歸併', ren: '改稱', same: '無變化', more: '等{n}家', first: '起始幀', sum: '{v} {n} 家' },
+    ja: { tag: '前の画面から', add: '登場', gone: '併合', ren: '改称', same: '変化なし', more: 'ほか{n}', first: '最初の画面', sum: '{v} {n}' },
+    en: { tag: 'vs previous frame', add: 'appear', gone: 'absorbed', ren: 'renamed', same: 'no change', more: 'and {n} more', first: 'first frame', sum: '{n} {v}' }
   };
 
   /* 势力身份归一：去掉括号限定（（残）「（倭王）」等），统一错序写法 */
@@ -191,9 +191,13 @@
     var body = parts.length ? parts.join(isEn ? ', ' : '、') : L.same;
     var flat = parts.length ? plain.join(isEn ? ', ' : '、') : L.same;
     var sum = [];
-    if (d.add.length) sum.push('<b>' + L.add + '</b> ' + d.add.length);
-    if (d.gone.length) sum.push('<b>' + L.gone + '</b> ' + d.gone.length);
-    if (d.ren.length) sum.push('<b>' + L.ren + '</b> ' + d.ren.length);
+    var sf = L.sum || '{v} {n}';
+    function sumOf(verb, n) {
+      return sf.replace('{v}', '<b>' + verb + '</b>').replace('{n}', String(n));
+    }
+    if (d.add.length) sum.push(sumOf(L.add, d.add.length));
+    if (d.gone.length) sum.push(sumOf(L.gone, d.gone.length));
+    if (d.ren.length) sum.push(sumOf(L.ren, d.ren.length));
     var el = document.createElement('div');
     el.id = 'ni-ld';
     el.innerHTML = '<span class="ni-ld-tag">' + L.tag + '</span>' +
