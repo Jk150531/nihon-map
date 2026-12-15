@@ -1,0 +1,47 @@
+name: clause-pairs-6
+on:
+  push:
+    paths:
+      - '.github/workflows/clause-pairs-6.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Expand clause pairs to six battles and bump cache key
+        run: |
+          python3 - <<'PYEOF'
+          import base64, json
+          B = 'eyJpbnMiOiAiLFxuICAgIHtcbiAgICAgIHllYXI6IDY3MixcbiAgICAgIHJlOiAv5aOs55SzLyxcbiAgICAgIHNyYzogXCLml6XmnKzmm7jntIAg5be75bu/5YWrIOWkqeatpuWkqeeah+e0gO+8iOWNs+S9jeWJjee0gO+8iVwiLFxuICAgICAgbm90ZTogXCLmvKLmlofljp/mlofnhaflvZXvvIzoioLlvJVcIixcbiAgICAgIG5vdGVKYTogXCLmvKLmlofljp/mlofjga7jgb7jgb7jgIHmioTpjLJcIixcbiAgICAgIHppOiBcIuS7iuiBnuOAgei/keaxn+acneW6reS5i+iHo+etieOAgeeIsuacleisgOWus+OAguaYr+S7peOAgeaxneetieS4ieS6uuOAgeaApeW+gOe+jua/g+Wci+ODu+WRiuWuieWFq+ejqOmDoea5r+aykOS7pOWkmuiHo+WTgeayu+ODu+Wuo+ekuuapn+imgeiAjOWFiOeZvOeVtumDoeWFteOAgeS7jee2k+Wci+WPuOetieODu+W3rueZvOiruOi7jeODu+aApeWhnuS4jeegtOmBk+OAguacleS7iueZvOi3r+OAguKApuKApuWkp+WPi+eah+WtkOOAgei1sOeEoeaJgOWFpeOAgeS5g+mChOmaseWxseWJjeOAgeS7peiHque4iueEieOAguaZguW3puWPs+Wkp+iHo+WPiue+pOiHo+eahuaVo+S6oeOAgeWUr+eJqemDqOmAo+m6u+WRguOAgeS4lOS4gOS6jOiIjeS6uuW+nuS5i+OAglwiLFxuICAgICAgamE6IFwi6L+R5rGf5pyd5bu344Gu6Iej44KJ44GM6Ieq5YiG44KS5a6z44Gd44GG44Go44GX44Gm44GE44KL44Go55+l44Gj44Gf5aSn5rW35Lq655qH5a2Q44Gv44CB5LiJ5Lq644Gu5L2/6ICF44KS576O5r+D44G444KE44KK44CB5a6J5YWr56Oo6YOh44Gu5rmv5rKQ5Luk44O75aSa6Iej5ZOB5rK744Gr5oCl44KS5ZGK44GS44Gm6YOh5YW144KS5YWI55m644GV44Gb44CB5Zu95Y+444KS6YCa44GY44Gm6Ku46LuN44KS5YuV5ZOh44GX44CB5LiN56C06YGT44KS5aGe44GM44Gb44Gf44CC5p2x5Zu944Gu5YW144KS5o+h44Gj44Gf44GT44Go44GM44GT44Gu5Lmx44Gu5biw6Lao44KS5rG644KB44KL44CC5pWX44KM44Gf5aSn5Y+L55qH5a2Q44Gv6YCD44GS5aC044KS5aSx44Gj44Gm5bGx5YmN44Gn6Ieq57iK44GX44CB5bem5Y+z44Gu5aSn6Iej44KC576k6Iej44KC5pWj44KK44CB54mp6YOo6YCj6bq75ZGC44Go5LiA5LqM44Gu6IiO5Lq644Gg44GR44GM5b6T44Gj44Gf44CCXCIsXG4gICAgICB6aDogXCLlpKfmtbfkurrnmoflrZDlvpfnn6Xov5HmsZ/mnJ3lu7fkuYvoh6PopoHliqDlrrPkuo7lt7HvvIzpgaPkuInkurrmgKXotbTnvo7mtZPvvIzlkYrlronlhavno6jpg6HmsaTmspDku6TlpJroh6Plk4HmsrvlhYjlj5Hpg6HlhbXvvIzlho3nu4/lm73lj7jlvoHlj5Hor7jlhpvjgIHmgKXloZ7kuI3noLTpgZPjgILkuJzlm73lhbXmupDokL3lhaXlhbbmiYvvvIzmraTkubHnmoTog5zotJ/ljbPlrprkuo7mraTjgILlpKflj4vnmoflrZDotKXlkI7ml6DlpITlj6/otbDvvIzpgIDoh7PlsbHliY3oh6rnvKLvvIzlt6blj7PlpKfoh6PkuI7nvqToh6PlsL3mlaPvvIzllK/nianpg6jov57purvlkJXkuI7kuIDkuozoiI3kurrnm7jku47jgIJcIlxuICAgIH0sXG4gICAge1xuICAgICAgeWVhcjogMTU3NSxcbiAgICAgIHJlOiAv6ZW/56+gfOmVt+evoC8sXG4gICAgICBzcmM6IFwi5L+h6ZW35YWs6KiYIOW3u+WFq+OAjOS4ieW3numVt+evoOW+oeWQiOaIpuOBruS6i+OAjVwiLFxuICAgICAgbm90ZTogXCLnjrDku6PlrZfovazlhpnvvIzoioLlvJVcIixcbiAgICAgIG5vdGVKYTogXCLnj77ku6PlrZfjgavnva7jgY3mj5vjgYjjgIHmioTpjLJcIixcbiAgICAgIHppOiBcIumJhOegsuWNg+aMuuOBsOOBi+OCiuOAgeS9kOOAheiUteS7i+ODu+WJjeeUsOWPiOW3puihm+mWgOODu+mHjuOAheadkeS4ieWNgemDjuODu+emj+WvjOW5s+W3puihm+mWgOODu+WhmeS5nemDjuW3puihm+mWgOOAgeW+oeWlieihjOOBqOOBl+OBpuOAgei/keOAheOBqOi2s+i7veaHuOOBkeOCieOCjOW+oeimp+OBmOWAmeOAguKApuKApuS4gOeVquOAgeWxseecjOS4iemDjuWFteihm+OAgeaOqOOBl+Wkqum8k+OCkuaJk+OBoeOBpuaHuOOBi+OCiuadpeOCiuWAmeOAgumJhOegsuOCkuS7peOBpuaVo+OAheOBq+aSg+OBoeeri+OBpuOCieOCjOOAgeW8leOBjemAgOOBj+OAglwiLFxuICAgICAgamE6IFwi6Kit5qW95Y6f44Gn5L+h6ZW344Gv6YmE56Cy5Y2D5oy644Gw44GL44KK44KS5L2Q44CF5oiQ5pS/44O75YmN55Sw5Yip5a6244KJ5LqU5Lq644Gu5aWJ6KGM44Gr6aCQ44GR44CB5p+144Gu5YaF44GL44KJ6Laz6Lu944Gr5pKD44Gf44Gb44Gf44CC5LiA55Wq5omL44Gu5bGx55yM5piM5pmv44GM5aSq6byT44KS5omT44Gj44Gm56qB44Gj6L6844KA44Go44CB6YmE56Cy44Gn5pWj44CF44Gr5pKD44Gh56uL44Gm44KJ44KM44Gm6YCA44GN44CB5Lul5b6M44KC5YWl44KM5pu/44KP44KK5pS744KB44GL44GL44KL44Gf44Gz44Gr5pKD44Gh5YCS44GV44KM44Gf44CC5aSq55Sw54mb5LiA44Gv44CB44GT44Gu5pel44KS5q2m55Sw44Gu5a6/5bCG44GM5qyh44CF44Gr6KiO44Gf44KM44Gf5pel44Go44GX44Gm5pu444GE44Gm44GE44KL44CCXCIsXG4gICAgICB6aDogXCLorr7kuZDljp/kuIrvvIzkv6Hplb/miornuqbljYPmjLrpk4Hngq7kuqTkvZDkvZDmiJDmlL/jgIHliY3nlLDliKnlrrbnrYnkupTlkI3lpYnooYzvvIzku6TotrPovbvlnKjpqazpmLLmoIXlhoXlsITlh7vjgILlpLTkuIDpmLXlsbHnnIzmmIzmma/mk4LpvJPlhrLmnaXvvIzooqvpk4Hngq7miZPlvpflpKfkubHpgIDkuIvvvJvmraTlkI7mrabnlLDpmJ/lh6DluqbmjaLpmLXlho3lhrLvvIznmobooqvlh7vpgIDjgILlpKrnlLDniZvkuIDmiorov5nkuIDlpKnlhpnmiJDmrabnlLDlrr/lsIbmjqXov57pmLXkuqHkuYvml6XjgIJcIlxuICAgIH0sXG4gICAge1xuICAgICAgeWVhcjogMTYwMCxcbiAgICAgIHJlOiAv5YWz5Y6ffOmXnOWOn3zplqLjg7bljp986Zai5Y6fLyxcbiAgICAgIHNyYzogXCLlvrPlt53lrp/ntIDvvIjmnbHnhaflrq7lvqHlrp/ntIDvvInlt7vlm5sg5oW26ZW35LqU5bm044CM6Zai5Y6f5a++6Zmj44CNXCIsXG4gICAgICBub3RlOiBcIuWOn+aWh+eFp+W9le+8jOiKguW8lVwiLFxuICAgICAgbm90ZUphOiBcIuWOn+aWh+OBruOBvuOBvuOAgeaKhOmMslwiLFxuICAgICAgemk6IFwi5piO44KM44Gw5Lmd5pyI5Y2B5LqU5pel44CC5pW15ZGz5pa55bu/5LiH44Gr6L+R44GN5aSn6LuN44CB6Zai5Y6f6Z2S6YeO44GM5Y6f44Gr6Zmj5Y+W44Gm44CB5peX44Gu5omL5p2x6KW/44Gr44Gy44KL44GM44G444KK44CB5rGX6aas5Y2X5YyX44Gr44Gv44Gb44Gh44GM44Gy44CB44GL44GR44Gk44GL44G444GX44Gk44G744GT44GV44GN44KI44KK44G744Gu44G744KS5Ye644GX44Gm44Gf44Kd44GL44Gy44GX44GM44CC4oCm4oCm5LiK5pa544Gu5Yui44Gv6LuN5bCG44Gu5oyH5o+u44KC5oCd44Gy5oCd44Gy44Gr44Gm44Gv44GL44Ke44GL44GX44GL44KJ44Ga44CC4oCm4oCm5YW25LiK5oCd44Gy44KC44KI44KJ44Ga5YW844Gm5ZGz5pa544Gr5YaF6YCa44Gb44GX6YeR5ZC+56eA56eL44KS44Gv44GY44KB6KOP5YiH44Gu6Lyp44GV44G46Iul5bmy44GE44Gn44GN44Gr44GR44KM44Gw44CCXCIsXG4gICAgICBqYTogXCLkuZ3mnIjljYHkupTml6XjgIHplqLjg7bljp/jgavpmaPlj5bjgaPjgZ/mlbXlkbPmlrnkuozljYHkuIfov5HjgYTlpKfou43jgILopb/ou43jga/ou43lsIbjgZTjgajjgavmjIfmj67jgYzjgbDjgonjgbDjgonjgafntbHnjofjgYznq4vjgZ/jgZrjgIHjgZ3jgZPjgbjjgYvjga3jgablhoXpgJrjgZfjgabjgYTjgZ/lsI/ml6nlt53np4Dnp4vvvIjph5HlkL7vvInjgYzoo4/liIfjgaPjgZ/jgZPjgajjgafnt4/ltKnjgozjgavjgarjgovigJTigJTluZXlupzjga7lhazlvI/miKblj7Ljga/jgIHli53mlZfjgpLntbHnjofjgajoo4/liIfjgorjga7mlbDjgafoqqzmmI7jgZfjgabjgYTjgovjgIJcIixcbiAgICAgIHpoOiBcIuS5neaciOWNgeS6lOaXpe+8jOWFs+WOn+S4gOW4puaVjOaIkei/keS6jOWNgeS4h+Wkp+WGm+WIl+mYteOAguilv+WGm+WQhOmDqOWQhOaMieW3seaEj+aMh+aMpeOAgeWPt+S7pOS4jeS4gO+8m+WKoOS7pee0oOW3suWGhemAmueahOWwj+aXqeW3neengOeni++8iOmHkeWQvu+8ieS4tOmYteWAkuaIiO+8jOilv+WGm+S6juaYr+WFqOe6v+W0qea6g+KAlOKAlOW5leW6nOWumOaWueaImOWPsuaKiuiDnOi0n+W9kuWcqOe7n+eOh+S4juWAkuaIiOi/meS4pOS7tuS6i+S4iuOAglwiXG4gICAgfSIsICJhMW8iOiAi77yIdjE0MCAvIGNwMe+8iSIsICJhMW4iOiAi77yIdjE0MCAvIGNwMSDihpIgY3Ay77yaNiDmnaHvvIkiLCAiYTJvIjogIiAgICAg4pGgIOe7mSAzIOadoeacieWPr+mdoOWPpOexjeWOn+aWh+eahOWQjeaImOaMgiBwYWlycyIsICJhMm4iOiAiICAgICDikaAg57uZIDYg5p2h5pyJ5Y+v6Z2g5Y+k57GN5Y6f5paH55qE5ZCN5oiY5oyCIHBhaXJz77yIdjE5MyDotbfooaUgNjcyIOWjrOeUsyAvIDE1NzUg6ZW356+gIC8gMTYwMCDplqLljp/vvIkiLCAiYW5jaG9yIjogIlxuICBdO1xuXG4gIC8qIOermeeCueeUqCJ9'
+          P = json.loads(base64.b64decode(B).decode())
+          p = 'js/nihon_clause_pairs.js'
+          s = open(p, encoding='utf-8').read()
+          if 'year: 672' not in s:
+              if P['a2o'] not in s or P['a1o'] not in s:
+                  print('MISS header')
+                  raise SystemExit(1)
+              s = s.replace(P['a2o'], P['a2n']).replace(P['a1o'], P['a1n'])
+              if P['anchor'] not in s:
+                  print('MISS anchor')
+                  raise SystemExit(1)
+              s = s.replace(P['anchor'], P['ins'] + P['anchor'], 1)
+              open(p, 'w', encoding='utf-8', newline='').write(s)
+              print('clause pairs ok', len(s.encode()))
+          for q in ('js/nihon_first_visit.js', 'sw.js'):
+              t = open(q, encoding='utf-8').read()
+              n = t.count('nihon_clause_pairs.js?v=cp1')
+              if n:
+                  t = t.replace('nihon_clause_pairs.js?v=cp1', 'nihon_clause_pairs.js?v=cp2')
+                  open(q, 'w', encoding='utf-8', newline='').write(t)
+              print(q, 'bumped', n)
+          PYEOF
+      - name: Commit
+        run: |
+          git config user.name "nihon-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add js/nihon_clause_pairs.js js/nihon_first_visit.js sw.js
+          git commit -m "feat(pairs): add Jinshin 672, Nagashino 1575, Sekigahara 1600 source texts (cp2)" || echo "no changes"
+          git push
