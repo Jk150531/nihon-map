@@ -51,16 +51,18 @@
   add();
 })();
 
-/* 考証図志入口（tl1）：八篇静态考据页原先只能从 about.html 页脚进，应用里没有门。
+/* 考証図志入口（tl1）：静态考据页原先只能从 about.html 页脚进，应用里没有门。
    ⋯ 菜单是静态 HTML，这里补一个同构条目（同 class、同 role、同图标规格），
-   标题与副题随 data-locale 换成日／中／英，菜单开合与样式沿用既有 .more-pop-link。 */
+   标题与副题随 data-locale 换成日／中／英，菜单开合与样式沿用既有 .more-pop-link。
+   v233：副题的「八篇」是早先只有八个事件页时留下的，实际是断代四篇＋事件十三篇＋行迹三篇，
+   四语一起改成真实体量，英文标题里那个 eight 也一并去掉。 */
 (function () {
   var ID = 'lnk-more-topics';
   var TXT = {
-    ja: ['考証図志 · 事件から読む', '元寇から廃藩置県まで、八篇'],
-    zh: ['专题图志 · 从事件读地图', '元寇到废藩置县，八篇考据'],
-    hant: ['考證圖志 · 從事件讀地圖', '元寇到廢藩置縣，八篇考據'],
-    en: ['Topic Atlas · eight event studies', 'From the Mongol invasions to 1871']
+    ja: ['考証図志 · 事件から読む', '断代四篇・事件十三篇・行跡三篇'],
+    zh: ['专题图志 · 从事件读地图', '断代四篇、事件十三篇、行迹三篇'],
+    hant: ['考證圖志 · 從事件讀地圖', '斷代四篇、事件十三篇、行跡三篇'],
+    en: ['Topic Atlas · read the map through events', '4 era studies · 13 event studies · 3 life routes']
   };
   /* 繁体（zh-tw / zh-hk / zh-mo / zh-hant）原先在表里没有键，loc() 一律回落成 ja，
      ⋯ 菜单里就露出「考証図志 · 事件から読む」——这是本节要修的那条。 */
