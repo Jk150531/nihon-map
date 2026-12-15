@@ -109,6 +109,7 @@
 
   /* 切语言后按钮文案要跟着换（创建时 locale 可能还没落定） */
   function relabel() {
+    if (isEn()) { toStatic(); return; }
     var btn = document.querySelector('#bio-section .bio-more-btn');
     if (!btn || btn.getAttribute('data-done') === '1') return;
     var ul = document.getElementById('bio-list');
@@ -120,7 +121,33 @@
     if (left > 0 && btn.__niTxt) btn.__niTxt.nodeValue = label(left, d.bioMilestones.length);
   }
 
+  function staticLabel(left) {
+    if (isJa()) return '他に ' + left + ' 名';
+    if (isEn()) return '+ ' + left + ' more figures';
+    return '另 ' + left + ' 人未列';
+  }
+
+  /* 界面对英文时：把按钮退回主包那行静态说明，并把多列的人收回去 */
+  function toStatic() {
+    var sec = document.getElementById('bio-section');
+    var ul = document.getElementById('bio-list');
+    var btn = sec && sec.querySelector('.bio-more-btn');
+    if (!sec || !ul || !btn) return;
+    var app = window.atlasApp;
+    var d = app && curDyn(app);
+    if (!d || !Array.isArray(d.bioMilestones)) return;
+    var lis = ul.getElementsByTagName('li');
+    while (lis.length > 22) ul.removeChild(lis[lis.length - 1]);
+    var div = document.createElement('div');
+    div.className = 'bio-more';
+    div.textContent = staticLabel(d.bioMilestones.length - 22);
+    btn.parentNode.replaceChild(div, btn);
+    ul.removeAttribute('data-ni-more');
+  }
+
   function enhance() {
+    var loc0 = document.documentElement.getAttribute('data-locale');
+    if (!loc0) return false;
     if (isEn()) return false;
     var app = window.atlasApp;
     var sec = document.getElementById('bio-section');
@@ -179,6 +206,9 @@
     ul.setAttribute('data-ni-more', '1');
     return true;
   }
+
+  /* 便于线上排查（也可手动补挂一次） */
+  window.__NI_BIO_MORE_API__ = { enhance: enhance, relabel: relabel, toStatic: toStatic };
 
   var pending = 0;
   function schedule() {
