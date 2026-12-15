@@ -340,6 +340,11 @@
        ht3 补第二处缺口：人物小传/史事/地图势力名是 applyLocale 之后才写进 DOM 的，
        只转一次会留下半简半繁，改成热区补扫 + MutationObserver 跟随重建。 -->
   <script defer src="js/nihon_hant.js?v=ht3"></script>
+  <!-- v206：参考站功能条有三条入口（随玄奘西行 / 寻一处故地 / 古地名小试），本站只有前两条性质
+       对应的「随芭蕉行脚」「试读年号」。这里补第三条「古地名小试」：给一个当时的地名，让读者
+       直接在舆图上点位置，按球面偏差计分。题库直接取当前帧已渲染的城郭标记（带 data-ancient /
+       lng / lat / remark），不新增数据；模块 16 KB、无网络请求，卡片在点击入口时才建。 -->
+  <script defer src="js/nihon_placequiz.js?v=pq1"></script>
   <div id="atlas-shell">
     <header id="nav-bar">
       <div class="brand-group">
