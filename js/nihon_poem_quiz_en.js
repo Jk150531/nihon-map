@@ -1,9 +1,10 @@
-/* 日本站 v160 · 英文界面「俳句接龙」挑战卡不再整块中文（pq1）
+/* 日本站 v160 · 英文界面「俳句接龙」挑战卡不再整块中文（pq1 / v161 补门槛）
    js/atlas_poem_quiz.js 的文案只有 T(zh, ja) 两路，英文界面一律落到中文：
    卡片抬头「俳句接龙」、「第 N / 10 句」、「得分 N」、「上句（五・七）：」「选出末句（五音）」、
    判词「答对了——末句是 …」、「下一句 ›」「查看成绩 ›」、结算「答对 N / 10 句 · 得分 S」「封号「蕉门高足」」。
    这里不改原模块，按渲染结果在 en 下逐块换成英文；卡片由主包重绘，故用观察器 + 轮询双保险。
-   中日文界面完全不动。 */
+   同一张卡还有「舆图寻址」模式（第 N / 10 题、得分 N 由主包自己写英文），
+   所以先看抬头的字，不是俳句模式就直接退出。中 / 日界面完全不动。 */
 (function () {
   'use strict';
   if (window.__NIHON_PQ_EN__) return;
@@ -60,6 +61,7 @@
     var tail = rest.slice(bar + 3);
     var sp = tail.indexOf(' ');
     if (sp < 0) return null;
+    if (tail.slice(sp + 1) !== '句') return null;
     return 'Line ' + rest.slice(0, bar) + ' / ' + tail.slice(0, sp);
   }
   function scoreText(s) {
@@ -74,8 +76,12 @@
     var all = card.textContent || '';
     var n = 0;
 
+    /* 同卡还有「舆图寻址」模式，不是在播俳句就直接退出，免得把它改错词 */
     var kicker = document.getElementById('txt-challenge-kicker');
-    if (kicker && kicker.textContent === '俳句接龙') { setText(kicker, 'Haiku Renga'); n++; }
+    var kick = kicker ? (kicker.textContent || '') : '';
+    if (kick !== '俳句接龙' && kick !== 'Haiku Renga') return 0;
+
+    if (kicker && kick === '俳句接龙') { setText(kicker, 'Haiku Renga'); n++; }
 
     var step = document.getElementById('challenge-step');
     if (step) {
