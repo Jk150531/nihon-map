@@ -1,0 +1,79 @@
+name: seo-topics-index
+on:
+  push:
+    paths:
+      - '.github/workflows/seo-topics-index.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add 静态专题图志索引 to the head SEO directory of index.html
+        run: |
+          python3 - <<'PY'
+          import html, pathlib, re
+
+          ORDER = [
+              ('index.html', '专题图志索引'), ('era.html', '断代总览'),
+              ('events.html', '事件图志'), ('journey.html', '行迹图志'),
+              ('heian-794.html', ''), ('kamakura-1185.html', ''), ('muromachi-1333.html', ''), ('sengoku-1467.html', ''),
+              ('jinshin-672.html', ''), ('jokyu-1221.html', ''), ('genko-1274.html', ''), ('kamakura-1333.html', ''),
+              ('onin-1467.html', ''), ('okozashima-1560.html', ''), ('nagashino-1575.html', ''), ('honnoji-1582.html', ''),
+              ('bunroku-keicho-1592.html', ''), ('sekigahara-1600.html', ''), ('taisei-hokan-1867.html', ''),
+              ('boshin-1868.html', ''), ('haihan-chiken-1871.html', ''),
+              ('oda-nobunaga.html', ''), ('tokugawa-ieyasu.html', ''), ('hideyoshi-1537.html', ''),
+          ]
+          GROUPS = [(0, 4, '索引与入口四篇'), (4, 8, '断代四篇'), (8, 21, '事件十三篇'), (21, 24, '行迹三篇')]
+
+          def text(fragment):
+              fragment = re.sub(r'<[^>]+>', '', fragment)
+              return html.escape(re.sub(r'\s+', ' ', fragment).strip(), quote=False)
+
+          def page_meta(path):
+              s = pathlib.Path('topics', path).read_text(encoding='utf-8')
+              h1 = re.search(r'<h1[^>]*>(.*?)</h1>', s, re.S)
+              md = re.search(r'<meta name="description" content="([^"]*)"', s)
+              return (text(h1.group(1)) if h1 else path), (text(md.group(1)) if md else '')
+
+          out = ['<section><h3>五、静态专题图志索引（Topic Pages）</h3>',
+                 '<p>专题页共二十篇（另有四个入口页），按体裁分开：断代四篇、事件十三篇、行迹三篇。'
+                 '每篇给年份、令制国与今县对照、经过顺序与史料依据，底部可跳到对应年份的帧。本索引为爬虫与无脚本环境准备，'
+                 '正文入口见 <a href="topics/index.html">专题图志</a>。</p>']
+          for lo, hi, title in GROUPS:
+              out.append('<h4>%s</h4><ul>' % title)
+              for path, override in ORDER[lo:hi]:
+                  t, d = page_meta(path)
+                  if override:
+                      t = override
+                  out.append('<li><a href="topics/%s"><strong>%s</strong></a> — %s</li>' % (path, t, d))
+              out.append('</ul>')
+          out.append('</section>')
+          block = '\n'.join(out)
+
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          if '五、静态专题图志索引' in s:
+              print('already present'); raise SystemExit(0)
+          anchor = 'id="seo-atlas-directory"'
+          i = s.index(anchor)
+          j = s.index('</nav>', i)
+          s = s[:j] + block + '\n' + s[j:]
+          s = s.replace('日本历史地图 · 断代、事件、令制国与都道府县索引',
+                        '日本历史地图 · 断代、事件、专题图志、令制国与都道府县索引', 1)
+          p.write_text(s, encoding='utf-8')
+          print('inserted', len(block), 'bytes; file now', len(s))
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --quiet -- index.html; then
+            echo 'no change'
+          else
+            git add index.html
+            git commit -m 'seo(index): 首页悬空目录补入「五、静态专题图志索引」二十四条内链'
+            git push
+          fi
