@@ -1,4 +1,4 @@
-const VER = 'v152';
+const VER = 'v153';
 var INLINE_FIX = "(function(){try{var m=/[?&]lang=(zh|en)(?:&|$)/.exec(location.search);if(m){document.documentElement.lang=m[1]==='zh'?'zh-CN':'en';}}catch(e){}"
 + "var JA={'Ashikaga Yoshiaki expelled':'足利義昭の追放','Onin War':'応仁の乱','Battle of Sekigahara':'関ヶ原の戦い'};"
 + "var ZH={'Ashikaga Yoshiaki expelled':'足利义昭追放','Onin War':'应仁之乱','Battle of Sekigahara':'关原之战'};"
@@ -36,6 +36,7 @@ const PRECACHE = [
   'js/nihon_bio_en.js?v=be1',
   'js/nihon_event_en.js?v=es1',
   'js/nihon_place_names_en.js?v=pn2',
+  'js/nihon_phase_head_en.js?v=phe1',
   'js/nihon_note_en.js?v=nte1',
   'js/nihon_note_click.js?v=nck1',
   'js/nihon_ms_en_guard.js?v=msg1',
@@ -92,7 +93,7 @@ self.addEventListener('fetch', function (e) {
          ② 页面起来以后兜底：数据被烧成日文而界面是中文/英文时带 lang 重载一次；
             日语界面里被英文补丁顶掉的那三条事件名换回日文；切回日语时地址栏也改回 lang=ja。
          另插入史志点击定位脚本、史事名搜索补漏脚本、史事「释/釋」注脚本、繁简互换脚本、史事播报卡、
-         图例「较上一帧」行、语言对齐层（三条英文名/地点在首访也换回日文或中文）、史事原文对读、名所关隘、英文年号、英文年表标题、英文人物略传、英文史事卡、英文要地标签与分期名、英文史事注、史事注点击不带动取景、英文年表残行自愈、英文全书面板当期说明。
+         图例「较上一帧」行、语言对齐层（三条英文名/地点在首访也换回日文或中文）、史事原文对读、名所关隘、英文年号、英文年表标题、英文人物略传、英文史事卡、英文要地标签与分期名、英文史事注、史事注点击不带动取景、英文年表残行自愈、英文全书面板当期说明、英文分期抬头补漏。
          首访时 nihon_first_visit.js 会按同一批 URL 先补一遍。 */
       try {
         const ct0 = res.headers.get('content-type') || '';
@@ -117,6 +118,7 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_bio_en.js?v=be1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_event_en.js?v=es1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_place_names_en.js?v=pn2"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_phase_head_en.js?v=phe1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_note_en.js?v=nte1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_ms_en_guard.js?v=msg1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_pl_note_en.js?v=pln1"></' + 'script>'
