@@ -24,14 +24,11 @@
     return (document.documentElement.getAttribute("data-locale") || "") === "ja";
   }
 
-  function ensure() {
-    if (!isJa()) return 0;
-    var a = window.atlasApp;
-    var ix = a && a.searchIndex;
-    if (!ix || !ix.length) return 0;
+  function patch(arr) {
+    if (!arr || !arr.length) return 0;
     var n = 0;
-    for (var i = 0; i < ix.length; i++) {
-      var e = ix[i];
+    for (var i = 0; i < arr.length; i++) {
+      var e = arr[i];
       if (!e || e.kind !== "pass" || !e.passKey) continue;
       var j = JA[e.passKey];
       if (!j) continue;
@@ -46,6 +43,32 @@
       }
     }
     return n;
+  }
+
+  /* 索引会被主包重建（搜索数据懒加载时先置 null 再重建），单拍补写会被整批覆盖。
+     这里直接接管 searchIndex 的赋值：谁写进来，就在写的那一刻把 pass 条目改成日文。 */
+  function install() {
+    var a = window.atlasApp;
+    if (!a || a.__niPj1) return !!a;
+    var cur = a.searchIndex;
+    try {
+      Object.defineProperty(a, "searchIndex", {
+        configurable: true,
+        enumerable: true,
+        get: function () { return cur; },
+        set: function (v) { cur = v; try { if (isJa()) patch(v); } catch (e) {} }
+      });
+    } catch (e) { return false; }
+    a.__niPj1 = 1;
+    if (isJa()) patch(cur);
+    return true;
+  }
+
+  function ensure() {
+    if (!isJa()) return 0;
+    install();
+    var a = window.atlasApp;
+    return patch(a && a.searchIndex);
   }
 
   /* 索引是按需构建/切语言重建的，输入前先补一拍，保证渲染时已经是日文 */
@@ -66,12 +89,13 @@
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-locale", "lang"] });
   } catch (e) {}
 
-  /* 首屏：索引可能晚于本模块生成，前 20 秒每 500ms 补一次就停 */
+  /* 首屏：atlasApp 与索引都可能晚到，前 20 秒每 500ms 装一次钩子 */
   var k = 0;
   var iv = setInterval(function () {
-    var hit = ensure();
-    if (hit || ++k > 40) clearInterval(iv);
+    ensure();
+    if (window.atlasApp && window.atlasApp.__niPj1) { clearInterval(iv); return; }
+    if (++k > 40) clearInterval(iv);
   }, 500);
 
-  window.__NI_PASS_JA__ = { JA: JA, ensure: ensure };
+  window.__NI_PASS_JA__ = { JA: JA, ensure: ensure, patch: patch };
 })();
