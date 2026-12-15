@@ -1,3 +1,29 @@
+/* 首帧语言预对齐（v171）：静态页写死 <html lang="ja">，应用启动只认地址栏的 ?lang=，
+   没有参数就按日语起。SW 装好之前的那一次导航拿不到注入层，于是中文/英文浏览器第一次
+   进站先落在日语界面，应用还会把 lang=ja 写回地址，之后一直日语。
+   本文件排在 n29_data / n29_app 之前执行，所以在应用读地址之前先把 lang 写好。
+   优先级与 lang_default 一致：手动选择 > 地址参数 > 浏览器语言 > 简体。 */
+(function () {
+  try {
+    var K = 'ni-lang-pref';
+    var p = '';
+    try { p = localStorage.getItem(K) || ''; } catch (e0) {}
+    var n = (navigator.language || navigator.userLanguage || '').toLowerCase();
+    var ja = n.indexOf('ja') === 0, en = n.indexOf('en') === 0;
+    var man = false;
+    try { man = localStorage.getItem('ni-lang-manual') === '1'; } catch (e1) {}
+    var m = /[?&]lang=(ja|en|zh|zh-tw)/.exec(location.search);
+    if (ja && !man && p !== 'ja') { p = 'ja'; try { localStorage.setItem(K, 'ja'); } catch (e2) {} }
+    var want = (p === 'ja' || p === 'en' || p === 'zh' || p === 'zh-tw') ? p
+      : (m ? m[1] : (ja ? 'ja' : (en ? 'en' : 'zh')));
+    var u = new URL(location.href);
+    if (want && u.searchParams.get('lang') !== want) {
+      u.searchParams.set('lang', want);
+      history.replaceState(history.state || null, '', u.toString());
+    }
+  } catch (e) {}
+})();
+
 /* nihon_ports.js —— 「港口」图层：各时代重要港湾（v1 · pt1）
    把原「街道・関所／山川关隘」一栏改为港口。数据按年代区间显示，
    地理坐标取今日港湾位置（示意），名称随语言切换。
@@ -304,7 +330,7 @@
   if (document.getElementById('nihon-fv-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-fv-loader';
-  s.src = 'js/nihon_first_visit.js?v=fv2';
+  s.src = 'js/nihon_first_visit.js?v=fv15';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
