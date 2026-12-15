@@ -23,9 +23,9 @@
       'From the close of Yayoi to the mid-Kofun age the archipelago was not yet one realm. The Yamato power rose in the Kinai while the kuni-no-miyatsuko of Kibi, Izumo, Tsukushi and Keno stood alongside it; the east and the Hokuriku mostly lay outside its reach.',
     '五世纪大和朝廷整顿氏姓，畿内与东海渐次归附；吉備、出雲、筑紫仍存地方势力，东北虾夷未入版图。':
       'In the fifth century the Yamato court reorganised clan titles, and the Kinai and Tokai came in one by one; Kibi, Izumo and Tsukushi kept local powers, and the Emishi of the northeast stayed outside the realm.',
-    '推古天皇与廄戸皇子摄政，遣隋使通好，佛教东传；朝廷势力及于畿内与东海，出云、筑紫仍为地方势力所据。':
+    '推古天皇与厩戸皇子摄政，遣隋使通好，佛教东传；朝廷势力及于畿内与东海，出云、筑紫仍为地方势力所据。':
       'Empress Suiko ruled with Prince Shotoku as regent, envoys reached Sui China and Buddhism spread eastward; court power ran through the Kinai and Tokai, while Izumo and Tsukushi remained in local hands.',
-    '壬申之乱后天武天皇集权，八色姓与律令雏形并立；畿外诸国置国司，东北仍以城柵羈縻。':
+    '壬申之乱后天武天皇集权，八色姓与律令雏形并立；畿外诸国置国司，东北仍以城柵羁縻。':
       'After the Jinshin War Emperor Tenmu gathered power, the eight-rank kabane standing beside the first codes of law; governors were posted to provinces beyond the Kinai and the northeast was held through frontier forts.',
     '大宝元年（701）律令厘定五畿七道六十八国，国界大体沿用至明治；虾夷地、琉球不在令制之内。':
       'In the first year of Taiho (701) the codes fixed five home provinces, seven circuits and sixty-eight provinces, borders that broadly held until Meiji; Ezo and Ryukyu lay outside the system.',
