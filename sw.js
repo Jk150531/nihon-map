@@ -40,7 +40,7 @@ const PRECACHE = [
   'css/china_link.css?v=cn1',
   'css/tiktok_link.css?v=tt4',
   'js/n29_glue.js?v=n29h',
-  'js/nihon_ports.js?v=p12',
+  'js/nihon_ports.js?v=p13',
   'js/nihon_url_guard.js?v=ug3',
   'js/nihon_more.js?v=m4',
   'js/nihon_lang_default.js?v=ld9',
@@ -155,7 +155,7 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_lang_default.js?v=ld9"></' + 'script>'
             + '<' + 'script defer src="js/nihon_lang_align.js?v=la2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_focus.js?v=f5"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_search_boost.js?v=sb1"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_search_boost.js?v=sb2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_milestone_note.js?v=nt5"></' + 'script>'
             + '<' + 'script defer src="js/nihon_note_click.js?v=nck1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_hant.js?v=ht3"></' + 'script>'
