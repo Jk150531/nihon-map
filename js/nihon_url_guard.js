@@ -8,11 +8,37 @@
  * 判据：界面当前语言写在 <html data-locale>（ja / zh / zh-tw / en），它才是真话；
  * 地址栏的 lang 必须与之一致。这里接管 history.replaceState：主包写地址时若 lang
  * 与 data-locale 不符，先按界面语言改回来再写。启动阶段 data-locale 还没落定时不干预。
+ *
+ * v234（ug3）：上一版只有「按界面语言纠正」一条，于是带 ?lang=en 进来的页在
+ * data-locale 还是默认 ja 的那几百毫秒里被 correct() 改写成 lang=ja，主包随后按
+ * ja 起，英文链接就落成日文（线上复现：约 2 秒后 location.search 变 lang=ja）。
+ * 现在先记下进站时地址里的显式 lang，用户没点语言菜单之前一律以它为准，
+ * 不让启动期的不确定状态把参数改掉。
  */
 (function () {
   'use strict';
 
   var MAP = { ja: 'ja', zh: 'zh', 'zh-tw': 'zh-tw', en: 'en', hant: 'zh-tw' };
+
+  /* 进站时地址里的显式语言（归一化成界面用的四个码），没有就是空 */
+  var ORIG = (function () {
+    try {
+      var v = (new URL(location.href).searchParams.get('lang') || '').toLowerCase();
+      if (v === 'zh-hant' || v === 'zh-hk' || v === 'zh-mo' || v === 'hant') return 'zh-tw';
+      if (v === 'zh-cn' || v === 'zh-hans') return 'zh';
+      return MAP[v] || '';
+    } catch (e) { return ''; }
+  })();
+
+  /* 用户手动点过语言才允许覆盖显式参数 */
+  var sw = false;
+  try {
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#act-locale, #act-locale-hant, #locale-menu, [data-lang]')) sw = true;
+    }, true);
+  } catch (e) {}
 
   function uiLang() {
     var de = document.documentElement;
@@ -26,8 +52,14 @@
     return MAP[d] || '';
   }
 
+  /* 该写进地址的语言：手动切过就听界面，否则听进站时的显式参数 */
+  function wantLang() {
+    if (sw) return uiLang();
+    return ORIG || uiLang();
+  }
+
   function fix(u) {
-    var want = uiLang();
+    var want = wantLang();
     if (!want || !u) return u;
     try {
       var url = new URL(u, location.href);
@@ -57,7 +89,7 @@
 
   // 已经写歪的历史记录：启动后几秒内按界面语言纠正一次
   function correct() {
-    var want = uiLang();
+    var want = sw ? uiLang() : (ORIG || uiLang());
     if (!want) return;
     try {
       var cur = new URL(location.href).searchParams.get('lang');
@@ -75,5 +107,5 @@
     });
   } catch (e) {}
 
-  window.__NI_URL_GUARD__ = { fix: fix, correct: correct };
+  window.__NI_URL_GUARD__ = { fix: fix, correct: correct, orig: ORIG, want: wantLang };
 })();
