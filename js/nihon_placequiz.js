@@ -71,6 +71,14 @@
   var marks = null;
 
   function loc() { return document.documentElement.getAttribute('data-locale') || 'zh'; }
+  /* 题库里的地名/掌故是原始数据（简体为主），繁体界面下要跟着转，
+     否则卡片正文是繁体、引号里的地名却是简体，一眼看得出错位。 */
+  function tx(v) {
+    var d = loc();
+    if (d !== 'zh-tw' || !v) return v;
+    var cv = window.ZH_HANT_CONV;
+    return cv && cv.toHant ? cv.toHant(String(v)) : v;
+  }
   function L() { return LAB[loc()] || LAB.zh; }
   function fmt(s, o) {
     return String(s).replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; });
@@ -234,8 +242,8 @@
       return;
     }
     var q = state.items[state.idx];
-    ask.innerHTML = fmt(L10.ask, { y: state.year, p: '<b>' + esc(q.name) + '</b>' });
-    hint.textContent = q.remark ? fmt(L10.hint, { h: q.remark }) : '';
+    ask.innerHTML = fmt(L10.ask, { y: state.year, p: '<b>' + esc(tx(q.name)) + '</b>' });
+    hint.textContent = q.remark ? fmt(L10.hint, { h: tx(q.remark) }) : '';
     hint.style.display = q.remark ? '' : 'none';
     if (!state.fbUntil || Date.now() > state.fbUntil) {
       fb.textContent = L10.tip;
@@ -424,11 +432,17 @@
         pend = setTimeout(function () { pend = 0; if (!document.querySelector('[data-ni-act="place"]')) ensureBtn(); }, 400);
       }).observe(document.body, { childList: true, subtree: true });
     }
+    var lastLoc = loc();
     setInterval(function () {
-      if (!document.querySelector('[data-ni-act="place"]')) ensureBtn();
-      else {
-        var b = document.querySelector('[data-ni-act="place"]');
-        if (b && b.textContent !== L().btn) b.textContent = L().btn;
+      var ls = document.querySelectorAll('[data-ni-act="place"]');
+      if (!ls.length) ensureBtn();
+      var lb = L().btn;
+      for (var i = 0; i < ls.length; i++) if (ls[i].textContent !== lb) ls[i].textContent = lb;
+      /* 语言若在答题中途才切过来（繁体首访在 boot 后几秒才生效），卡片文案要跟着重画 */
+      var l = loc();
+      if (l !== lastLoc) {
+        lastLoc = l;
+        if (state) render();
       }
     }, 1500);
   }
