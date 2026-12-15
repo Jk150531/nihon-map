@@ -90,6 +90,7 @@
 
   function keepBio() {
     try { bioEn(); } catch (e) { /* 忽略 */ }
+    try { heading(); } catch (e) { /* 忽略 */ }
   }
 
   /* ---- 3. 日语模式清理残留简体字 ---- */
@@ -145,8 +146,11 @@
     var v = (h.textContent || '').trim();
     var l = locale();
     var isEnTitle = /^People\s*[·・]\s*Biographies$/.test(v);
+    var cjk = /[\u4e00-\u9fff]/.test(v);
     if (l === 'zh' && (v.indexOf('伝') >= 0 || isEnTitle)) h.textContent = '人物 · 略传';
     else if (l === 'ja' && (v.indexOf('传') >= 0 || isEnTitle)) h.textContent = '人物・略伝';
+    /* 英文界面：主包在部分帧又把标题写回中文（「人物 · 略传」），换年份后尤其明显 */
+    else if (/^en/.test(l) && (cjk || /^People\s*[·・]\s*Biographies$/.test(v))) h.textContent = 'Notable figures';
   }
 
   function ping() {
