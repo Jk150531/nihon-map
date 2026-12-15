@@ -1,4 +1,4 @@
-/* 日本站 · 繁體位的新字体补正（v220 / hj1）
+/* 日本站 · 繁體位的新字体补正（v220b / hj2）
    站点 zh_hant.js 的转换表是「简体 → 繁體」，只认 OpenCC 那一套；
    日文新字体（県・関・戦・図・観・発・鉄・浜…）不在表里，所以繁體读者看地图时
    47 个都道府县名仍写「佐賀県」「広島県」「奈良県」（线上 zh-tw 实测 92 处「県」、
@@ -124,14 +124,17 @@
     }
   }
 
-  var reverted = false;
+  /* 离开繁體：不论回到 ja 还是 zh，改写过的地名都得退回原写法
+     （ja 要「県」，zh 要「县」，留着「縣」两边都错）。只做一次，靠 reverted 收敛。 */
+  var reverted = false, wasHant = false;
   function tick() {
     var m = mode();
     if (m === "hant") {
       reverted = false;
+      wasHant = true;
       for (var i = 0; i < HOT.length; i++) scan(HOT[i], RX_FWD, JP2H);
       watch(true);
-    } else if (m === "ja" && !reverted) {
+    } else if (wasHant && !reverted) {
       reverted = true;
       for (var k = 0; k < HOT.length; k++) scan(HOT[k], RX_BACK, H2JP);
       watch(false);
