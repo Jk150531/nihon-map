@@ -1,0 +1,51 @@
+name: seo-topics-detach
+on:
+  push:
+    paths:
+      - '.github/workflows/seo-topics-detach.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move the topic directory out of #seo-atlas-directory into its own hidden nav
+        run: |
+          python3 - <<'PY'
+          import pathlib
+
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          if 'id="seo-topics-directory"' in s:
+              print('already detached'); raise SystemExit(0)
+
+          start = s.index('<section><h3>五、静态专题图志索引')
+          end = s.index('</section>', start) + len('</section>')
+          block = s[start:end]
+          s = s[:start] + s[end:]
+          s = s.replace('\n\n\n', '\n\n')
+
+          anchor = 'id="seo-atlas-directory"'
+          i = s.index(anchor)
+          j = s.index('</nav>', i) + len('</nav>')
+          nav = ('\n    <nav id="seo-topics-directory" class="sr-only-seo" aria-hidden="true" '
+                 'aria-label="大八洲図譜 · 静态专题图志索引（断代四篇、事件十三篇、行迹三篇）">\n'
+                 + block + '\n    </nav>')
+          s = s[:j] + nav + s[j:]
+
+          p.write_text(s, encoding='utf-8')
+          print('block', len(block), 'file', len(s))
+          PY
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --quiet -- index.html; then
+            echo 'no change'
+          else
+            git add index.html
+            git commit -m 'seo(index): 专题图志索引移出 #seo-atlas-directory，改独立隐藏 nav（运行时不被 buildSeo 覆盖）'
+            git push
+          fi
