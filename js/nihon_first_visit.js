@@ -19,7 +19,7 @@
     ['js/nihon_note_click.js?v=nck1', 'nihon_note_click'],
     ['js/nihon_focus.js?v=f5', 'nihon_focus'],
     ['js/nihon_mobile_hdr.js?v=mh4', 'nihon_mobile_hdr'],
-    ['js/nihon_search_boost.js?v=sb1', 'nihon_search_boost'],
+    ['js/nihon_search_boost.js?v=sb2', 'nihon_search_boost'],
     ['js/nihon_event_theater.js?v=et12', 'nihon_event_theater'],
     ['js/nihon_clause_pairs.js?v=cp4', 'nihon_clause_pairs'],
     ['js/nihon_en_source.js?v=src2', 'nihon_en_source'],
