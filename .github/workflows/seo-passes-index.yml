@@ -11,87 +11,71 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Patch topics/index.html, sitemap.xml, index.html
+      - name: Patch topics index, sitemap and home seo nav
         run: |
           python3 - <<'PYEOF'
+          import base64, json
+          B = json.loads(r'''{"aria_old": "6Z2Z5oCB5LiT6aKY5Zu+5b+X57Si5byV77yI5pat5Luj5Zub56+H44CB5LqL5Lu25Y2B5LiJ56+H44CB6KGM6L+55LiJ56+H77yJ", "aria_new": "6Z2Z5oCB5LiT6aKY5Zu+5b+X57Si5byV77yI5pat5Luj5Zub56+H44CB5LqL5Lu25Y2B5LiJ56+H44CB6KGM6L+55LiJ56+H44CB5YWz6ZqY5LiA56+H77yJ", "p_old": "5LiT6aKY6aG15YWx5LqM5Y2B56+H77yI5Y+m5pyJ5Zub5Liq5YWl5Y+j6aG177yJ77yM5oyJ5L2T6KOB5YiG5byA77ya5pat5Luj5Zub56+H44CB5LqL5Lu25Y2B5LiJ56+H44CB6KGM6L+55LiJ56+H44CC", "p_new": "5LiT6aKY6aG15YWx5LqM5Y2B5LiA56+H77yI5Y+m5pyJ5Zub5Liq5YWl5Y+j6aG177yJ77yM5oyJ5L2T6KOB5YiG5byA77ya5pat5Luj5Zub56+H44CB5LqL5Lu25Y2B5LiJ56+H44CB6KGM6L+55LiJ56+H44CB5YWz6ZqY5LiA56+H44CC", "nav": "PGg0PuWFs+mamOimgeWGsuS4gOevhzwvaDQ+PHVsPgo8bGk+PGEgaHJlZj0idG9waWNzL3Bhc3Nlcy5odG1sIj48c3Ryb25nPumWouaJgOS4juWzoCDCtyDljYHlhavlpITljaHkvY/pgZPot6/nmoTlnLDmlrk8L3N0cm9uZz48L2E+IOKAlCDkuInplqLvvIjpiLTpub/jgIHkuI3noLTjgIHmhJvnmbrvvInkuI7pgKLlnYLplqLjgIHnrrHmoLnplqLjgIHmlrDlsYXplqLmiYDjgIHnopPmsLfplqLjgIHnmb3msrPplqLjgIHli7/mnaXplqLjgIHpvKDjg7bplqLjgIHlronlroXjga7plqLvvIzliqDplqLjg7bljp/jgIHlsI/nlLDljp/jgIHlsbHltI7vvJvljYHlhavlpITlkITnu5nku6TliLblm73jgIHku4rlnLDjgIHorr7lhbPkuI7lup/mraLlubTku6PvvIzlubbmjILliLAgNjcy77yPMTE4Ne+8jzE2MDDvvI8xODY5IOWbm+W4p+S4iuOAgjwvbGk+CjwvdWw+Cg==", "card_entry": "CiAgPGEgY2xhc3M9ImNhcmQiIGhyZWY9InBhc3Nlcy5odG1sIj48Yj7lhbPpmpjopoHlhrIgwrcg5LiA56+HPC9iPjxzcGFuPuS4iemWou+8iOmItOm5v+OAgeS4jeegtOOAgeaEm+eZuu+8ieS4jumAouWdgumWouOAgeeuseaguemWouOAgeaWsOWxhemWouaJgOOAgeeik+awt+mWouOAgeeZveays+mWouOAgeWLv+adpemWouOAgem8oOODtumWouOAgeWuieWuheOBrumWou+8jOWKoOmWouODtuWOn+OAgeWwj+eUsOWOn+OAgeWxseW0juOAguWNgeWFq+WkhOWQhOe7meS7pOWItuWbveOAgeS7iuWcsOOAgeiuvuWFs+S4juW6n+atouW5tOS7o++8jOW5tuaMguWIsOW5tOS7veW4p+S4iuOAgjwvc3Bhbj48L2E+", "card_recent": "PGRpdiBjbGFzcz0iY2FyZHMiPgogIDxhIGNsYXNzPSJjYXJkIiBocmVmPSJwYXNzZXMuaHRtbCI+PGI+6Zai5omA5LiO5bOgIMK3IOWNgeWFq+WkhOWNoeS9j+mBk+i3r+eahOWcsOaWuTwvYj48c3Bhbj7lu7bmmqYgOCDlubTvvIg3ODnvvInkuInplqLlup/mraLjgIHlu7bmmqYgMTIg5bm06YCi5Z2C6Zai6K6+572u77yb5rGf5oi35pyf566x5qC544CB5paw5bGF44CB56KT5rC344CB56aP5bO25Zub5aSE5YWz5omA5Y2h5L2P5Lic5rW36YGT5LiO5Lit5bGx6YGT77yb6Zai44O25Y6f5Y6L5Zyo5bqf5q2i55qE5LiN56C06Zai5ZCM5LiA54mH6ZqY5Y+j5LiK44CC6Laz5p+E6Zai6K6+5bm05LiN6K+m5aSE5YaZ44CM5LiN6K+m44CN77yM5pyq57uZ5o6o5rWL5YC844CCPC9zcGFuPjwvYT4KICA8YSBjbGFzcz0iY2FyZCIgaHJlZj0ibmFnYXNoaW5vLTE1NzUuaHRtbCI+", "meta_old1": "6KGM6L+55Zu+5b+X5LiJ56+H77yM5YWx5LqM5Y2B56+H44CC", "meta_new1": "6KGM6L+55Zu+5b+X5LiJ56+H44CB5YWz6ZqY6KaB5Yay5LiA56+H77yM5YWx5LqM5Y2B5LiA56+H44CC", "og_old": "5pat5Luj5Zub56+H44CB5LqL5Lu25Y2B5LiJ56+H44CB6KGM6L+55LiJ56+H77ya5oyJ5L2T6KOB5YiG5byA55qE5LiJ5Liq5YWl5Y+j", "og_new": "5pat5Luj5Zub56+H44CB5LqL5Lu25Y2B5LiJ56+H44CB6KGM6L+55LiJ56+H44CB5YWz6ZqY5LiA56+H77ya5oyJ5L2T6KOB5YiG5byA55qE5Zub5Liq5YWl5Y+j", "js_old": "6KGM6L+55Zu+5b+X5LiJ57G75YWl5Y+j77yM5YWx5LqM5Y2B56+H44CC", "js_new": "6KGM6L+55Zu+5b+X44CB5YWz6ZqY6KaB5Yay5Zub57G75YWl5Y+j77yM5YWx5LqM5Y2B5LiA56+H44CC", "ld_new": "eyJAdHlwZSI6Ikxpc3RJdGVtIiwicG9zaXRpb24iOjMsIm5hbWUiOiLooYzov7nlm77lv5ciLCJ1cmwiOiJodHRwczovL2prMTUwNTMxLmdpdGh1Yi5pby9uaWhvbi1tYXAvdG9waWNzL2pvdXJuZXkuaHRtbCJ9LHsiQHR5cGUiOiJMaXN0SXRlbSIsInBvc2l0aW9uIjo0LCJuYW1lIjoi5YWz6ZqY6KaB5YayIiwidXJsIjoiaHR0cHM6Ly9qazE1MDUzMS5naXRodWIuaW8vbmlob24tbWFwL3RvcGljcy9wYXNzZXMuaHRtbCJ9", "ld_old": "eyJAdHlwZSI6Ikxpc3RJdGVtIiwicG9zaXRpb24iOjMsIm5hbWUiOiLooYzov7nlm77lv5ciLCJ1cmwiOiJodHRwczovL2prMTUwNTMxLmdpdGh1Yi5pby9uaWhvbi1tYXAvdG9waWNzL2pvdXJuZXkuaHRtbCJ9", "lede_old": "5YWx5LqM5Y2B56+H77yM5oyJ5L2T6KOB5YiG5LiJ5Liq5YWl5Y+j77ya5pW05q615pe25Luj55yL5pat5Luj77yM5LiA5Lu25LqL55yL5LqL5Lu277yM5LiA5Liq5Lq655yL6KGM6L+544CC", "lede_new": "5YWx5LqM5Y2B5LiA56+H77yM5oyJ5L2T6KOB5YiG5Zub5Liq5YWl5Y+j77ya5pW05q615pe25Luj55yL5pat5Luj77yM5LiA5Lu25LqL55yL5LqL5Lu277yM5LiA5Liq5Lq655yL6KGM6L+577yM5LiA5Liq5Zyw5pa555yL5YWz6ZqY44CC"}''')
+          T = {k: base64.b64decode(v).decode() for k, v in B.items()}
           def rd(p):
               return open(p, encoding='utf-8').read()
           def wr(p, s):
               open(p, 'w', encoding='utf-8').write(s)
+          def rep(s, a, c):
+              if a not in s:
+                  print('MISS', a[:30].encode('unicode_escape').decode())
+                  raise SystemExit(1)
+              return s.replace(a, c)
 
           p = 'topics/index.html'
           s = rd(p)
-          reps = [
-              ('断代总览四篇、事件图志十三篇、行迹图志三篇，共二十篇。',
-               '断代总览四篇、事件图志十三篇、行迹图志三篇、关隘要冲一篇，共二十一篇。'),
-              ('断代四篇、事件十三篇、行迹三篇：按体裁分开的三个入口，点进去再看具体哪一篇。',
-               '断代四篇、事件十三篇、行迹三篇、关隘一篇：按体裁分开的四个入口，点进去再看具体哪一篇。'),
-              ('断代总览、事件图志、行迹图志三类入口，共二十篇。',
-               '断代总览、事件图志、行迹图志、关隘要冲四类入口，共二十一篇。'),
-              ('"numberOfItems":3,', '"numberOfItems":4,'),
-              ('{"@type":"ListItem","position":3,"name":"行迹图志","url":"https://jk150531.github.io/nihon-map/topics/journey.html"}',
-               '{"@type":"ListItem","position":3,"name":"行迹图志","url":"https://jk150531.github.io/nihon-map/topics/journey.html"},{"@type":"ListItem","position":4,"name":"关隘要冲","url":"https://jk150531.github.io/nihon-map/topics/passes.html"}'),
-              ('共二十篇，按体裁分三个入口：整段时代看断代，一件事看事件，一个人看行迹。',
-               '共二十一篇，按体裁分四个入口：整段时代看断代，一件事看事件，一个人看行迹，一个地方看关隘。'),
-          ]
-          for a, b in reps:
-              if a not in s:
-                  print('MISS in topics/index.html:', a[:40])
+          if 'passes.html' not in s:
+              s = rep(s, T['meta_old1'], T['meta_new1'])
+              s = rep(s, T['og_old'], T['og_new'])
+              s = rep(s, T['js_old'], T['js_new'])
+              s = rep(s, '"numberOfItems":3,', '"numberOfItems":4,')
+              s = rep(s, T['ld_old'], T['ld_new'])
+              s = rep(s, T['lede_old'], T['lede_new'])
+              a = '<a class="card" href="journey.html">'
+              i = s.find(a)
+              if i < 0:
+                  print('journey card missing')
                   raise SystemExit(1)
-              s = s.replace(a, b)
-          anchor = '<a class="card" href="journey.html"><b>行迹图志 · 三篇</b><span>'
-          i = s.find(anchor)
-          j = s.find('</a>', i) + 4
-          if i < 0 or j < 4:
-              print('journey card not found')
-              raise SystemExit(1)
-          card = '\n  <a class="card" href="passes.html"><b>关隘要冲 · 一篇</b><span>三関（鈴鹿・不破・愛発）、逢坂関、箱根関、新居関所、碓氵関、福島関所、白河関、勿来関、鼠ヶ関、安宅の関，加関ヶ原、小田原、山崎。十八处各给令制国、今地、设关与废止年代，并挂到年份帧上。</span></a>'
-          s = s[:j] + card + s[j:]
-          anchor2 = '<div class="cards">\n  <a class="card" href="nagashino-1575.html">'
-          if anchor2 not in s:
-              print('recent list anchor missing')
-              raise SystemExit(1)
-          first = '<div class="cards">\n  <a class="card" href="passes.html"><b>関所与峠 · 十八处卡住道路的地方</b><span>延暦 8 年（789）三関废止、延暦 12 年逢坂関设置；江户期箱根・新居・碓氵・福島四处关所卡住东海道与中山道；関ヶ原压在废止的不破関同一片隘口上。足柄関设年不详处写「不详」，未给推测值。</span></a>\n  <a class="card" href="nagashino-1575.html">'
-          s = s.replace(anchor2, first, 1)
-          wr(p, s)
-          print('topics/index.html ok', len(s.encode()))
+              j = s.find('</a>', i) + 4
+              s = s[:j] + T['card_entry'] + s[j:]
+              a2 = '<div class="cards">\n  <a class="card" href="nagashino-1575.html">'
+              if a2 not in s:
+                  print('recent anchor missing')
+                  raise SystemExit(1)
+              s = s.replace(a2, T['card_recent'], 1)
+              wr(p, s)
+              print('topics/index.html ok', len(s.encode()))
 
           p = 'sitemap.xml'
           s = rd(p)
-          line = '  <url><loc>https://jk150531.github.io/nihon-map/topics/journey.html</loc>'
-          if 'topics/passes.html' in s:
-              print('sitemap already has passes')
-          else:
-              i = s.find(line)
-              j = s.find('</url>\n', i) + 7
-              if i < 0 or j < 7:
+          if 'topics/passes.html' not in s:
+              a = '<url><loc>https://jk150531.github.io/nihon-map/topics/journey.html</loc>'
+              i = s.find(a)
+              if i < 0:
                   print('sitemap anchor missing')
                   raise SystemExit(1)
-              new = '  <url><loc>https://jk150531.github.io/nihon-map/topics/passes.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>\n'
-              s = s[:j] + new + s[j:]
+              j = s.find('</url>\n', i) + 7
+              line = '  <url><loc>https://jk150531.github.io/nihon-map/topics/passes.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>\n'
+              s = s[:j] + line + s[j:]
               wr(p, s)
               print('sitemap ok', s.count('<url>'))
 
           p = 'index.html'
           s = rd(p)
-          if 'topics/passes.html' in s:
-              print('index.html already has passes')
-          else:
-              old_aria = 'aria-label="大八洲囲譜 · 静态专题图志索引（断代四篇、事件十三篇、行迹三篇）"'
-              new_aria = 'aria-label="大八洲囲譜 · 静态专题图志索引（断代四篇、事件十三篇、行迹三篇、关隘一篇）"'
-              old_p = '专题页共二十篇（另有四个入口页），按体裁分开：断代四篇、事件十三篇、行迹三篇。'
-              new_p = '专题页共二十一篇（另有四个入口页），按体裁分开：断代四篇、事件十三篇、行迹三篇、关隘一篇。'
-              if old_aria not in s or old_p not in s:
-                  print('index markers missing')
-                  raise SystemExit(1)
-              s = s.replace(old_aria, new_aria).replace(old_p, new_p)
-              group = '<h4>关隘要冲一篇</h4><ul>\n<li><a href="topics/passes.html"><strong>関所与峠 · 十八处卡住道路的地方</strong></a> — 三関（鈴鹿・不破・愛発）与逢坂関、箱根関、新居関所、碓氵関、福島関所、白河関、勿来関、鼠ヶ関、安宅の関，加関ヶ原、小田原、山崎；各给令制国、今地、设关与废止年代，并挂到 672／1185／1600／1869 四帧上。</li>\n</ul>\n'
+          if 'topics/passes.html' not in s:
+              s = rep(s, T['aria_old'], T['aria_new'])
+              s = rep(s, T['p_old'], T['p_new'])
               i = s.find('seo-topics-directory')
               j = s.find('</section>', i)
               if i < 0 or j < i:
                   print('nav not found')
                   raise SystemExit(1)
-              s = s[:j] + group + s[j:]
+              s = s[:j] + T['nav'] + s[j:]
               wr(p, s)
               print('index.html ok', len(s.encode()))
           PYEOF
@@ -100,5 +84,5 @@ jobs:
           git config user.name "nihon-bot"
           git config user.email "bot@users.noreply.github.com"
           git add topics/index.html sitemap.xml index.html
-          git commit -m "seo: add passes topic to index, sitemap and fifth-section directory" || echo "no changes"
+          git commit -m "seo: link passes topic from topics index, sitemap and home seo directory" || echo "no changes"
           git push
