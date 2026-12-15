@@ -19,6 +19,10 @@
   }
   function isEn() { return locale().indexOf('en') === 0; }
   function isJa() { return locale().indexOf('ja') === 0; }
+  function isHant() {
+    var l = locale();
+    return l === 'zh-tw' || l === 'zh-hk' || l === 'zh-mo' || l === 'zh-hant';
+  }
 
   function dyns() {
     var D = window.DYNASTY_DATA;
@@ -36,8 +40,29 @@
     return h;
   }
   function yearTxt(app, y) {
+    /* 日文界面主包的 formatYear 已经是「1573年」，但主包自己画的那 22 行用的是中文「公元 1573 年」，
+       见下方 fixYears()；这里两边口径统一成年号无前缀的西历年。 */
+    if (isJa()) return y + '年';
+    /* 繁体正文行主包用的是「西元 1573 年」，展开行若走 formatYear 会出来「公元」——同一列两种写法 */
+    if (isHant()) return '西元 ' + y + ' 年';
     try { if (app && typeof app.formatYear === 'function') return app.formatYear(y); } catch (e) {}
     return y + '年';
+  }
+
+  /* 人物略传前 22 行由主包渲染，日文界面里年份是「公元 1573 年」——中文写法混进日文列表。
+     只改 #bio-list 里的 .ev-yr，遇到中文界面原样放行。 */
+  function fixYears() {
+    if (!isJa()) return 0;
+    var n = 0;
+    var ys = document.querySelectorAll('#bio-list .ev-yr');
+    for (var i = 0; i < ys.length; i++) {
+      var t = (ys[i].textContent || '').trim();
+      var m = /^公元\s*(-?\d+)\s*年$/.exec(t);
+      if (!m) continue;
+      var want = m[1] + '年';
+      if (ys[i].textContent !== want) { ys[i].textContent = want; n++; }
+    }
+    return n;
   }
 
   function buildItem(app, m) {
@@ -216,11 +241,12 @@
 
     more.parentNode.replaceChild(btn, more);
     ul.setAttribute('data-ni-more', '1');
+    fixYears();
     return true;
   }
 
   /* 便于线上排查（也可手动补挂一次） */
-  window.__NI_BIO_MORE_API__ = { enhance: enhance, relabel: relabel, toStatic: toStatic };
+  window.__NI_BIO_MORE_API__ = { enhance: enhance, relabel: relabel, toStatic: toStatic, fixYears: fixYears };
 
   var pending = 0;
   function schedule() {
@@ -231,7 +257,7 @@
   var tries = 0;
   function boot() {
     if (isEn()) { relabel(); return; }
-    if (enhance()) return;
+    if (enhance()) { fixYears(); return; }
     if (++tries > 200) return;
     setTimeout(boot, 150);
   }
@@ -241,11 +267,16 @@
     var pane = document.getElementById('chronicle-pane');
     if (pane) new MutationObserver(schedule).observe(pane, { childList: true, subtree: true });
   } catch (e) {}
+  /* 换年/换语言时主包会重画这 22 行，跟着把年份写法补正 */
+  try {
+    var bl = document.getElementById('bio-list');
+    if (bl) new MutationObserver(function () { fixYears(); }).observe(bl, { childList: true, subtree: true });
+  } catch (e) {}
   try {
     new MutationObserver(function (ms) {
       for (var i = 0; i < ms.length; i++) {
         if (ms[i].attributeName === 'data-locale') {
-          setTimeout(function () { enhance(); relabel(); }, 200);
+          setTimeout(function () { enhance(); relabel(); fixYears(); }, 200);
           return;
         }
       }
