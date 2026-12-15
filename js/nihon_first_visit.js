@@ -17,7 +17,7 @@
     ['js/nihon_events_gap.js?v=eg5', 'nihon_events_gap'],
     ['js/nihon_milestone_note.js?v=nt5', 'nihon_milestone_note'],
     ['js/nihon_note_click.js?v=nck1', 'nihon_note_click'],
-    ['js/nihon_focus.js?v=f4', 'nihon_focus'],
+    ['js/nihon_focus.js?v=f5', 'nihon_focus'],
     ['js/nihon_mobile_hdr.js?v=mh4', 'nihon_mobile_hdr'],
     ['js/nihon_search_boost.js?v=sb1', 'nihon_search_boost'],
     ['js/nihon_event_theater.js?v=et12', 'nihon_event_theater'],
