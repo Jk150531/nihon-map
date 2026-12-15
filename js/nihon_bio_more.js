@@ -109,7 +109,19 @@
 
   /* 切语言后按钮文案要跟着换（创建时 locale 可能还没落定） */
   function relabel() {
-    if (isEn()) { toStatic(); return; }
+    if (isEn()) {
+      var b0 = document.querySelector('#bio-section .bio-more-btn');
+      if (b0) { toStatic(); return; }
+      /* 英文界面首帧可能先按日文画出那行静态说明，这里改回英文 */
+      var st0 = document.querySelector('#bio-section .bio-more');
+      var a0 = window.atlasApp;
+      var d0 = a0 && curDyn(a0);
+      if (st0 && d0 && Array.isArray(d0.bioMilestones)) {
+        var left0 = d0.bioMilestones.length - 22;
+        if (left0 > 0) st0.textContent = staticLabel(left0);
+      }
+      return;
+    }
     var btn = document.querySelector('#bio-section .bio-more-btn');
     if (!btn || btn.getAttribute('data-done') === '1') return;
     var ul = document.getElementById('bio-list');
@@ -218,6 +230,7 @@
 
   var tries = 0;
   function boot() {
+    if (isEn()) { relabel(); return; }
     if (enhance()) return;
     if (++tries > 200) return;
     setTimeout(boot, 150);
