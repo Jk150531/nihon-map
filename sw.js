@@ -54,7 +54,7 @@ const PRECACHE = [
   'js/nihon_mobile_hdr.js?v=mh4',
   'js/nihon_seat_chip.js?v=sc1',
   'js/nihon_events_gap.js?v=eg5',
-  'js/nihon_clause_pairs.js?v=cp2',
+  'js/nihon_clause_pairs.js?v=cp3',
   'js/nihon_passes.js?v=ps1',
   'js/nihon_era_en.js?v=ee1',
   'js/nihon_milestone_en.js?v=me1',
@@ -148,7 +148,7 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_mobile_hdr.js?v=mh4"></' + 'script>'
             + '<' + 'script defer src="js/nihon_seat_chip.js?v=sc1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_events_gap.js?v=eg5"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_clause_pairs.js?v=cp2"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_clause_pairs.js?v=cp3"></' + 'script>'
             + '<' + 'script defer src="js/nihon_passes.js?v=ps1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_era_en.js?v=ee1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_milestone_en.js?v=me1"></' + 'script>'
