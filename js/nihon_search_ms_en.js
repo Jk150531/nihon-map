@@ -1,14 +1,12 @@
-/* 日本站 v162 · 英文界面：搜索下拉里的史事标题不再夹中文（ms2）
+/* 日本站 v162 · 英文界面：搜索下拉里的史事标题不再夹中文（ms3）
    se1 只翻地名与副行，主名剩下的 `应仁之乱` 这类是 milestone.headline，
    由主包直接拼进候选条目，绕过所有译名入口。
    me1（nihon_milestone_en.js）在 en 下已经逐条写好了 milestone.headlineEn，
    126/126 全覆盖，所以这里不另抄一张表：直接从 DYNASTY_DATA 反查，
    me1 以后加词条这里自动跟着走，两处不会不同步。
-   只碰 #map-search-results 的 .sr-main 与 .sr-tag，只在英文界面动手；
+   只碰 #map-search-results 的 .sr-main / .sr-sub 尾巴 / .sr-tag，只在英文界面动手；
    把本补丁写进去的文本按记录还原，避免 ja/zh 冷启动先渲染一帧英文再切语言
-   时留下中英混排。表最多每秒重建一次，128 条循环，开销可以忽略。
-   v163：右侧类型标签里唯一的中文「史事 · 补」（跨代补录的那 6 条）换成
-   Event · Extra，其余标签本来就是 Sengoku · Event 这种英文。 */
+   时留下中英混排。表最多每秒重建一次，128 条循环，开销可以忽略。 */
 (function () {
   'use strict';
   if (window.__NIHON_SEARCH_MS_EN__) return;
@@ -42,6 +40,32 @@
     '史事·補': 'Event · Extra'
   };
 
+  /* 史事数据里的 site 字段（要地名）。58 个取值里 trTerm / PLACE 已经盖住 54 个，
+     剩下这 4 条（含并写「関ヶ原 · 大坂城」「鹿児島 · 平戸」）在英文界面里裸奔：
+     搜索下拉的副行 1570 CE · 姉川、以及地标条目自己的主名。 */
+  var SITE = {
+    '姉川': 'Anegawa',
+    '姊川': 'Anegawa',
+    '長島': 'Nagashima',
+    '长岛': 'Nagashima',
+    '関ヶ原': 'Sekigahara',
+    '关原': 'Sekigahara',
+    '大坂城': 'Osaka Castle',
+    '大阪城': 'Osaka Castle',
+    '鹿児島': 'Kagoshima',
+    '鹿儿岛': 'Kagoshima',
+    '平戸': 'Hirado',
+    '平户': 'Hirado'
+  };
+  function siteTr(str) {
+    var parts = String(str || '').split(' · '), hit = 0, out = [], i, v;
+    for (i = 0; i < parts.length; i++) {
+      v = SITE[norm(parts[i])];
+      if (v) { out.push(v); hit++; } else out.push(parts[i]);
+    }
+    return hit ? out.join(' · ') : null;
+  }
+
   var MS = null, MS_AT = 0;
   function msMap() {
     var now = Date.now();
@@ -64,7 +88,7 @@
   function restoreAll() {
     var ul = document.getElementById('map-search-results');
     if (!ul || !ul.querySelectorAll) return 0;
-    var nodes = ul.querySelectorAll('.sr-main,.sr-tag'), n = 0;
+    var nodes = ul.querySelectorAll('.sr-main,.sr-sub,.sr-tag'), n = 0;
     for (var i = 0; i < nodes.length; i++) {
       var nd = nodes[i];
       if (nd.__msMine !== undefined && nd.textContent === nd.__msMine && nd.__msOrig !== undefined) {
@@ -91,11 +115,26 @@
       if (!m) continue;
       cur = m.textContent || '';
       if (!cjk(cur)) continue;
-      en = M[norm(cur)];
+      en = M[norm(cur)] || siteTr(cur);
       if (!en || en === cur) continue;
       if (m.__msMine === undefined || cur !== m.__msMine) m.__msOrig = cur;
       m.textContent = en;
       m.__msMine = en;
+      n++;
+    }
+    var subs = ul.querySelectorAll('.sr-sub'), q, sb, st, cut, stail, str2;
+    for (q = 0; q < subs.length; q++) {
+      sb = subs[q];
+      st = sb.textContent || '';
+      if (!cjk(st)) continue;
+      cut = st.indexOf(' CE · ');
+      if (cut < 0) continue;
+      str2 = siteTr(st.slice(cut + 6));
+      if (!str2) continue;
+      stail = st.slice(0, cut + 6) + str2;
+      if (sb.__msMine === undefined || st !== sb.__msMine) sb.__msOrig = st;
+      sb.textContent = stail;
+      sb.__msMine = stail;
       n++;
     }
     var tags = ul.querySelectorAll('.sr-tag'), j, tg, tt, tv;
