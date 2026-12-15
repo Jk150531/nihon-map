@@ -117,7 +117,14 @@
     return CACHE;
   }
 
+  /* 日文页面主包把 app.locale 报成 'en'，只看它会把这行图例增量写成英文
+     （「vs previous frame / 諸大名, 徳川氏 and 4 more appear」），所以先认 data-locale。 */
   function locale(app) {
+    var d = (document.documentElement.getAttribute('data-locale') || '').toLowerCase();
+    if (d === 'ja') return 'ja';
+    if (d === 'zh-tw' || d === 'zh-hk' || d === 'zh-mo' || d === 'zh-hant' || d === 'hant') return 'zh-tw';
+    if (d === 'zh' || d === 'zh-cn') return 'zh';
+    if (d === 'en') return 'en';
     var l = (app && (app._effectiveRenderedLocale && app._effectiveRenderedLocale())) || (app && app.locale) || 'zh';
     if (l === 'en') return 'en';
     if (l === 'ja') return 'ja';
@@ -174,7 +181,9 @@
       var head = '<b>' + esc(names.join(isEn ? ', ' : '、')) + '</b>';
       var tail = '';
       if (list.length > LIMIT) {
-        tail = L.more.replace('{n}', String(isEn ? list.length - LIMIT : list.length));
+        /* 三种语言的 more 都读作「另有 n 家」，所以一律填「超出前两条的余数」；
+           以前中文/日文填的是总数，于是「諸大名、徳川氏 等6家」和英文的 and 4 more 对不上。 */
+        tail = L.more.replace('{n}', String(list.length - LIMIT));
         head += ' <i>' + tail + '</i>';
       }
       parts.push(head + ' ' + verb);
