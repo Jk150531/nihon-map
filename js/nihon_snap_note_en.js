@@ -1,10 +1,11 @@
-/* 日本站 v165 · 英文界面地图图例的「当期说明」行（sn1）
+/* 日本站 v166 · 英文界面地图图例的「当期说明」行（sn2）
    图例框顶部那行小字（.key-note）来自快照数据的 note 字段，主包直接拼
    `dashedBox + <span>${this.trTerm(t.note)}</span>`，走的是 trTerm。ptm1 只补了
    势力名，note 是整段中文，英文界面里每次都露出一段汉字。
    这里按整串全等补一张 33 条的 note 英译表（36 个快照去重后 33 条），仍然包在
    trTerm 上，只在英文界面生效，中/日文界面原样透传。
-   装好后重画一次图例框，镜头不动；相机换年、缩放、切语言都会重画，重画即重新译。 */
+   装好后重画一次图例框，镜头不动；相机换年、缩放、切语言都会重画，重画即重新译。
+   sn2 变更：切语言时除了补装，也重画一次图例框 —— 否则从英文切回日文，那行仍停在英文。 */
 (function () {
   'use strict';
   if (window.__NIHON_SNAP_NOTE_EN__) return;
@@ -109,8 +110,15 @@
       if (wrap() || ++t0 > 200) clearInterval(iv);
     }, 150);
   }
+  /* 切语言时补装或还原：装好后重画一次图例框，日文/中文界面立刻回到原文 */
+  function refresh() {
+    wrap();
+    var A = window.atlasApp;
+    if (!A || typeof A._renderLegendBox !== 'function' || !A.lastRenderedSnap) return;
+    try { A._renderLegendBox(A.lastRenderedSnap); } catch (e) {}
+  }
   try {
-    new MutationObserver(function () { wrap(); })
+    new MutationObserver(refresh)
       .observe(document.documentElement, { attributes: true, attributeFilter: ['data-locale', 'lang'] });
   } catch (e) {}
 })();
