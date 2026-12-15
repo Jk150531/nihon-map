@@ -4,9 +4,11 @@
    me1（nihon_milestone_en.js）在 en 下已经逐条写好了 milestone.headlineEn，
    126/126 全覆盖，所以这里不另抄一张表：直接从 DYNASTY_DATA 反查，
    me1 以后加词条这里自动跟着走，两处不会不同步。
-   只碰 #map-search-results 的 .sr-main，只在英文界面动手；离开英文界面时
+   只碰 #map-search-results 的 .sr-main 与 .sr-tag，只在英文界面动手；
    把本补丁写进去的文本按记录还原，避免 ja/zh 冷启动先渲染一帧英文再切语言
-   时留下中英混排。表最多每秒重建一次，128 条循环，开销可以忽略。 */
+   时留下中英混排。表最多每秒重建一次，128 条循环，开销可以忽略。
+   v163：右侧类型标签里唯一的中文「史事 · 补」（跨代补录的那 6 条）换成
+   Event · Extra，其余标签本来就是 Sengoku · Event 这种英文。 */
 (function () {
   'use strict';
   if (window.__NIHON_SEARCH_MS_EN__) return;
@@ -32,6 +34,14 @@
     return t;
   }
 
+  /* 候选条目右侧的类型标签（.sr-tag）。主包按 data-bucket 拼「时代 · 类型」，
+     时代缺失时回落成中文「史事 · 补」（126 条里只有跨代补录的那 6 条会这样），
+     实测 en 下全表只有这一种中文标签，其余都是 Sengoku · Event 这种。 */
+  var TAGS = {
+    '史事·补': 'Event · Extra',
+    '史事·補': 'Event · Extra'
+  };
+
   var MS = null, MS_AT = 0;
   function msMap() {
     var now = Date.now();
@@ -54,7 +64,7 @@
   function restoreAll() {
     var ul = document.getElementById('map-search-results');
     if (!ul || !ul.querySelectorAll) return 0;
-    var nodes = ul.querySelectorAll('.sr-main'), n = 0;
+    var nodes = ul.querySelectorAll('.sr-main,.sr-tag'), n = 0;
     for (var i = 0; i < nodes.length; i++) {
       var nd = nodes[i];
       if (nd.__msMine !== undefined && nd.textContent === nd.__msMine && nd.__msOrig !== undefined) {
@@ -86,6 +96,18 @@
       if (m.__msMine === undefined || cur !== m.__msMine) m.__msOrig = cur;
       m.textContent = en;
       m.__msMine = en;
+      n++;
+    }
+    var tags = ul.querySelectorAll('.sr-tag'), j, tg, tt, tv;
+    for (j = 0; j < tags.length; j++) {
+      tg = tags[j];
+      tt = tg.textContent || '';
+      if (!cjk(tt)) continue;
+      tv = TAGS[norm(tt)];
+      if (!tv) continue;
+      if (tg.__msMine === undefined || tt !== tg.__msMine) tg.__msOrig = tt;
+      tg.textContent = tv;
+      tg.__msMine = tv;
       n++;
     }
     return n;
