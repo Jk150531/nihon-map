@@ -157,7 +157,8 @@
       });
     });
 
-    window.__NI_CLAUSE_PAIRS__ = { added: added, hooked: hooked };
+    /* cp4：把 SRC 一并导出，供 js/nihon_en_source.js 取原文正字（英文界面「史 · 原文」） */
+    window.__NI_CLAUSE_PAIRS__ = { added: added, hooked: hooked, src: SRC };
     return added + hooked > 0;
   }
 
