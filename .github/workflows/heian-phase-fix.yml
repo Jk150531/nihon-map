@@ -1,0 +1,38 @@
+name: heian-phase-fix
+on:
+  push:
+    paths:
+      - '.github/workflows/heian-phase-fix.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add heian phase shim and load it from index
+        run: |
+          python3 - <<'PYEOF'
+          import base64
+          B = 'Lyogbmlob25faGVpYW5fcGhhc2VfZml4LmpzIC0tIHRoZSBIZWlhbiBwaGFzZSB0YWJsZSBoYWQgb25lIGV4dHJhIGVudHJ5LgogKgogKiBTeW1wdG9tOiA/eWVhcj0xMDMwIHNob3dzICJIZWlhbiAuIFN0YWdlIDIvNCAoMTAxNi0xMDQ5KSIgYnV0IGRyYXdzIHRoZSBFbmdpCiAqICg5MDEtOTIzKSBzbmFwc2hvdCBvZiBwcm92aW5jaWFsIGdvdmVybm9yczsgZXZlcnkgbGF0ZXIgcGhhc2UgaXMgb2ZmIGJ5IG9uZSwKICogc28gMTA1MC0xMTc5IGRyYXdzIHRoZSBjbG9pc3RlciBnb3Zlcm5tZW50IGFuZCAxMTgwLTExODQgZmluYWxseSBnZXRzIHRoZQogKiBHZW5wZWkgd2FyLgogKiBDYXVzZTogUEguaGVpYW4gaW4gdGhlIG1haW4gYnVuZGxlIGNhcnJpZXMgYW4gZXh0cmEge3VudGlsOjEwMTZ9IGVudHJ5LCB3aGlsZQogKiBvbmx5IHRocmVlIEhlaWFuIHNuYXBzaG90cyBleGlzdCAoOTAwIC8gMTA1MCAvIDExODApLiBUaGUgdGFibGUgc2hvdWxkIGJlCiAqIDEwNTAgLyAxMTgwIC8gMTE4NS4KICogRml4OiBvbmNlIERZTkFTVFlfREFUQSBpcyB1cCwgcmVwbGFjZSBoZWlhbi5waGFzZXMgd2l0aCB0aGUgdGhyZWUtcGhhc2UgdGFibGUKICogc28gZWFjaCB3aW5kb3cgY29udGFpbnMgdGhlIHllYXIgaXRzIHNuYXBzaG90IGRyYXdzLiBJbi1tZW1vcnkgb25seTogbm8gbmV3CiAqIHJlcXVlc3QsIG5vIGNoYW5nZSB0byB0aGUgYnVuZGxlLgogKi8KKGZ1bmN0aW9uICgpIHsKICAndXNlIHN0cmljdCc7CiAgaWYgKHdpbmRvdy5fX05JSE9OX0hFSUFOX0ZJWF9fKSByZXR1cm47CiAgd2luZG93Ll9fTklIT05fSEVJQU5fRklYX18gPSAxOwogIHZhciBQID0gW3t1bnRpbDoxMDUwLHNuYXA6J3NfaGVpYW5fOTAwJyxvdmVydmlldzonXHU1ZWY2XHU1NTljIFx1MDBiNyBcdTU2ZmRcdTUzZjhcdTUzZDdcdTk4ODZcdTUyMzYnfSx7dW50aWw6MTE4MCxzbmFwOidzX2hlaWFuXzEwNTAnLG92ZXJ2aWV3OidcdTk2NjJcdTY1M2YgXHUwMGI3IFx1NTk2NVx1NWRkZVx1ODVlNFx1NTM5Zlx1NmMwZlx1NjM2ZVx1NWU3M1x1NmNjOSd9LHt1bnRpbDoxMTg1LHNuYXA6J3NfaGVpYW5fMTE4MCcsb3ZlcnZpZXc6J1x1NmU5MFx1NWU3M1x1NGU4OVx1NGU3MSBcdTAwYjcgXHU2Y2JiXHU2MjdmXHU1YmZmXHU2YzM4XHVmZjA4XHU1ZTczXHU1YmI2XHU1NmRiXHU1MzQxXHU0ZTk0XHU1NmZkXHVmZjBmXHU2ZTkwXHU2YzBmXHU1MzQxXHU1NmRiXHU1NmZkXHVmZjA5J31dOwogIGZ1bmN0aW9uIGhwKCkgewogICAgdmFyIGQgPSB3aW5kb3cuRFlOQVNUWV9EQVRBOwogICAgaWYgKCFkIHx8ICFkLmxlbmd0aCkgcmV0dXJuIGZhbHNlOwogICAgZm9yICh2YXIgaSA9IDA7IGkgPCBkLmxlbmd0aDsgaSsrKSB7CiAgICAgIHZhciB4ID0gZFtpXTsKICAgICAgaWYgKCF4IHx8IHgua2V5ICE9PSAnaGVpYW4nIHx8ICF4LnBoYXNlcykgY29udGludWU7CiAgICAgIHZhciBnID0geC5waGFzZXMubWFwKGZ1bmN0aW9uIChxKSB7IHJldHVybiBxLnVudGlsOyB9KS5qb2luKCcsJyk7CiAgICAgIGlmIChnID09PSAnMTA1MCwxMTgwLDExODUnKSByZXR1cm4gdHJ1ZTsKICAgICAgaWYgKGcgIT09ICcxMDE2LDEwNTAsMTE4MCwxMTg1JykgcmV0dXJuIGZhbHNlOwogICAgICB4LnBoYXNlcyA9IFAubWFwKGZ1bmN0aW9uIChxKSB7IHJldHVybiB7IHVudGlsOiBxLnVudGlsLCBzbmFwOiBxLnNuYXAsIG92ZXJ2aWV3OiBxLm92ZXJ2aWV3IH07IH0pOwogICAgICB3aW5kb3cuX19OSUhPTl9IRUlBTl9TVEFURV9fID0gJ3BhdGNoZWQnOwogICAgICByZXR1cm4gdHJ1ZTsKICAgIH0KICAgIHJldHVybiBmYWxzZTsKICB9CiAgaWYgKGhwKCkpIHJldHVybjsKICB2YXIgbiA9IDAsIGl2ID0gc2V0SW50ZXJ2YWwoZnVuY3Rpb24gKCkgeyBuKys7IGlmIChocCgpIHx8IG4gPiAyNTApIGNsZWFySW50ZXJ2YWwoaXYpOyB9LCAzMCk7CiAgc2V0VGltZW91dChmdW5jdGlvbiAoKSB7IGNsZWFySW50ZXJ2YWwoaXYpOyB9LCA5MDAwKTsKfSkoKTsK'
+          open('js/nihon_heian_phase_fix.js', 'wb').write(base64.b64decode(B))
+          p = 'index.html'
+          s = open(p, encoding='utf-8').read()
+          tag = '  <script defer src="js/nihon_heian_phase_fix.js?v=h1"></script>\n'
+          if 'nihon_heian_phase_fix.js' not in s:
+              a = '  <script defer src="js/nihon_more.js?v=m3"></script>\n'
+              if a not in s:
+                  print('MISS more.js')
+                  raise SystemExit(1)
+              s = s.replace(a, a + tag, 1)
+              open(p, 'w', encoding='utf-8', newline='').write(s)
+              print('index.html ok', len(s.encode()))
+          PYEOF
+      - name: Commit
+        run: |
+          git config user.name "nihon-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add js/nihon_heian_phase_fix.js index.html
+          git commit -m "fix(heian): three-phase table so stage labels match the snapshot drawn" || echo "no changes"
+          git push
