@@ -56,6 +56,8 @@
 
   function boot() {
     apply();
+    // 只盯 html 上的语言属性：语言一变就重写一次。
+    // 不盯 #chronicle-pane 子树 —— 繁中链路也在写这两段，互相触发会直接把主线程打死（v232 首版实测卡死）。
     try {
       new MutationObserver(apply).observe(document.documentElement, {
         attributes: true, attributeFilter: ['data-locale', 'lang']
@@ -63,11 +65,9 @@
     } catch (e) {}
     var n = 0;
     var t = setInterval(function () { n++; apply(); if (n >= 10) clearInterval(t); }, 800);
-    // 主包换年份/换语言会重建侧栏，盯住容器
-    try {
-      var pane = document.getElementById('chronicle-pane');
-      if (pane) new MutationObserver(apply).observe(pane, { childList: true, subtree: true });
-    } catch (e) {}
+    // 主包/繁中模块会在 boot 后重画侧栏，补两次收尾，之后不再抢写
+    setTimeout(apply, 13000);
+    setTimeout(apply, 21000);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
