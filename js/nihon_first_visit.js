@@ -23,6 +23,7 @@
     ['js/nihon_event_theater.js?v=et12', 'nihon_event_theater'],
     ['js/nihon_clause_pairs.js?v=cp4', 'nihon_clause_pairs'],
     ['js/nihon_en_source.js?v=src2', 'nihon_en_source'],
+    ['js/nihon_gene_en.js?v=ge1', 'nihon_gene_en'],
     ['js/nihon_passes.js?v=ps1', 'nihon_passes'],
     ['js/nihon_era_en.js?v=ee1', 'nihon_era_en'],
     ['js/nihon_milestone_en.js?v=me1', 'nihon_milestone_en'],
