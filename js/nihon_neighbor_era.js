@@ -308,6 +308,40 @@
     return EN_NAME[s] || s;
   }
 
+  /* v222：中文界面也要汉字化。原表里「モスクワ／スペイン領／ロシア帝国」是日文写法，
+     简体与繁体读者看到的左侧邻国名一直是片假名。这里按当前语言给中文，繁体再转一次正体。 */
+  var ZH_NAME = {
+    '漢・中国': '汉·中国', '三国・中国': '三国·中国', '晋・中国': '晋·中国',
+    '東晋・中国': '东晋·中国', '南北朝・中国': '南北朝·中国', '隋・中国': '隋·中国',
+    '唐・中国': '唐·中国', '五代・中国': '五代·中国', '宋・中国': '宋·中国',
+    '元・中国': '元·中国', '明・中国': '明·中国', '清・中国': '清·中国',
+    '民国・中国': '民国·中国', '中国': '中国',
+    '三国・朝鮮': '三国·朝鲜', '統一新羅': '统一新罗', '高麗': '高丽', '朝鮮': '朝鲜',
+    '日本領朝鮮': '日本领朝鲜', '韓国・朝鮮': '韩国·朝鲜',
+    '北方諸族': '北方诸族', 'モスクワ': '莫斯科', 'ロシア帝国': '俄罗斯帝国',
+    'ソ連': '苏联', 'ロシア': '俄罗斯',
+    '夷洲': '夷洲', '臺灣': '台湾', '日本領台湾': '日本领台湾', '台湾': '台湾',
+    '先住民諸族': '原住民诸族', 'スペイン領': '西班牙领地', 'アメリカ領': '美国领地',
+    '比律賓': '菲律宾'
+  };
+  function isHantMode() {
+    var l = document.documentElement.getAttribute('data-locale') || '';
+    return /^zh-(tw|hk|mo)/.test(l) || l === 'zh-hant';
+  }
+  function locName(s) {
+    var l = document.documentElement.getAttribute('data-locale') || '';
+    if (l === 'en') return EN_NAME[s] || s;
+    if (l === 'zh' || isHantMode()) {
+      var v = ZH_NAME[s];
+      if (!v) { v = s.replace(/・/g, '·'); if (v === s) return s; }
+      if (isHantMode()) {
+        try { if (window.ZH_HANT_CONV && window.ZH_HANT_CONV.toHant) v = window.ZH_HANT_CONV.toHant(v); } catch (e) {}
+      }
+      return v;
+    }
+    return s;
+  }
+
   function china(y) {
     if (y < 220) return '漢・中国';
     if (y < 265) return '三国・中国';
@@ -380,7 +414,7 @@
         BASE[i] = raw;
         c.setAttribute('data-base-title', raw);
       }
-      var txt = enName(pick(raw, y));
+      var txt = locName(pick(raw, y));
       if (c.textContent !== txt) {
         c.textContent = txt;
         c.setAttribute('data-raw-name', txt);
