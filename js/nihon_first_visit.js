@@ -1,4 +1,4 @@
-/* 首访补丁队列（fv15）
+/* 首访补丁队列（fv18）
  *
  * 背景：站内一批补丁原本只靠 Service Worker 在导航响应里注入，第一次访问的人
  * （SW 还没接管那一屏）拿不到——点史志只跳年不定位、史事地名还是旧值、
@@ -59,10 +59,20 @@
   var TXT = {
     ja: ['考証図志 · 事件から読む', '元寇から廃藩置県まで、八篇'],
     zh: ['专题图志 · 从事件读地图', '元寇到废藩置县，八篇考据'],
+    hant: ['考證圖志 · 從事件讀地圖', '元寇到廢藩置縣，八篇考據'],
     en: ['Topic Atlas · eight event studies', 'From the Mongol invasions to 1871']
   };
+  /* 繁体（zh-tw / zh-hk / zh-mo / zh-hant）原先在表里没有键，loc() 一律回落成 ja，
+     ⋯ 菜单里就露出「考証図志 · 事件から読む」——这是本节要修的那条。 */
   function loc() {
-    var l = document.documentElement.getAttribute('data-locale') || 'ja';
+    var l = (document.documentElement.getAttribute('data-locale') || 'ja').toLowerCase();
+    if (/^zh-(tw|hk|mo)$/.test(l) || l === 'zh-hant') return 'hant';
+    /* 运行时点「繁」按钮不改 data-locale（仍停在 zh），只把 <html lang> 写成 zh-Hant，
+       所以简中态下要再看一眼 lang，否则这一条会停在简体。 */
+    if (l === 'zh' || l === 'zh-cn') {
+      var hl = (document.documentElement.lang || '').toLowerCase();
+      if (hl === 'zh-hant' || hl === 'zh-tw') return 'hant';
+    }
     return TXT[l] ? l : 'ja';
   }
   function paint() {
