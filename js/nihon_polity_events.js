@@ -414,18 +414,77 @@ Object.assign(DATA, {
       "Based in Tokyo. The constitution came in 1889 and the Diet opened in 1890; wars with China and Russia followed, and Korea was annexed in 1910."]
   };
 
+  /* 本据（居城/王庭）：参考站在这一行写「都城」，本站原来只写「安土桃山 · 并立政权」，
+     等于没写地方；这里按国给本据，标签一并换成「本据」。 */
+  var SEAT = {
+    "織田氏": ["尾张那古野 → 岐阜 → 安土", "Nagoya, Owari → Gifu → Azuchi"],
+    "今川氏": ["骏河今川馆", "Imagawa mansion, Suruga"],
+    "武田氏": ["甲斐踯躅崎馆", "Tsutsujigasaki, Kai"],
+    "上杉氏": ["越后春日山城", "Kasugayama, Echigo"],
+    "北条氏": ["相模小田原城", "Odawara, Sagami"],
+    "毛利氏": ["安艺吉田郡山城 → 广岛", "Koriyama, Aki → Hiroshima"],
+    "尼子氏": ["出云月山富田城", "Gassan Toda, Izumo"],
+    "朝倉氏": ["越前一乘谷馆", "Ichijodani, Echizen"],
+    "六角氏": ["南近江观音寺城", "Kannonji, southern Omi"],
+    "三好氏": ["摄津芥川山城", "Akutagawa, Settsu"],
+    "畠山氏": ["河内高屋城", "Takaya, Kawachi"],
+    "島津氏": ["萨摩内城", "Uchi, Satsuma"],
+    "大友氏": ["丰后府内馆", "Funai, Bungo"],
+    "龍造寺氏": ["肥前村中城", "Muranaka, Hizen"],
+    "長宗我部氏": ["土佐冈丰城", "Oko, Tosa"],
+    "河野氏": ["伊予汤筑城", "Yuzuki, Iyo"],
+    "伊達氏": ["陆奥米泽城 → 仙台", "Yonezawa, Mutsu → Sendai"],
+    "蘆名氏": ["陆奥黑川城", "Kurokawa, Mutsu"],
+    "佐竹氏": ["常陆太田城", "Ota, Hitachi"],
+    "里見氏": ["安房久留里城", "Kururi, Awa"],
+    "姉小路氏": ["飞驒古川", "Furukawa, Hida"],
+    "豊臣政権": ["大坂城", "Osaka"],
+    "徳川氏": ["三河冈崎 → 江户城", "Okazaki, Mikawa → Edo"],
+    "奥州藤原氏": ["陆奥平泉", "Hiraizumi, Mutsu"],
+    "諸国国造": ["各国分治，无中央王庭", "Each province, no central court"],
+    "大和朝廷": ["大和·飞鸟 → 平城京", "Yamato and Asuka → Heijo"],
+    "吉備": ["冈山平野", "Okayama plain"],
+    "出雲": ["出云", "Izumo"],
+    "筑紫国造": ["筑紫", "Tsukushi"],
+    "毛野": ["上野·下野", "Kozuke and Shimotsuke"],
+    "隼人": ["大隅·萨摩", "Osumi and Satsuma"],
+    "蝦夷": ["东北，无统一王庭", "The northeast, no single court"],
+    "琉球": ["首里", "Shuri"],
+    "朝廷": ["京都", "Kyoto"],
+    "鎌倉幕府": ["相模镰仓", "Kamakura, Sagami"],
+    "元": ["大都（征东行省设于高丽）", "Dadu, with the province in Korea"],
+    "北朝": ["京都", "Kyoto"],
+    "南朝": ["吉野", "Yoshino"],
+    "明治政府": ["东京", "Tokyo"],
+    "大日本帝国": ["东京", "Tokyo"]
+  };
+
   function profileOf(pol) {
     var k = lookup(pol);
     return k && PROFILE[k] ? PROFILE[k] : null;
   }
 
   function patchSummary(A) {
-    var el = document.getElementById("dynasty-summary");
-    if (!el) return;
     var pr = profileOf(A.activePolity);
     if (!pr) return;
-    var want = (A.locale === "en" ? pr[1] : pr[0]) || pr[0];
-    if (el.textContent.trim() !== want) el.textContent = want;
+    var en = A.locale === "en";
+    var el = document.getElementById("dynasty-summary");
+    if (el) {
+      var want = (en ? pr[1] : pr[0]) || pr[0];
+      /* 本据已经单列一行，说明段就不再重复开头那句「本据…」 */
+      if (lookup(A.activePolity) && SEAT[lookup(A.activePolity)]) {
+        want = en ? want.replace(/^Based at[^.]*\.\s*/, "") : want.replace(/^本据[^。]*。\s*/, "");
+      }
+      if (el.textContent.trim() !== want) el.textContent = want;
+    }
+    var key = lookup(A.activePolity), seat = key && SEAT[key];
+    if (!seat) return;
+    var label = document.getElementById("txt-seat-label");
+    var seatEl = document.getElementById("dynasty-seat");
+    var lw = en ? "Seat" : "本据";
+    var sw = (en ? seat[1] : seat[0]) || seat[0];
+    if (label && label.textContent.trim() !== lw) label.textContent = lw;
+    if (seatEl && seatEl.textContent.trim() !== sw) seatEl.textContent = sw;
   }
 
   /* 图例有的政权写简体、有的写繁体（镰仓幕府／鎌倉幕府、虾夷／蝦夷），
