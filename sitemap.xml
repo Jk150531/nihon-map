@@ -1,43 +1,699 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://jk150531.github.io/nihon-map/topics/nagashino-1575.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/kamakura-1185.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/muromachi-1333.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/sengoku-1467.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/hideyoshi-1537.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/era.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/events.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/journey.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/passes.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/routes.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/heian-794.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/jinshin-672.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/tokugawa-ieyasu.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/oda-nobunaga.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/boshin-1868.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/honnoji-1582.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/jokyu-1221.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-<url><loc>https://jk150531.github.io/nihon-map/</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/?year=350</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/?year=672</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/?year=750</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/?year=1050</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/?year=1274</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/?year=1350</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/?year=1560</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/?year=1575</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/?year=1590</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/?year=1868</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/?year=1889</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/index.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/onin-1467.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/sekigahara-1600.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/genko-1274.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/haihan-chiken-1871.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/kamakura-1333.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/okozashima-1560.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/bunroku-keicho-1592.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/topics/taisei-hokan-1867.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/about.html</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://jk150531.github.io/nihon-map/story.html</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?lang=ja</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?lang=en</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?lang=zh-tw</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=350</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=350"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=350&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=350&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=350&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=350"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=350&amp;lang=ja</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=350"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=350&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=350&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=350&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=350"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=350&amp;lang=en</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=350"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=350&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=350&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=350&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=350"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=350&amp;lang=zh-tw</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=350"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=350&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=350&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=350&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=350"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=672</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=672"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=672&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=672&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=672&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=672"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=672&amp;lang=ja</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=672"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=672&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=672&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=672&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=672"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=672&amp;lang=en</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=672"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=672&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=672&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=672&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=672"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=672&amp;lang=zh-tw</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=672"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=672&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=672&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=672&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=672"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=750</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=750"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=750&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=750&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=750&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=750"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=750&amp;lang=ja</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=750"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=750&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=750&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=750&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=750"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=750&amp;lang=en</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=750"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=750&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=750&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=750&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=750"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=750&amp;lang=zh-tw</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=750"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=750&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=750&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=750&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=750"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1050</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1050"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1050&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1050&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1050&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1050"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1050&amp;lang=ja</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1050"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1050&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1050&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1050&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1050"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1050&amp;lang=en</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1050"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1050&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1050&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1050&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1050"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1050&amp;lang=zh-tw</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1050"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1050&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1050&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1050&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1050"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1274</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1274"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1274&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1274&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1274&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1274"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1274&amp;lang=ja</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1274"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1274&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1274&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1274&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1274"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1274&amp;lang=en</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1274"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1274&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1274&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1274&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1274"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1274&amp;lang=zh-tw</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1274"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1274&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1274&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1274&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1274"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1350</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1350"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1350&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1350&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1350&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1350"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1350&amp;lang=ja</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1350"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1350&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1350&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1350&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1350"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1350&amp;lang=en</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1350"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1350&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1350&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1350&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1350"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1350&amp;lang=zh-tw</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1350"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1350&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1350&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1350&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1350"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1560</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1560"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1560&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1560&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1560&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1560"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1560&amp;lang=ja</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1560"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1560&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1560&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1560&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1560"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1560&amp;lang=en</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1560"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1560&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1560&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1560&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1560"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1560&amp;lang=zh-tw</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1560"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1560&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1560&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1560&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1560"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1575</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1575"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1575&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1575&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1575&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1575"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1575&amp;lang=ja</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1575"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1575&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1575&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1575&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1575"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1575&amp;lang=en</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1575"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1575&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1575&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1575&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1575"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1575&amp;lang=zh-tw</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1575"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1575&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1575&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1575&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1575"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1590</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1590"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1590&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1590&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1590&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1590"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1590&amp;lang=ja</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1590"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1590&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1590&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1590&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1590"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1590&amp;lang=en</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1590"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1590&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1590&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1590&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1590"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1590&amp;lang=zh-tw</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1590"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1590&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1590&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1590&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1590"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1868</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1868"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1868&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1868&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1868&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1868"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1868&amp;lang=ja</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1868"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1868&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1868&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1868&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1868"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1868&amp;lang=en</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1868"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1868&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1868&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1868&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1868"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1868&amp;lang=zh-tw</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1868"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1868&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1868&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1868&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1868"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1889</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1889"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1889&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1889&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1889&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1889"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1889&amp;lang=ja</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1889"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1889&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1889&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1889&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1889"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1889&amp;lang=en</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1889"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1889&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1889&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1889&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1889"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/?year=1889&amp;lang=zh-tw</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://jk150531.github.io/nihon-map/?year=1889"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://jk150531.github.io/nihon-map/?year=1889&amp;lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jk150531.github.io/nihon-map/?year=1889&amp;lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://jk150531.github.io/nihon-map/?year=1889&amp;lang=zh-tw"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jk150531.github.io/nihon-map/?year=1889"/>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/about.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/story.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/boshin-1868.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/bunroku-keicho-1592.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/era.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/events.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/genko-1274.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/haihan-chiken-1871.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/heian-794.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/hideyoshi-1537.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/honnoji-1582.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/index.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/jinshin-672.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/jokyu-1221.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/journey.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/kamakura-1185.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/kamakura-1333.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/muromachi-1333.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/nagashino-1575.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/oda-nobunaga.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/okozashima-1560.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/onin-1467.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/passes.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/routes.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/sekigahara-1600.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/sengoku-1467.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/taisei-hokan-1867.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jk150531.github.io/nihon-map/topics/tokugawa-ieyasu.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>
