@@ -39,10 +39,14 @@
   }
 
   var T = {
-    zh: { tag: '较上一帧', add: '登场', gone: '归并', ren: '改称', same: '无变化', more: '等{n}家', first: '起始帧', sum: '{v} {n} 家' },
-    'zh-tw': { tag: '較上一幀', add: '登場', gone: '歸併', ren: '改稱', same: '無變化', more: '等{n}家', first: '起始幀', sum: '{v} {n} 家' },
-    ja: { tag: '前の画面から', add: '登場', gone: '併合', ren: '改称', same: '変化なし', more: 'ほか{n}', first: '最初の画面', sum: '{v} {n}' },
-    en: { tag: 'vs previous frame', add: 'appear', gone: 'absorbed', ren: 'renamed', same: 'no change', more: 'and {n} more', first: 'first frame', sum: '{n} {v}' }
+    /* sep：分句之间用分号，名字之间仍用顿号。原先两者都用「、」，
+       「北朝（足利）、南朝（吉野） 登场、鎌倉幕府（残）、建武政権 归并」
+       四个名字与两个动词混成一张平表，看不出哪个动词管哪几家。 */
+    zh: { tag: '较上一帧', add: '登场', gone: '归并', ren: '改称', same: '无变化', more: '等{n}家', first: '起始帧', sum: '{v} {n} 家', sep: '；' },
+    'zh-tw': { tag: '較上一幀', add: '登場', gone: '歸併', ren: '改稱', same: '無變化', more: '等{n}家', first: '起始幀', sum: '{v} {n} 家', sep: '；' },
+    ja: { tag: '前の画面から', add: '登場', gone: '併合', ren: '改称', same: '変化なし', more: 'ほか{n}', first: '最初の画面', sum: '{v} {n}', sep: '／' },
+    en: { tag: 'vs previous frame', add: 'appear', gone: 'absorbed', ren: 'renamed', same: 'no change', more: 'and {n} more', first: 'first frame', sum: '{n} {v}', sep: '; ',
+           past: { add: 'new', gone: 'absorbed', ren: 'renamed' } }
   };
 
   /* 势力身份归一：去掉括号限定（（残）「（倭王）」等），统一错序写法 */
@@ -64,6 +68,7 @@
 
   /* 预生成：每张 snapshot → 与上一张的差异 */
   var CACHE = null;
+  var STAGE = {};
   function build(app) {
     if (CACHE) return CACHE;
     var S = (app && app.snapshots) || {};
@@ -148,16 +153,19 @@
     return ak || '';
   }
 
+  /* 三级降级：0 原名 → 1 去掉括号限定词（（足利）（残）这类）→ 2 每家只留一个名字。
+     图例卡窄、两行封顶，宁可按序降级，也不要把名字断在「建…」中间。 */
   function render(app, snap) {
     var key = document.getElementById('map-key');
     if (!key || !snap) return;
-    var old = document.getElementById('ni-ld');
-    if (old && old.parentNode) old.parentNode.removeChild(old);
 
     var k = keyOf(app, snap);
     var table = build(app);
     var d = table && table[k];
     if (!d) return;
+
+    var old = document.getElementById('ni-ld');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
 
     var L = T[locale(app)] || T.zh;
     if (d.first) {
@@ -168,21 +176,26 @@
       key.appendChild(fe);
       return;
     }
-    var isEn = L === T.en;
-    var parts = [];
-    /* 图例卡本身二十来条，这一行不能长；正文按两行截断，全文挂在 title 上 */
-    var LIMIT = 2;
-    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    var plain = [];
 
+    var isEn = L === T.en;
+    var SEG = L.sep || (isEn ? '; ' : '；');
+    var stage = STAGE[k] || 0;
+    var LIMIT = stage >= 2 ? 1 : 2;
+    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var nm = function (x) {
+      var s = tr(app, x);
+      if (stage >= 1) s = s.replace(/[（(][^）)]*[）)]/g, '').replace(/\s+/g, ' ').trim();
+      return s || String(x || '');
+    };
+
+    var parts = [], plain = [];
     function push(list, verb) {
       if (!list || !list.length) return;
-      var names = list.slice(0, LIMIT).map(function (x) { return tr(app, x); });
+      var names = list.slice(0, LIMIT).map(nm);
       var head = '<b>' + esc(names.join(isEn ? ', ' : '、')) + '</b>';
       var tail = '';
       if (list.length > LIMIT) {
-        /* 三种语言的 more 都读作「另有 n 家」，所以一律填「超出前两条的余数」；
-           以前中文/日文填的是总数，于是「諸大名、徳川氏 等6家」和英文的 and 4 more 对不上。 */
+        /* three 个语种的 more 都读作「另有 n 家」：填超出前 LIMIT 条的余数 */
         tail = L.more.replace('{n}', String(list.length - LIMIT));
         head += ' <i>' + tail + '</i>';
       }
@@ -192,31 +205,52 @@
     push(d.add, L.add);
     push(d.gone, L.gone);
     d.ren.slice(0, 1).forEach(function (pair) {
-      var a = tr(app, pair[0]), z = tr(app, pair[1]);
+      var a = nm(pair[0]), z = nm(pair[1]);
       parts.push('<b>' + esc(a) + '</b> → <b>' + esc(z) + '</b>' + (isEn ? ' ' : '') + L.ren);
       plain.push(a + ' → ' + z + ' ' + L.ren);
     });
 
-    var body = parts.length ? parts.join(isEn ? ', ' : '、') : L.same;
-    var flat = parts.length ? plain.join(isEn ? ', ' : '、') : L.same;
+    var countsOnly = stage >= 3;
+    var body = countsOnly ? '' : (parts.length ? parts.join(SEG) : L.same);
+    var flat = parts.length ? plain.join(SEG) : L.same;
     var sum = [];
     var sf = L.sum || '{v} {n}';
+    /* 计数式里英文要过去式：句子里的「and 5 more appear」成立，
+       但「1 appear / 26 absorbed」并列时「1 appear」不成话，所以计数走 appeared/absorbed */
     function sumOf(verb, n) {
-      return sf.replace('{v}', '<b>' + verb + '</b>').replace('{n}', String(n));
+      var v = verb;
+      if (isEn && L.past) v = verb === L.add ? L.past.add : verb === L.gone ? L.past.gone : L.past.ren;
+      return sf.replace('{v}', '<b>' + v + '</b>').replace('{n}', String(n));
     }
     if (d.add.length) sum.push(sumOf(L.add, d.add.length));
     if (d.gone.length) sum.push(sumOf(L.gone, d.gone.length));
     if (d.ren.length) sum.push(sumOf(L.ren, d.ren.length));
+
     var el = document.createElement('div');
     el.id = 'ni-ld';
     el.innerHTML = '<span class="ni-ld-tag">' + L.tag + '</span>' +
-      '<span class="ni-ld-body"' + (parts.length ? ' title="' + esc(L.tag + ' · ' + flat) + '"' : '') + '>' + body + '</span>' +
-      '<span class="ni-ld-sum">' + (sum.length ? sum.join(isEn ? ', ' : '、') : L.same) + '</span>';
+      '<span class="ni-ld-body"' + (parts.length ? ' title="' + esc(L.tag + ' · ' + flat) + '"' : '') + (countsOnly ? ' style="display:none"' : '') + '>' + body + '</span>' +
+      '<span class="ni-ld-sum"' + (countsOnly ? ' style="display:block"' : '') + '>' + (sum.length ? sum.join(SEG) : L.same) + '</span>';
     key.appendChild(el);
 
     /* 图例这一下变高了：史事播报卡是按「图例底边」落位的，若它已经开着，
        会把新露出来的这行压住，把它顺下去。 */
     try { nudgeTheater(key); } catch (e) {}
+
+    /* 两行装不下就降一级重画（rAF，等样式与换行算完再量；每帧最多降一级，不会来回抖） */
+    if (stage < 3) {
+      var check = function () {
+        var now = document.getElementById('ni-ld');
+        if (!now) return;
+        var bd = now.querySelector('.ni-ld-body');
+        if (!bd || bd.offsetParent === null) return;
+        if (bd.scrollHeight <= bd.clientHeight + 1) return;
+        if (!((d.add && d.add.length > 1) || (d.gone && d.gone.length > 1))) return;
+        STAGE[k] = stage + 1;
+        render(app, snap);
+      };
+      try { requestAnimationFrame(function () { requestAnimationFrame(check); }); } catch (e) { setTimeout(check, 30); }
+    }
   }
 
   function nudgeTheater(key) {
