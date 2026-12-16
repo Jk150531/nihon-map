@@ -1,4 +1,4 @@
-const VER = 'v181';
+const VER='v182';
 /* 页面内联的版本哨兵会拿 data-build 与 version.json 的 build 比对，不一致就整页重载一次。
    静态页里那个值是手工写的（nihon35），SW 装好之前的那一次导航拿到的就是它，
    于是每个新访客都要白跑一次 70KB 的整页加载（线上实测 document 级两跳）。
@@ -45,7 +45,7 @@ const CORE = 'nihon-core-' + VER;
 const RUNTIME = 'nihon-rt-' + VER;
 const PRECACHE = [
   './',
-  'css/style.css?v=n29j',
+  'css/style.css?v=n29k',
   'css/china_link.css?v=cn1',
   'css/tiktok_link.css?v=tt4',
   'js/n29_glue.js?v=n29h',
@@ -88,7 +88,7 @@ const PRECACHE = [
   'js/nihon_topics_i18n.js?v=ti2',
   'js/topic_lang.js?v=tl1',
   'js/nihon_topic_search.js?v=ts4',
-  'js/nihon_mobile_hdr.js?v=mh4',
+  'js/nihon_mobile_hdr.js?v=mh5',
   'js/nihon_seat_chip.js?v=sc1',
   'js/nihon_events_gap.js?v=eg5',
   'js/nihon_clause_pairs.js?v=cp4',
@@ -205,7 +205,7 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_polity_card.js?v=pc1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_polity_events.js?v=pe8"></' + 'script>'
             + '<' + 'script defer src="js/nihon_event_theater.js?v=et12"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_mobile_hdr.js?v=mh4"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_mobile_hdr.js?v=mh5"></' + 'script>'
             + '<' + 'script defer src="js/nihon_seat_chip.js?v=sc1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_events_gap.js?v=eg5"></' + 'script>'
             + '<' + 'script defer src="js/nihon_clause_pairs.js?v=cp4"></' + 'script>'

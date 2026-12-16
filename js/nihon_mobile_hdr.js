@@ -11,21 +11,21 @@
   if (window.__NI_MOBILE_HDR__) return;
   window.__NI_MOBILE_HDR__ = true;
 
-  var VER = 'mh4';
+  var VER = 'mh5';
   var CSS_ID = 'ni-mh-css';
 
   var CSS = [
     '@media (max-width:760px){',
     /* 顶栏：品牌行压到 15px，控件行压到 26px，上下留白收到最小 */
     'header{padding:2px 8px 2px!important;gap:1px!important}',
-    'header .brand-group{height:17px!important}',
-    'header #site-heading,header .home-link,header #site-heading a{font-size:15px!important;line-height:17px!important}',
-    'header .control-strip{height:26px!important;gap:4px!important;align-items:center!important}',
+    'header .brand-group{height:24px!important}',
+    'header #site-heading,header .home-link,header #site-heading a{font-size:15px!important;line-height:24px!important}',
+    'header .control-strip{height:24px!important;gap:4px!important;align-items:center!important}',
     'header .control-strip .action-btn{height:24px!important;min-height:24px!important;padding:0 7px!important}',
     'header .control-strip .action-btn span{font-size:11.5px!important;line-height:22px!important}',
     'header .control-strip .locale-pill-group,',
     'header .control-strip .music-pill-group,',
-    'header .control-strip .github-pill-group{height:26px!important}',
+    'header .control-strip .github-pill-group{height:24px!important}',
     'header .control-strip .locale-pill-group .action-btn,',
     'header .control-strip .music-pill-group .action-btn,',
     'header .control-strip .github-pill-group .action-btn{height:24px!important;min-height:24px!important}',
@@ -54,7 +54,8 @@
     '#start-guide .sg-item{font-size:12px!important;line-height:22px!important;',
     'padding:0 2px!important;margin:0!important;white-space:nowrap!important}',
     '#start-guide .sg-sep{font-size:10px!important;margin:0!important;opacity:.55}',
-    '#start-guide .sg-close{width:18px!important;min-width:18px!important;',
+    '#start-guide .sg-close{width:24px!important;min-width:24px!important;',
+    'padding:0!important;text-align:center!important;',
     'font-size:14px!important;margin-left:2px!important}',
     /* 超窄屏（≤345px）一行放不下 5 项：允许轻滑，右缘内阴影示意后面还有内容 */
     '#start-guide.ni-sg-over{box-shadow:inset -16px 0 12px -10px rgba(124,45,23,.4)}',

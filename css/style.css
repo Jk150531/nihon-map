@@ -7633,3 +7633,26 @@ html.is-mobile-lite .port-node .name { font-size: 7.4px; }
     white-space: normal;
   }
 }
+
+/* === v276: 手机上的触控目标补到 24×24（WCAG 2.2 AA · axe target-size） ===
+   三处不到 24：左上菊徽链接只有 120×19（h1 的 line-height:1 把高度钉在纹章高度），
+   首访提示条里的文字按钮 64×22、关闭「×」21×14。参考站同位置 axe 报 0 条。
+   做法都不动观感：#nav-bar 的上下内距 8 -> 5.5，让出 5px 给链接撑到 24，整条头部
+   仍是 35px；提示条内容盒是 28px，条目与「×」撑到 24 不会把胶囊顶高。 === */
+/* 手机上顶栏的行高/内距由 js/nihon_mobile_hdr.js（mh5）以 !important 接管，
+   这里只兜住它没跑到时（脚本失败/桌面端）的 24px 下限，不影响观感。 */
+.brand-group .home-link { min-height: 24px; }
+
+#start-guide .sg-item {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+#start-guide .sg-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+}
