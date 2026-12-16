@@ -1,4 +1,4 @@
-/* 日本站 v259 · 两个浮层的名字与焦点（da1）
+/* 日本站 v259–v260 · 两个浮层的名字、语种与焦点（da2）
    缺口（不是功能，是键盘与读屏）：
    ① #milestone-balloon 标着 role="dialog" aria-live="polite"，却没有任何可访问名 —— axe 报
       aria-dialog-name 1；读屏只念「对话框」，不说是哪一场史事。参考站的气泡是有标题的。
@@ -55,11 +55,40 @@
     return card;
   }
 
+  /* 面板名与关闭名：这两个是 aria-label，ja / zh-tw 都被包内的逐字转换弄成了半简半繁
+     （实测 ja 出「史書原文与白话対読」「関闭原文浮層」），开面板时按当前语种直接写死。 */
+  var SHEET_LBL = {
+    "zh": ["史书原文与白话对读", "关闭原文浮层"],
+    "zh-tw": ["史書原文與白話對讀", "關閉原文浮層"],
+    "ja": ["史書原文と現代語訳", "原文パネルを閉じる"],
+    "en": ["Primary source and English translation", "Close the source panel"]
+  };
+
+  function curLang() {
+    var l = "";
+    try { l = (document.documentElement.getAttribute("lang") || "").toLowerCase(); } catch (e) {}
+    if (!l) { try { l = (new URLSearchParams(location.search).get("lang") || "").toLowerCase(); } catch (e) {} }
+    if (/^zh[-_]?(tw|hk|mo|hant)/.test(l)) return "zh-tw";
+    if (/^ja/.test(l)) return "ja";
+    if (/^en/.test(l)) return "en";
+    return "zh";
+  }
+
+  function labelSheet() {
+    var s = document.getElementById("src-sheet");
+    if (!s) return;
+    var pair = SHEET_LBL[curLang()] || SHEET_LBL.zh;
+    if (s.getAttribute("aria-label") !== pair[0]) s.setAttribute("aria-label", pair[0]);
+    var c = document.getElementById("src-sheet-close");
+    if (c && c.getAttribute("aria-label") !== pair[1]) c.setAttribute("aria-label", pair[1]);
+  }
+
   function onShown() {
     if (sheetOpen) return;
     sheetOpen = true;
     var s = document.getElementById("src-sheet");
     ensureCard(s);
+    labelSheet();
     var a = document.activeElement;
     RET = (s && a && s.contains(a)) ? null : a;
     /* 焦点落在面板正文上，读屏会先念整段；只有关闭按钮时再退到按钮 */
@@ -135,6 +164,7 @@
   var blWatched = null, sheetWatched = null;
 
   function watch() {
+    labelSheet();
     var bl = document.getElementById("milestone-balloon");
     if (bl && bl !== blWatched) {
       blWatched = bl;

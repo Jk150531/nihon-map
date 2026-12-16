@@ -1,4 +1,4 @@
-/* nihon_hant.js — 繁/简互换（v3 · ht3）
+/* nihon_hant.js — 繁/简互换（v4 · ht4）
  *
  * 背景：应用包（n29_app.gz.js）本身支持 locale="zh-tw"（内置 _ensureZhHant / applyLocale 分支），
  * 但包内联的语言补丁把繁简副药丸永久隐藏、并把 zh-tw 一律折成 zh。
@@ -178,7 +178,7 @@
      人物小传（#bio-section）被 polish 的 keepBio 每秒重建回简体。对这两类只能挂
      MutationObserver 跟着改；自身写入会再触发一次回调，靠 busy 标记 + 幂等比较收敛。 */
   var OBS = [];
-  var WATCH = ['#grp-label-top', '#bio-section', '#genealogy-card', '#milestone-list', '#map-key'];
+  var WATCH = ['#grp-label-top', '#bio-section', '#genealogy-card', '#milestone-list', '#map-key', '#src-sheet'];
   function watchHot(on) {
     var i;
     if (!on) {
@@ -227,7 +227,8 @@
     if (ks.length) { try { S2T_RX = new RegExp('[' + ks.join('') + ']'); } catch (e) { S2T_RX = null; } }
     return S2T_RX;
   }
-  var HOT = ['#bio-section', '#milestone-list', '#genealogy-card', '#map-key', '#ev-card', '.ev-card', '#scrubber-dock'];
+  var HOT = ['#bio-section', '#milestone-list', '#genealogy-card', '#map-key', '#ev-card', '.ev-card', '#scrubber-dock',
+            '#src-sheet']; /* v4：原文面板的正文是开面板那刻注入的，不在热区就一直停在简体 */
   /* SVG 地图标签（港町名、势力名）节点多，单独低频率扫，避免每 tick 全量走一遍 */
   var HOT_SLOW = ['svg#atlas-svg'];
   var slowTick = 0;
