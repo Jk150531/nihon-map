@@ -127,7 +127,6 @@
     hits.forEach(function (h, i) {
       var li = document.createElement('li');
       li.className = 'ni-sr' + (i === 0 && !append ? ' is-active' : '');
-      li.setAttribute('role', 'option');
       li.setAttribute('data-ni-year', h.year);
       li.setAttribute('data-ni-di', h.di);
       li.setAttribute('data-ni-mi', h.mi);

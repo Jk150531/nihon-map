@@ -339,6 +339,8 @@
   <script defer src="js/nihon_clause_pairs.js?v=cp4"></script>
   <!-- v259：史事气泡有名字、原文面板收焦点（da1）。自带 __NI_DLG_A11Y__ 守卫，SW 注入第二遍直接 return。 -->
   <script defer src="js/nihon_dialog_a11y.js?v=da2"></script>
+  <!-- v261：搜索结果的方向键 / Enter / Esc（sk1） -->
+  <script defer src="js/nihon_search_keys.js?v=sk2"></script>
   <!-- v205：参考站（江山时序）首屏语言区就是「简 | 繁」，繁体是一等入口。
        本站繁简引擎 nihon_hant.js(ht3) 原先只在 SW 注入层里，首访（未受控导航）拿不到，
        语言菜单只剩 日本語/English/简体中文。这里静态挂上，切繁体时才懒加载 js/zh_hant.js，
@@ -399,7 +401,7 @@
   <script defer src="js/nihon_band_fit.js?v=nb1"></script>
   <script defer src="js/nihon_band_names.js?v=bn1"></script>
   <script defer src="js/nihon_topics_i18n.js?v=ti2"></script>
-  <script defer src="js/nihon_topic_search.js?v=ts3"></script>
+  <script defer src="js/nihon_topic_search.js?v=ts4"></script>
   <script defer src="js/nihon_polity_events.js?v=pe8"></script>
   <div id="atlas-shell">
     <header id="nav-bar">
@@ -615,7 +617,7 @@
             </svg>
             <input id="inp-map-search" type="search" autocomplete="off" placeholder="搜事件 / 国名 / 国府 / 年号" aria-label="搜索历史事件（如：关原之战）、令制国名、国府与年号" />
           </div>
-          <ul id="map-search-results" class="search-results-list is-hidden" role="listbox"></ul>
+          <ul id="map-search-results" class="search-results-list is-hidden"></ul>
         </div>
 
         <div id="map-key" aria-live="polite"></div>

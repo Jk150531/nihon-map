@@ -179,7 +179,6 @@
       var t = hits[i];
       var li = document.createElement('li');
       li.setAttribute('data-ni-topic', t.href);
-      li.setAttribute('role', 'option');
       li.setAttribute('title', HEAD[L] || HEAD.zh);
       li.innerHTML = '<div><span class="sr-main"></span><span class="sr-sub"></span></div>' +
         '<span class="sr-tag" data-bucket="topic"></span>';
