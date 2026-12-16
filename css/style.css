@@ -2442,10 +2442,30 @@ h2 {
     overflow-x: auto;
     scrollbar-width: none;
     white-space: nowrap;
+    scroll-padding-right: 30px;
   }
 
   #start-guide::-webkit-scrollbar {
     display: none;
+  }
+
+  /* v272（hx1）：条目在窄屏放不下时这条是横向滚动的，关闭钮原来跟着内容一起被推出可视区
+     （390 宽中文差 48px、英文差 179px；768 宽英文差 190px），而它是 role="dialog" 的唯一关闭入口。
+     参考站在 320/390/768 都把它留在条内。这里把「×」钉在滑动口右缘：sticky 相对滚动容器停住，
+     底色与胶囊同色、左缘一层同色投影，滑过去的半截字被它盖住，不出现断字。 */
+  #start-guide .sg-close {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    flex: 0 0 auto;
+    padding: 0 4px 0 9px;
+    border-radius: 0 999px 999px 0;
+  }
+
+  #start-guide.ni-sg-over .sg-close {
+    padding-left: 15px;
+    background: rgba(243, 238, 228, 0.97);
+    box-shadow: -20px 0 14px -6px rgba(243, 238, 228, 0.97);
   }
 }
 

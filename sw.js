@@ -1,4 +1,4 @@
-const VER = 'v176';
+const VER = 'v177';
 /* 页面内联的版本哨兵会拿 data-build 与 version.json 的 build 比对，不一致就整页重载一次。
    静态页里那个值是手工写的（nihon35），SW 装好之前的那一次导航拿到的就是它，
    于是每个新访客都要白跑一次 70KB 的整页加载（线上实测 document 级两跳）。
@@ -36,7 +36,7 @@ const CORE = 'nihon-core-' + VER;
 const RUNTIME = 'nihon-rt-' + VER;
 const PRECACHE = [
   './',
-  'css/style.css?v=n29g',
+  'css/style.css?v=n29h',
   'css/china_link.css?v=cn1',
   'css/tiktok_link.css?v=tt4',
   'js/n29_glue.js?v=n29h',
