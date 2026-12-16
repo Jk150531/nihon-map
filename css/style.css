@@ -2463,9 +2463,21 @@ h2 {
   }
 
   #start-guide.ni-sg-over .sg-close {
-    padding-left: 15px;
+    padding: 0 6px 0 15px;
     background: rgba(243, 238, 228, 0.97);
     box-shadow: -20px 0 14px -6px rgba(243, 238, 228, 0.97);
+  }
+
+  /* 条的右内距也归它盖：sticky 的 right 取负值，按钮右缘压到胶囊内边，
+     滑过去的字不会从右侧那几像素里露出来。手机上内距是 4px（nihon_mobile_hdr 的 !important），单独对齐。 */
+  #start-guide .sg-close {
+    right: -6px;
+  }
+
+  @media (max-width: 760px) {
+    #start-guide .sg-close {
+      right: -4px;
+    }
   }
 }
 
