@@ -36,7 +36,7 @@ const CORE = 'nihon-core-' + VER;
 const RUNTIME = 'nihon-rt-' + VER;
 const PRECACHE = [
   './',
-  'css/style.css?v=n29f',
+  'css/style.css?v=n29g',
   'css/china_link.css?v=cn1',
   'css/tiktok_link.css?v=tt4',
   'js/n29_glue.js?v=n29h',
@@ -80,7 +80,7 @@ const PRECACHE = [
   'js/nihon_clause_pairs.js?v=cp4',
   'js/nihon_en_source.js?v=src2',
   'js/nihon_gene_en.js?v=ge1',
-  'js/nihon_placequiz.js?v=pq5',
+  'js/nihon_placequiz.js?v=pq6',
   'js/nihon_polity_card.js?v=pc1',
   'js/nihon_polity_events.js?v=pe8',
   'js/nihon_passes.js?v=ps1',
@@ -180,7 +180,7 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_a11y_hidden.js?v=ah1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_bio_a11y.js?v=ba2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_attr_sync.js?v=as2"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_placequiz.js?v=pq5"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_placequiz.js?v=pq6"></' + 'script>'
             + '<' + 'script defer src="js/nihon_polity_card.js?v=pc1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_polity_events.js?v=pe8"></' + 'script>'
             + '<' + 'script defer src="js/nihon_event_theater.js?v=et12"></' + 'script>'
