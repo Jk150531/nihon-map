@@ -1,5 +1,5 @@
-/* nihon_canon_lang.js?v=cl2
- * 让 canonical / og:url / og:locale 跟着当前语种走。
+/* nihon_canon_lang.js?v=cl3
+ * 让 canonical / og:url 自指当前地址、og:locale 跟着当前语种走。
  * 参考站 jiangshan-map-epp.pages.dev 在 ?lang=en 时 canonical 与 og:url 都写成 ?lang=en，
  * 本站此前四语一律写死 https://jk150531.github.io/nihon-map/ ，ja / en / zh-TW 都被声明成
  * 简中主页的副本，index.html 里那五条 hreflang 等于白声明。
@@ -7,6 +7,14 @@
  * cl1 的坑：只靠 MutationObserver + 定时复核，主包每隔几秒把 canonical 写回根地址，
  * 复核一停就永久停在错值（线上 12 秒采样 60 次里有 5 次是根地址）。cl2 改成在元素上
  * 截写：setAttribute / href / content 的写入只要不是我们要的值就静默丢弃，不再落盘。
+ *
+ * cl3 的修正：
+ *  ① cl2 仍然把地址里的 ?year= 丢了 —— sitemap.xml 里明明收录了 10 条 ?year= 页面，
+ *    而每条的 canonical 都指回不带年份的地址，等于自我否定，那 10 条白提交。
+ *  ② cl2 用 html lang 兜底推地址，导致「同一个无参数根地址」在英文浏览器里 canonical 变成
+ *    ?lang=en —— 爬虫看到的正本随客户端语言漂移。cl3 改成：地址里没写 ?lang= 就当默认可省，
+ *    语种只影响 og:locale，不影响 URL。
+ *  ③ 现在 canonical = 当前地址的规范化形式：只保留 lang（非 zh 时）与 year（合法年份时）。
  */
 (function () {
   'use strict';
@@ -15,17 +23,26 @@
   var LOCALES = { 'zh': 'zh_CN', 'zh-tw': 'zh_TW', 'ja': 'ja_JP', 'en': 'en_US' };
   var ALTS = ['zh_CN', 'zh_TW', 'ja_JP', 'en_US'];
 
+  function raw() {
+    try { return new URLSearchParams(location.search); } catch (e) { return null; }
+  }
+
+  /* 地址里写明的语种；没写就返回 '' —— 默认版本（简中 / x-default）不带参数 */
+  function urlLang() {
+    var q = raw() && raw().get('lang');
+    if (!q) return '';
+    q = q.toLowerCase();
+    if (q === 'zh' || q === 'zh-cn' || q === 'zh-hans') return '';
+    if (q === 'zh-tw' || q === 'zh-hant' || q === 'tw') return 'zh-tw';
+    if (q === 'ja' || q === 'jp') return 'ja';
+    if (q === 'en') return 'en';
+    return '';
+  }
+
+  /* 渲染中的语种：地址优先，其次看 html lang（只用于 og:locale 与文案判定） */
   function key() {
-    try {
-      var q = new URLSearchParams(location.search).get('lang');
-      if (q) {
-        q = q.toLowerCase();
-        if (q === 'zh' || q === 'zh-cn' || q === 'zh-hans') return 'zh';
-        if (q === 'zh-tw' || q === 'zh-hant' || q === 'tw') return 'zh-tw';
-        if (q === 'ja' || q === 'jp') return 'ja';
-        if (q === 'en') return 'en';
-      }
-    } catch (e) {}
+    var u = urlLang();
+    if (u) return u;
     var h = (document.documentElement.getAttribute('lang') || '').toLowerCase();
     if (h.indexOf('ja') === 0) return 'ja';
     if (h.indexOf('en') === 0) return 'en';
@@ -33,8 +50,21 @@
     return 'zh';
   }
 
-  function urlFor(k) {
-    return k === 'zh' ? BASE : BASE + '?lang=' + (k === 'zh-tw' ? 'zh-tw' : k);
+  function yearParam() {
+    var y = raw() && raw().get('year');
+    if (!y || !/^\d{1,4}$/.test(y)) return '';
+    var n = parseInt(y, 10);
+    return (n >= 250 && n <= 1912) ? String(n) : '';
+  }
+
+  /* canonical / og:url 的自指形式：只留 lang（非默认）与 year（合法） */
+  function selfUrl() {
+    var out = [];
+    var l = urlLang();
+    if (l) out.push('lang=' + l);
+    var y = yearParam();
+    if (y) out.push('year=' + y);
+    return out.length ? BASE + '?' + out.join('&') : BASE;
   }
 
   /* 在元素实例上截写：让 setAttribute / IDL 属性 两条路都走同一个过滤器 */
@@ -65,7 +95,7 @@
     }
   }
 
-  function isUrl(v) { return v === urlFor(key()); }
+  function isUrl(v) { return v === selfUrl(); }
   function isLocale(v) { return v === LOCALES[key()]; }
 
   function pick(sel, id) {
@@ -73,7 +103,7 @@
   }
 
   function apply() {
-    var k = key(), url = urlFor(k), loc = LOCALES[k], touched = 0;
+    var k = key(), url = selfUrl(), loc = LOCALES[k], touched = 0;
 
     function write(el, attr, val) {
       if (!el) return;
@@ -99,7 +129,8 @@
     if (have.join(',') !== want.join(',')) {
       for (var i = 0; i < want.length; i++) {
         if (alts[i]) {
-          guardAttr(alts[i], 'content', function (v) { return want.indexOf(v) >= 0; });
+          // 只认四种合法 locale：早期语种竞态下算出的 want 会少一项，按 want 封会把这格永久锁死
+          guardAttr(alts[i], 'content', function (v) { return ALTS.indexOf(v) >= 0; });
           write(alts[i], 'content', want[i]);
         } else {
           var m = document.createElement('meta');
@@ -118,7 +149,7 @@
     return { lang: k, url: url, locale: loc, touched: touched };
   }
 
-  window.__nihonCanonLang = { apply: apply, key: key, urlFor: urlFor };
+  window.__nihonCanonLang = { apply: apply, key: key, selfUrl: selfUrl };
 
   function boot() {
     apply();
