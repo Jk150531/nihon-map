@@ -7,6 +7,9 @@
  *   2) 地图 <svg id="atlas-svg"> 的无障碍标签被主包写成「中国历史地图」/「中國歷史地圖」/
  *      「Historical Atlas of China」，读屏和搜索引擎据此认为这是中国地图。
  *
+ * 第三处（v237）：繁体界面的分享标题与简介只繁化了一半——「倭國历史地图…疆域政区」
+ * 「歷史」的「历」、「政区」的「区」都还是简体。主包拼装时用了只覆盖部分字的映射。
+ *
  * 主包每换一年都会重写这些 meta，所以这里跟着改：先按语种取后缀，再挂观察器补写。
  * 只认这两类字符串，别的一律不碰（外链热区里那个「江山时序」是站外链接，保留）。
  */
@@ -47,6 +50,15 @@
     /\s*[|｜]\s*江山时序/g
   ];
 
+  /* 繁体：借 zh_hant.js 的 toHant（zh-tw 首屏已具备；没有就先按原文写，下一拍再转） */
+  function hant(s) {
+    if (!s) return s;
+    try {
+      if (window.ZH_HANT_CONV && window.ZH_HANT_CONV.toHant) return window.ZH_HANT_CONV.toHant(s);
+    } catch (e) {}
+    return s;
+  }
+
   function cleanTitle(s) {
     if (!s) return s;
     var out = s;
@@ -58,6 +70,7 @@
     if (!meta) return;
     var cur = meta.getAttribute('content') || '';
     var base = cleanTitle(cur).replace(/\s+$/, '');
+    if (L === 'hant') base = hant(base);
     var suf = SUFFIX[L];
     if (!suf) return;
     /* 已经以本名收尾就别重复追加 */
@@ -66,6 +79,15 @@
       return;
     }
     var want = base + ' · ' + suf;
+    if (want !== cur) meta.setAttribute('content', want);
+  }
+
+  /* 分享简介：繁体界面统一走 toHant，简体/日/英原样 */
+  function fixDesc(meta, L) {
+    if (!meta || L !== 'hant') return;
+    var cur = meta.getAttribute('content') || '';
+    if (!cur) return;
+    var want = hant(cur);
     if (want !== cur) meta.setAttribute('content', want);
   }
 
@@ -81,6 +103,9 @@
     if (!L) return;
     fixTitle(document.getElementById('og-title') || document.querySelector('meta[property="og:title"]'), L);
     fixTitle(document.getElementById('tw-title') || document.querySelector('meta[name="twitter:title"]'), L);
+    fixDesc(document.getElementById('og-desc') || document.querySelector('meta[property="og:description"]'), L);
+    fixDesc(document.querySelector('meta[name="twitter:description"]'), L);
+    fixDesc(document.querySelector('meta[name="description"]'), L);
     fixLabel(L);
   }
 
