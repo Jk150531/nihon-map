@@ -3356,7 +3356,9 @@ html.is-embed .timeline-crop-mask {
 }
 
 .year-stepper .unit-label {
-  color: var(--text-muted);
+  /* --text-muted(#8d847a) 在白底上 3.68:1，英文的「yr」13px 正文达不到 4.5:1（axe color-contrast）；
+     这里单独压深到 5.79:1，不动全站的 --text-muted 令牌，避免其它位置连带变色。 */
+  color: #6b6558;
   margin-right: 2px;
 }
 
