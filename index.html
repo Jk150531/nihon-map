@@ -337,6 +337,8 @@
        __NI_*__ 幂等守卫，第二遍由 SW 注入时直接 return，不会重复跑。 -->
   <script defer src="js/nihon_polish.js?v=po6"></script>
   <script defer src="js/nihon_clause_pairs.js?v=cp4"></script>
+  <!-- v259：史事气泡有名字、原文面板收焦点（da1）。自带 __NI_DLG_A11Y__ 守卫，SW 注入第二遍直接 return。 -->
+  <script defer src="js/nihon_dialog_a11y.js?v=da1"></script>
   <!-- v205：参考站（江山时序）首屏语言区就是「简 | 繁」，繁体是一等入口。
        本站繁简引擎 nihon_hant.js(ht3) 原先只在 SW 注入层里，首访（未受控导航）拿不到，
        语言菜单只剩 日本語/English/简体中文。这里静态挂上，切繁体时才懒加载 js/zh_hant.js，
