@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-build="nihon404a">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>此路未通 · 大八洲図譜</title>
+<meta name="robots" content="noindex, follow" />
+<meta name="theme-color" content="#f3eee4" />
+<meta name="description" content="这个大八洲図譜地址不存在，正在把你带回历史地图。原有 ?year= 与 ?lang= 会一起带过去。" />
+<link rel="icon" href="/nihon-map/assets/icons/app_icon_3d_32.png?v=ico2" />
+<style>
+  :root { --paper:#f3eee4; --ink:#2b2622; --dim:#6b6558; --line:#ddd5c6; --accent:#a8402c; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body {
+    background:var(--paper); color:var(--ink);
+    font:16px/1.75 "Noto Serif SC","Songti SC",Georgia,"Times New Roman",serif;
+    display:flex; align-items:center; justify-content:center; padding:32px 20px;
+    background-image:radial-gradient(circle at 50% 0%, #fbf7ee 0%, #f3eee4 55%, #ece4d4 100%);
+  }
+  .sheet { width:100%; max-width:620px; }
+  .brand { font-size:15px; letter-spacing:.24em; color:var(--dim); margin:0 0 22px; }
+  .brand b { color:var(--ink); font-weight:600; letter-spacing:.18em; }
+  h1 { font-size:30px; line-height:1.35; margin:0 0 14px; font-weight:600; }
+  h1 .code { font-family:"SFMono-Regular",Consolas,monospace; font-size:15px; color:var(--accent); margin-left:10px; letter-spacing:0; }
+  p { margin:0 0 12px; color:var(--dim); }
+  .path { font-family:"SFMono-Regular",Consolas,monospace; font-size:13px; color:var(--ink);
+          background:#fff; border:1px solid var(--line); border-radius:6px; padding:8px 10px;
+          word-break:break-all; margin:0 0 20px; }
+  .go { display:inline-flex; align-items:center; gap:9px; padding:11px 20px; border-radius:999px;
+        background:var(--ink); color:#f7f5f0; text-decoration:none; font-size:15px; letter-spacing:.06em; }
+  .go:hover { background:#3d372f; }
+  .go:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  .alt { margin-top:18px; font-size:14px; color:var(--dim); }
+  .alt a { color:var(--accent); text-decoration:none; border-bottom:1px solid rgba(168,64,44,.35); }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <p class="brand"><b>大八洲図譜</b> · PROVINCES OF JAPAN</p>
+  <h1 id="h1">这条地址上没有地图<span class="code">404</span></h1>
+  <p class="path" id="bad-path">/</p>
+  <p id="msg">旧链接或手打地址可能少了一段。正在把你带回时间轴，地址里带的年份与语种会一并保留。</p>
+  <p style="margin-top:22px">
+    <a class="go" id="go" href="/nihon-map/">回到历史地图 <span aria-hidden="true">→</span></a>
+  </p>
+  <p class="alt" id="alt">也可以直接去 <a href="/nihon-map/topics/">专题图志</a> 或 <a href="/nihon-map/story.html">创作手记</a>。</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var L = { zh:'zh-CN', tw:'zh-TW', ja:'ja', en:'en' };
+  var MSG = {
+    'zh-CN': ['旧链接或手打地址可能少了一段。正在把你带回时间轴，地址里带的年份与语种会一并保留。', '回到历史地图', '也可以直接去', '专题图志', '或', '创作手记'],
+    'zh-TW': ['舊連結或手打地址可能少了一段。正在帶你回到時間軸，網址裡帶的年份與語種會一併保留。', '回到歷史地圖', '也可以直接去', '專題圖志', '或', '創作手記'],
+    'ja':    ['古いリンクか打ち間違いかもしれません。年表へお連れします。URL の年と表示言語はそのまま引き継ぎます。', '歴史地図へ戻る', 'こちらからも入れます：', '特集図志', '／', '制作ノート'],
+    'en':    ['This address is missing a piece — an old link, or a typo. Taking you back to the timeline; the year and language in the address are kept.', 'Back to the map', 'Or go straight to', 'Topic pages', 'or', 'the making-of note']
+  };
+  function pickLang() {
+    var q = '';
+    try { q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase(); } catch (e) {}
+    if (q === 'ja' || q === 'jp') return 'ja';
+    if (q === 'en') return 'en';
+    if (q === 'zh-tw' || q === 'zh-hant' || q === 'tw') return 'zh-TW';
+    if (q === 'zh' || q === 'zh-cn' || q === 'zh-hans') return 'zh-CN';
+    var nav = (navigator.language || '').toLowerCase();
+    if (nav.indexOf('ja') === 0) return 'ja';
+    if (nav.indexOf('en') === 0) return 'en';
+    if (nav.indexOf('zh') === 0) return nav.indexOf('tw') > 0 || nav.indexOf('hant') > 0 ? 'zh-TW' : 'zh-CN';
+    return 'zh-CN';
+  }
+  var lang = pickLang();
+  document.documentElement.lang = lang;
+  document.title = lang === 'ja' ? 'この先に地図はありません · 大八洲図譜'
+                 : lang === 'en' ? 'Nothing here · Provinces of Japan'
+                 : lang === 'zh-TW' ? '這條網址上沒有地圖 · 大八洲圖譜'
+                 : '这条地址上没有地图 · 大八洲図譜';
+
+  // 只保留 year / lang 两个参数带回主站，其它参数（跟踪串等）丢掉
+  var keep = [];
+  try {
+    var sp = new URLSearchParams(location.search);
+    var y = sp.get('year');
+    if (y && /^\d{1,4}$/.test(y)) keep.push('year=' + y);
+    if (sp.get('lang')) keep.push('lang=' + encodeURIComponent(sp.get('lang')));
+  } catch (e) {}
+
+  // GitHub Pages 出 404 时浏览器地址栏仍是那个坏地址，相对路径会解析到坏路径上，
+  // 所以站点根不能靠 ../ 推，只能按部署前缀判断（项目页 /nihon-map/ 或根域 /）。
+  var base = /^\/nihon-map(\/|$)/.test(location.pathname) ? '/nihon-map/' : '/';
+  var target = base + (keep.length ? '?' + keep.join('&') : '');
+  var topics = base + 'topics/';
+  var story = base + 'story.html';
+
+  var H1 = { 'zh-CN':'这条地址上没有地图', 'zh-TW':'這條網址上沒有地圖', 'ja':'この先に地図はありません', 'en':'Nothing at this address' };
+  var m = MSG[lang] || MSG['zh-CN'];
+  document.getElementById('h1').firstChild.nodeValue = H1[lang] || H1['zh-CN'];
+  var el = function (id) { return document.getElementById(id); };
+  el('bad-path').textContent = decodeURIComponent(location.pathname + location.search);
+  el('msg').textContent = m[0];
+  el('go').firstChild.nodeValue = m[1] + ' ';
+  el('alt').innerHTML = '';
+  el('alt').appendChild(document.createTextNode(m[2] + ' '));
+  var a1 = document.createElement('a'); a1.href = topics; a1.textContent = m[3];
+  el('alt').appendChild(a1);
+  el('alt').appendChild(document.createTextNode(' ' + m[4] + ' '));
+  var a2 = document.createElement('a'); a2.href = story; a2.textContent = m[5];
+  el('alt').appendChild(a2);
+  el('go').setAttribute('href', target);
+
+  // 0.9 秒后自动带回；键盘/读屏用户随时可先点上面的按钮走
+  setTimeout(function () { location.replace(target); }, 900);
+})();
+</script>
+</body>
+</html>
