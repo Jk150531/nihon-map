@@ -87,17 +87,23 @@
 
   var QUICK = ['topics/index.html', 'topics/onin-1467.html', 'topics/sekigahara-1600.html', 'topics/genko-1274.html', 'topics/haihan-chiken-1871.html'];
 
+  function withLang(href, L) {
+    if (!L || L === 'zh') return href;
+    return href + (href.indexOf('?') >= 0 ? '&' : '?') + 'lang=' + encodeURIComponent(L === 'hant' ? 'zh-tw' : L);
+  }
+
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
   function buildSeo(L) {
     var c = COPY[L], i = L === 'en' ? 0 : 1;
-    var h = '<section><h3>' + esc(c.h3) + '</h3><p>' + c.intro + '</p>';
+    var intro = c.intro.replace('href="topics/index.html"', 'href="' + withLang('topics/index.html', L) + '"');
+    var h = '<section><h3>' + esc(c.h3) + '</h3><p>' + intro + '</p>';
     for (var g = 0; g < GROUPS.length; g++) {
       var grp = GROUPS[g];
       h += '<h4>' + esc(grp[i]) + '</h4><ul>';
       for (var k = 0; k < grp[2].length; k++) {
         var href = grp[2][k], row = T[href];
-        h += '<li><a href="' + href + '"><strong>' + esc(row[L]) + '</strong></a></li>';
+        h += '<li><a href="' + withLang(href, L) + '"><strong>' + esc(row[L]) + '</strong></a></li>';
       }
       h += '</ul>';
     }
@@ -110,7 +116,7 @@
     for (var k = 0; k < QUICK.length; k++) {
       var href = QUICK[k];
       var name = k === 0 ? c.quick[0] : T[href][L];
-      h += '<li><a href="' + href + '">' + esc(name) + '</a></li>';
+      h += '<li><a href="' + withLang(href, L) + '">' + esc(name) + '</a></li>';
     }
     return h + '</ul>';
   }
