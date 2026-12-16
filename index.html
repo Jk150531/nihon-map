@@ -360,10 +360,11 @@
        而且它念起来是按钮、回车却按不动。这里摘掉 li 的 role、保留 tabindex 与焦点环，
        另补 Enter / Space 触发该行点击；主包重建列表时重扫。 -->
   <script defer src="js/nihon_bio_a11y.js?v=ba1"></script>
-  <!-- v253：v250 的属性补扫有个时间窗——主包每秒重建 #bio-list，新写入的 title 是简体，
-       补扫最快要下一拍（≤400ms）才转，实测 10 次采样 3 次读到简体。这里在 MutationObserver
-       回调里就地转（微任务内、早于绘制），只盯 #bio-list / #map-key / #ni-legend-count /
-       #scrubber-Bubble 的 title 与 aria-label；值已正确就不写，不会互相回写。 -->
+  <!-- v253：v250 的属性补扫有时间窗——主包重建 #bio-list 时是新节点、旧观察目标作废，
+       新写入的 title 是简体，要等下一拍补扫才转。线上按 40ms 采样，zh-tw 每 140 次有 35 次
+       读到简体/半繁半简。这里 MutationObserver 就地转（微任务内、早于绘制）+ 每 5 帧查节点
+       代换、代换后 1.2 秒内每帧补扫；只碰 #bio-list / #map-key / #ni-legend-count /
+       #scrubber-Bubble 的 title 与 aria-label，值已正确就不写。zh 语种整个空转。 -->
   <script defer src="js/nihon_attr_sync.js?v=as2"></script>
   <!-- v206：参考站功能条有三条入口（随玄奘西行 / 寻一处故地 / 古地名小试），本站只有前两条性质
        对应的「随芭蕉行脚」「试读年号」。这里补第三条「古地名小试」：给一个当时的地名，让读者
