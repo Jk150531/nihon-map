@@ -393,6 +393,7 @@
       if (!dot.className.match(/sg-sep/)) dot.className += ' sg-sep';
       if (!dot.className.match(/ni-sg-sep/)) dot.className += ' ni-sg-sep';
       dot.textContent = '·';
+      dot.setAttribute('aria-hidden', 'true');   /* 装饰分隔符：不进无障碍树，免得 axe region */
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = /start-guide/.test(h.id) ? 'sg-item ni-sg-item' : 'ni-sg-item';
