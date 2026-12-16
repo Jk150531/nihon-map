@@ -348,6 +348,9 @@
        ht3 补第二处缺口：人物小传/史事/地图势力名是 applyLocale 之后才写进 DOM 的，
        只转一次会留下半简半繁，改成热区补扫 + MutationObserver 跟随重建。 -->
   <script defer src="js/nihon_hant.js?v=ht4"></script>
+  <!-- v262：en / ja 界面里还剩一批中文标签（搜索框、图例计数、面板关闭、控制条、专题索引、俳句接龙、二维码）。
+       只改 aria-label / title / placeholder 三个属性，可见文字与数据不动；am1 自带精确串表 + 「N 项」正则。 -->
+  <script defer src="js/nihon_aria_more.js?v=am6"></script>
   <!-- v250：悬停提示（title）/无障碍名（aria-label）没跟着语种走。
        正文、略传、图例都转了，鼠标停上去弹出的仍是简体：
        「朝仓义景｜信长攻越前…」「9 项」「扫码关注」「中国 · 打开中国历史地图」。
