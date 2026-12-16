@@ -1,17 +1,22 @@
 {
+  "id": "./",
   "name": "大八洲図譜 · 倭から明治の歴史地図",
   "short_name": "大八洲図譜",
   "description": "倭250年から明治1912年まで。10期31図、五畿七道八十五令制国、明治四十七都道府県、地形陰影と国府・水系。",
   "lang": "ja",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
   "background_color": "#f3eee4",
   "theme_color": "#f3eee4",
+  "prefer_related_applications": false,
   "icons": [
     { "src": "assets/icons/app_icon_3d_192.png?v=ico2", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "assets/icons/app_icon_3d_512.png?v=ico2", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icons/app_icon_3d_maskable_512.png?v=ico2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "assets/icons/app_icon_3d_maskable_192.png?v=ico3", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icons/app_icon_3d_maskable_512.png?v=ico3", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
