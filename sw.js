@@ -182,7 +182,7 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_attr_sync.js?v=as2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_placequiz.js?v=pq6"></' + 'script>'
             + '<' + 'script defer src="js/nihon_dialog_a11y.js?v=da2"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_search_keys.js?v=sk2"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_search_keys.js?v=sk3"></' + 'script>'
             + '<' + 'script defer src="js/nihon_polity_card.js?v=pc1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_polity_events.js?v=pe8"></' + 'script>'
             + '<' + 'script defer src="js/nihon_event_theater.js?v=et12"></' + 'script>'
