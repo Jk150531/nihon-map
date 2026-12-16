@@ -364,7 +364,7 @@
        补扫最快要下一拍（≤400ms）才转，实测 10 次采样 3 次读到简体。这里在 MutationObserver
        回调里就地转（微任务内、早于绘制），只盯 #bio-list / #map-key / #ni-legend-count /
        #scrubber-Bubble 的 title 与 aria-label；值已正确就不写，不会互相回写。 -->
-  <script defer src="js/nihon_attr_sync.js?v=as1"></script>
+  <script defer src="js/nihon_attr_sync.js?v=as2"></script>
   <!-- v206：参考站功能条有三条入口（随玄奘西行 / 寻一处故地 / 古地名小试），本站只有前两条性质
        对应的「随芭蕉行脚」「试读年号」。这里补第三条「古地名小试」：给一个当时的地名，让读者
        直接在舆图上点位置，按球面偏差计分。题库直接取当前帧已渲染的城郭标记（带 data-ancient /
