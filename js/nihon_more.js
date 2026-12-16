@@ -462,7 +462,7 @@ if (/[?&]diag=1/.test(location.search) && !document.getElementById('nihon-diag-l
   if (document.getElementById('nihon-poem-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-poem-loader';
-  s.src = 'js/nihon_poem_pill.js?v=pp2';
+  s.src = 'js/nihon_poem_pill.js?v=pp3';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
