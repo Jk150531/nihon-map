@@ -356,6 +356,10 @@
        Tab 才回到界面（axe: aria-hidden-focus，serious）。这里只给「aria-hidden 且确实被
        视觉隐藏」的容器内可聚焦元素补 tabindex="-1" 并加 inert，鼠标、爬虫、语义都不变。 -->
   <script defer src="js/nihon_a11y_hidden.js?v=ah1"></script>
+  <!-- v252：人物略传行被渲染成 <li role="button">（ARIA 不合法，axe 22 处），
+       而且它念起来是按钮、回车却按不动。这里摘掉 li 的 role、保留 tabindex 与焦点环，
+       另补 Enter / Space 触发该行点击；主包重建列表时重扫。 -->
+  <script defer src="js/nihon_bio_a11y.js?v=ba1"></script>
   <!-- v206：参考站功能条有三条入口（随玄奘西行 / 寻一处故地 / 古地名小试），本站只有前两条性质
        对应的「随芭蕉行脚」「试读年号」。这里补第三条「古地名小试」：给一个当时的地名，让读者
        直接在舆图上点位置，按球面偏差计分。题库直接取当前帧已渲染的城郭标记（带 data-ancient /
