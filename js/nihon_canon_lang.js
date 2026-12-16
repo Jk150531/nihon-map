@@ -1,9 +1,12 @@
-/* nihon_canon_lang.js?v=cl1
+/* nihon_canon_lang.js?v=cl2
  * 让 canonical / og:url / og:locale 跟着当前语种走。
  * 参考站 jiangshan-map-epp.pages.dev 在 ?lang=en 时 canonical 与 og:url 都写成 ?lang=en，
- * 本站此前四语一律写死 https://jk150531.github.io/nihon-map/ ，导致 ja / en / zh-TW
- * 都被声明成简中主页的副本，index.html 里那五条 hreflang 等于白声明。
- * 只动四类字段，且只在值不一致时落笔，避免与主包 head 回写打成循环。
+ * 本站此前四语一律写死 https://jk150531.github.io/nihon-map/ ，ja / en / zh-TW 都被声明成
+ * 简中主页的副本，index.html 里那五条 hreflang 等于白声明。
+ *
+ * cl1 的坑：只靠 MutationObserver + 定时复核，主包每隔几秒把 canonical 写回根地址，
+ * 复核一停就永久停在错值（线上 12 秒采样 60 次里有 5 次是根地址）。cl2 改成在元素上
+ * 截写：setAttribute / href / content 的写入只要不是我们要的值就静默丢弃，不再落盘。
  */
 (function () {
   'use strict';
@@ -34,33 +37,70 @@
     return k === 'zh' ? BASE : BASE + '?lang=' + (k === 'zh-tw' ? 'zh-tw' : k);
   }
 
-  function setAttr(el, name, val) {
-    if (!el) return false;
-    if (el.getAttribute(name) === val) return false;
-    el.setAttribute(name, val);
-    return true;
+  /* 在元素实例上截写：让 setAttribute / IDL 属性 两条路都走同一个过滤器 */
+  function guardAttr(el, attr, ok, fallback) {
+    if (!el || el.__nihonGuard) return;
+    el.__nihonGuard = true;
+    var origSet = el.setAttribute;
+    el.setAttribute = function (n, v) {
+      if (String(n).toLowerCase() === attr) {
+        if (typeof ok === 'function' ? !ok(v) : v !== ok) return undefined;
+      }
+      return origSet.apply(el, arguments);
+    };
+    var desc = Object.getOwnPropertyDescriptor(el.constructor.prototype, attr);
+    if (desc && desc.set && desc.get) {
+      Object.defineProperty(el, attr, {
+        configurable: true,
+        enumerable: true,
+        get: function () { return desc.get.call(el); },
+        set: function (v) {
+          if (typeof ok === 'function' ? !ok(v) : v !== ok) return;
+          desc.set.call(el, v);
+        }
+      });
+    } else if (fallback) {
+      // 极少数没有 IDL 属性的情况（如自定义 attr），退化为属性直写
+      el.removeAttribute(attr);
+    }
   }
 
-  function head(sel) { return document.head.querySelector(sel); }
+  function isUrl(v) { return v === urlFor(key()); }
+  function isLocale(v) { return v === LOCALES[key()]; }
+
+  function pick(sel, id) {
+    return (id && document.getElementById(id)) || document.head.querySelector(sel);
+  }
 
   function apply() {
-    var k = key();
-    var url = urlFor(k);
-    var loc = LOCALES[k];
-    var touched = 0;
+    var k = key(), url = urlFor(k), loc = LOCALES[k], touched = 0;
 
-    touched += setAttr(document.getElementById('lnk-canonical') || head('link[rel="canonical"]'), 'href', url) ? 1 : 0;
-    touched += setAttr(document.getElementById('og-url') || head('meta[property="og:url"]'), 'content', url) ? 1 : 0;
-    touched += setAttr(head('meta[property="og:locale"]'), 'content', loc) ? 1 : 0;
+    function write(el, attr, val) {
+      if (!el) return;
+      if (el.getAttribute(attr) !== val) { el.setAttribute(attr, val); touched++; }
+    }
 
-    // og:locale:alternate —— 去掉自身，补齐其余三种
+    var can = pick('link[rel="canonical"]', 'lnk-canonical');
+    var ogu = pick('meta[property="og:url"]', 'og-url');
+    var ogl = pick('meta[property="og:locale"]');
+
+    guardAttr(can, 'href', isUrl);
+    guardAttr(ogu, 'content', isUrl);
+    guardAttr(ogl, 'content', isLocale);
+
+    write(can, 'href', url);
+    write(ogu, 'content', url);
+    write(ogl, 'content', loc);
+
+    // og:locale:alternate —— 自身去掉，其余三种补齐（各自截写，防主包塞回 zh_CN 之外的旧值）
     var alts = [].slice.call(document.head.querySelectorAll('meta[property="og:locale:alternate"]'));
     var want = ALTS.filter(function (x) { return x !== loc; });
     var have = alts.map(function (m) { return m.getAttribute('content'); });
     if (have.join(',') !== want.join(',')) {
       for (var i = 0; i < want.length; i++) {
         if (alts[i]) {
-          touched += setAttr(alts[i], 'content', want[i]) ? 1 : 0;
+          guardAttr(alts[i], 'content', function (v) { return want.indexOf(v) >= 0; });
+          write(alts[i], 'content', want[i]);
         } else {
           var m = document.createElement('meta');
           m.setAttribute('property', 'og:locale:alternate');
@@ -82,7 +122,6 @@
 
   function boot() {
     apply();
-    // 主包会在 1.5–4 秒内重建部分 head 节点，这里只做节流复核，不主动制造写入
     var t = 0;
     try {
       new MutationObserver(function () {
@@ -90,10 +129,8 @@
         t = setTimeout(apply, 120);
       }).observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ['href', 'content'] });
     } catch (e) {}
-    var n = 0, iv = setInterval(function () {
-      apply();
-      if (++n >= 12) clearInterval(iv);
-    }, 1500);
+    // 语言切换（简/繁、EN）可能不刷新页面，低频复核一次即可，主要防线是上面的截写
+    setInterval(apply, 4000);
   }
 
   if (document.head) boot();
