@@ -59,7 +59,7 @@ const PRECACHE = [
   'js/nihon_ja_simp_fix.js?v=jsf1',
   'js/nihon_attr_l10n.js?v=al1',
   'js/nihon_a11y_hidden.js?v=ah1',
-  'js/nihon_bio_a11y.js?v=ba1',
+  'js/nihon_bio_a11y.js?v=ba2',
   'js/nihon_attr_sync.js?v=as2',
   'js/nihon_pass_ja.js?v=pj2',
   'js/nihon_search_ja.js?v=sj2',
@@ -80,7 +80,7 @@ const PRECACHE = [
   'js/nihon_clause_pairs.js?v=cp4',
   'js/nihon_en_source.js?v=src2',
   'js/nihon_gene_en.js?v=ge1',
-  'js/nihon_placequiz.js?v=pq4',
+  'js/nihon_placequiz.js?v=pq5',
   'js/nihon_polity_card.js?v=pc1',
   'js/nihon_polity_events.js?v=pe8',
   'js/nihon_passes.js?v=ps1',
@@ -171,16 +171,16 @@ self.addEventListener('fetch', function (e) {
           const tag = '<' + 'script>' + ERA_FIX + INLINE_FIX + AZUCHI_FIX + '</' + 'script>'
             + '<' + 'script defer src="js/nihon_lang_default.js?v=ld9"></' + 'script>'
             + '<' + 'script defer src="js/nihon_lang_align.js?v=la2"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_focus.js?v=f5"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_focus.js?v=f6"></' + 'script>'
             + '<' + 'script defer src="js/nihon_search_boost.js?v=sb2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_milestone_note.js?v=nt5"></' + 'script>'
             + '<' + 'script defer src="js/nihon_note_click.js?v=nck1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_hant.js?v=ht3"></' + 'script>'
             + '<' + 'script defer src="js/nihon_attr_l10n.js?v=al1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_a11y_hidden.js?v=ah1"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_bio_a11y.js?v=ba1"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_bio_a11y.js?v=ba2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_attr_sync.js?v=as2"></' + 'script>'
-            + '<' + 'script defer src="js/nihon_placequiz.js?v=pq4"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_placequiz.js?v=pq5"></' + 'script>'
             + '<' + 'script defer src="js/nihon_polity_card.js?v=pc1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_polity_events.js?v=pe8"></' + 'script>'
             + '<' + 'script defer src="js/nihon_event_theater.js?v=et12"></' + 'script>'
