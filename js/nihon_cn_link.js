@@ -26,9 +26,11 @@
   }
 
   function label() {
-    var lg = (document.documentElement.lang || document.documentElement.getAttribute('data-locale') || '').toLowerCase();
-    if (lg.indexOf('ja') === 0) return '中国 · 中国歴史地図を開く';
-    if (lg.indexOf('en') === 0) return 'China · Open the China historical map';
+    var de = document.documentElement;
+    var raw = ((de.getAttribute('lang') || '') + ' ' + (de.getAttribute('data-locale') || '')).toLowerCase();
+    if (raw.indexOf('ja') >= 0) return '中国 · 中国歴史地図を開く';
+    if (raw.indexOf('en') >= 0) return 'China · Open the China historical map';
+    if (raw.indexOf('zh-tw') >= 0 || raw.indexOf('hant') >= 0) return '中國 · 打開中國歷史地圖';
     return '中国 · 打开中国历史地图';
   }
 
@@ -38,13 +40,44 @@
     s.id = 'ni-cn-link-css';
     s.textContent =
       '.ni-cn-open{cursor:pointer;transition:fill .18s ease,filter .18s ease}' +
-      '.ni-cn-open.is-hot{fill:' + HOVER_FILL + '!important;filter:drop-shadow(0 3px 6px rgba(92,58,26,.34))}';
+      '.ni-cn-open.is-hot{fill:' + HOVER_FILL + '!important;filter:drop-shadow(0 3px 6px rgba(92,58,26,.34))}' +
+      /* 键盘专用入口：平时藏在地图左上角之外，Tab 到时滑进来，回车进中国地图 */
+      '.ni-cn-skip{position:absolute;left:14px;bottom:96px;z-index:6;padding:7px 13px;border-radius:5px;' +
+        'background:#f7f3e9;color:#5c3a20;border:1px solid #c8b697;text-decoration:none;' +
+        'font:500 13px/1.2 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;' +
+        'box-shadow:0 6px 18px rgba(60,40,20,.18);white-space:nowrap;' +
+        'transform:translateY(140%);opacity:0;pointer-events:none;transition:transform .16s ease,opacity .16s ease}' +
+      '.ni-cn-skip:focus,.ni-cn-skip:focus-visible{transform:translateY(0);opacity:1;pointer-events:auto;' +
+        'outline:3px solid #b5452f;outline-offset:2px}';
     (document.head || document.documentElement).appendChild(s);
+  }
+
+  function url() { return CN + '?year=' + Math.round(year()) + '&src=nihon'; }
+
+  /* SVG 里那块陆块只剩鼠标交互；键盘与读屏改走这个真链接。
+     原来 .ni-cn-open 上挂 role=link + tabindex=0，等于把可聚焦元素塞进 role="img" 的
+     图形里——axe 报 nested-interactive，读屏只念「日本历史地图 图像」，链接名根本听不到。 */
+  var skip = null;
+  function ensureSkip() {
+    var wrap = document.getElementById('svg-stage-wrap');
+    if (!wrap) return;
+    if (!skip || !skip.parentNode) {
+      skip = document.createElement('a');
+      skip.id = 'ni-cn-skip';
+      skip.className = 'ni-cn-skip';
+      skip.setAttribute('target', '_blank');
+      skip.setAttribute('rel', 'noopener');
+      wrap.insertBefore(skip, wrap.firstChild);
+    }
+    var u = url(), lb = label();
+    if (skip.getAttribute('href') !== u) skip.setAttribute('href', u);
+    if (skip.textContent !== lb) skip.textContent = lb;
   }
 
   /* 主包把国名写在 dataset.countryTitle，换年代时整块重建，所以每轮都重扫 */
   function mark() {
     css();
+    ensureSkip();
     var arr = document.querySelectorAll('.neighbor-shape');
     var lb = label();
     for (var i = 0; i < arr.length; i++) {
@@ -53,11 +86,10 @@
       var isCN = t.indexOf('中国') >= 0;
       if (isCN) {
         if (!s.classList.contains('ni-cn-open')) s.classList.add('ni-cn-open');
-        if (!s.dataset.niCnAria) {
-          s.dataset.niCnAria = '1';
-          s.setAttribute('role', 'link');
-          s.setAttribute('tabindex', '0');
-        }
+        /* 图形里的这块不再参与焦点序列：键盘入口是上面的 .ni-cn-skip 真链接 */
+        if (s.hasAttribute('role')) s.removeAttribute('role');
+        if (s.getAttribute('tabindex') !== '-1') s.setAttribute('tabindex', '-1');
+        if (s.getAttribute('aria-hidden') !== 'true') s.setAttribute('aria-hidden', 'true');
         if (s.getAttribute('aria-label') !== lb) s.setAttribute('aria-label', lb);
       } else if (s.classList.contains('ni-cn-open')) {
         s.classList.remove('ni-cn-open');
@@ -88,13 +120,13 @@
   }
 
   function openCN() {
-    var url = CN + '?year=' + Math.round(year()) + '&src=nihon';
+    var u = url();
     var now = Date.now();
-    if (url === lastUrl && now - lastOpen < 700) return;   /* 双击只开一个 */
-    lastOpen = now; lastUrl = url;
+    if (u === lastUrl && now - lastOpen < 700) return;   /* 双击只开一个 */
+    lastOpen = now; lastUrl = u;
     /* 不靠 window.open：有些壳会把它换掉。临时 <a> 点一下最稳。 */
     var a = document.createElement('a');
-    a.href = url;
+    a.href = u;
     a.target = '_blank';
     a.rel = 'noopener';
     a.style.display = 'none';
