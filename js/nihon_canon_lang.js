@@ -1,4 +1,4 @@
-/* nihon_canon_lang.js?v=cl3
+/* nihon_canon_lang.js?v=cl4
  * 让 canonical / og:url 自指当前地址、og:locale 跟着当前语种走。
  * 参考站 jiangshan-map-epp.pages.dev 在 ?lang=en 时 canonical 与 og:url 都写成 ?lang=en，
  * 本站此前四语一律写死 https://jk150531.github.io/nihon-map/ ，ja / en / zh-TW 都被声明成
@@ -57,13 +57,24 @@
     return (n >= 250 && n <= 1912) ? String(n) : '';
   }
 
-  /* canonical / og:url 的自指形式：只留 lang（非默认）与 year（合法） */
+  /* canonical / og:url 的自指形式：只留 lang（非默认）与 year（合法），
+     并且沿用地址里出现的先后次序 —— 主包自己会往地址里补参数，
+     顺序一改 canonical 就与地址不是同一串字符，没必要制造这种差异 */
   function selfUrl() {
-    var out = [];
-    var l = urlLang();
-    if (l) out.push('lang=' + l);
-    var y = yearParam();
-    if (y) out.push('year=' + y);
+    var p = raw();
+    if (!p) return BASE;
+    var out = [], seen = {};
+    p.forEach(function (v, k) {
+      if (k === 'lang' && !seen.lang) {
+        seen.lang = 1;
+        var l = urlLang();
+        if (l) out.push('lang=' + l);
+      } else if (k === 'year' && !seen.year) {
+        seen.year = 1;
+        var y = yearParam();
+        if (y) out.push('year=' + y);
+      }
+    });
     return out.length ? BASE + '?' + out.join('&') : BASE;
   }
 
