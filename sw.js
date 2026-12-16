@@ -1,4 +1,4 @@
-const VER = 'v180';
+const VER = 'v181';
 /* 页面内联的版本哨兵会拿 data-build 与 version.json 的 build 比对，不一致就整页重载一次。
    静态页里那个值是手工写的（nihon35），SW 装好之前的那一次导航拿到的就是它，
    于是每个新访客都要白跑一次 70KB 的整页加载（线上实测 document 级两跳）。
@@ -16,7 +16,9 @@ const VER = 'v180';
    cache-first，按完整 URL 命中），不换桶老访问者会一直拿到缺 id / dir / display_override 的旧
    manifest，装到桌面还是那张被遮罩切边的图标。maskable 192/512 换成满铺新图，URL 带 ?v=ico3
    一并换桶；PRECACHE 里的 './' 会在新桶 install 时以 reload 重取，新一轮 HTML 随之落地。 */
-/* v180：VER 升一档只为 css/style.css 换桶 —— n29j 把窄屏（≤1080）被关掉的比例尺
+/* v181：色带十格补 role=img（js/nihon_band_role.js?v=br1，新增预缓存）——aria-label 挂在
+   裸 div 上是禁止命名，挂在 img 上才合法；样式没动，VER 换桶只为让老访客拿到新脚本。
+   v180：VER 升一档只为 css/style.css 换桶 —— n29j 把窄屏（≤1080）被关掉的比例尺
    恢复回来（进 canvas-br-dock，竖排时 order:-1 排到 Reset 上面）。PRECACHE 里那条
    带版本的 CSS 键变了，老访问者要换桶才会拿到新样式，否则手机端依旧没有比例尺。 */
 const PAGE_BUILD = 'nihon35';
@@ -78,6 +80,7 @@ const PRECACHE = [
   'js/nihon_chronicle_head.js?v=ch2',
   'js/nihon_band_fit.js?v=nb1',
   'js/nihon_band_names.js?v=bn1',
+  'js/nihon_band_role.js?v=br1',
   'js/nihon_scrub_eras.js?v=se1',
   'js/nihon_head_sync.js?v=hs1',
   'js/nihon_desc_ja.js?v=dj1',
