@@ -176,6 +176,7 @@
     ['stroll', 'era'].forEach(function (act) {
       var sep = document.createElement('span');
       sep.className = 'sg-sep ni-sg-sep';
+      sep.setAttribute('aria-hidden', 'true');   /* 纯装饰分隔符，避免 axe region */
       sep.textContent = '·';
       frag.appendChild(sep);
       var b = document.createElement('button');
@@ -212,7 +213,7 @@
     var d = document.createElement('div');
     d.id = 'ni-tour-mini';
     d.innerHTML = '<button type="button" class="ni-sg-item" data-ni-act="stroll">' + L(LAB.stroll[0], LAB.stroll[1], LAB.stroll[2]) + '</button>'
-      + '<i>·</i>'
+      + '<i aria-hidden="true">·</i>'
       + '<button type="button" class="ni-sg-item" data-ni-act="era">' + L(LAB.era[0], LAB.era[1], LAB.era[2]) + '</button>';
     document.body.appendChild(d);
   }
