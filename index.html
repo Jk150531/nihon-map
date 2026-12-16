@@ -351,6 +351,11 @@
        这里补属性层：zh-tw 用 toHant，ja 用主包 140 条和化表 + jsf 补充表，
        离开时 toHans + 反向表回滚；跟随主包重建、4 秒兜底。4 KB，无网络请求。 -->
   <script defer src="js/nihon_attr_l10n.js?v=al1"></script>
+  <!-- v251：三块 sr-only 静态索引（#seo-atlas-directory 198 条、#seo-topics-directory 27 条、
+       #ni-topics-index 5 条）标了 aria-hidden 却仍在 Tab 序列里，键盘用户要空按 230 次
+       Tab 才回到界面（axe: aria-hidden-focus，serious）。这里只给「aria-hidden 且确实被
+       视觉隐藏」的容器内可聚焦元素补 tabindex="-1" 并加 inert，鼠标、爬虫、语义都不变。 -->
+  <script defer src="js/nihon_a11y_hidden.js?v=ah1"></script>
   <!-- v206：参考站功能条有三条入口（随玄奘西行 / 寻一处故地 / 古地名小试），本站只有前两条性质
        对应的「随芭蕉行脚」「试读年号」。这里补第三条「古地名小试」：给一个当时的地名，让读者
        直接在舆图上点位置，按球面偏差计分。题库直接取当前帧已渲染的城郭标记（带 data-ancient /
