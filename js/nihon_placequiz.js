@@ -182,8 +182,8 @@
       + 'background:#faf6ec;border:1px solid rgba(140,29,24,.22);border-radius:10px;'
       + 'box-shadow:0 14px 34px rgba(60,44,28,.22);padding:13px 15px 12px;'
       + 'font:13px/1.55 "Songti SC",serif;color:#2b2622}'
-      + '#ni-pq-card h4{margin:0 22px 3px 0;font-size:13px;letter-spacing:.06em;color:#8c1d18}'
-      + '#ni-pq-card .pq-meta{display:flex;justify-content:space-between;font-size:11.5px;color:#8a7c69;'
+      + '#ni-pq-card .pq-title{margin:0 22px 3px 0;font-size:13px;font-weight:600;letter-spacing:.06em;color:#8c1d18}'
+      + '#ni-pq-card .pq-meta{display:flex;justify-content:space-between;font-size:11.5px;color:#6b5c49;'
       + 'padding-bottom:7px;border-bottom:1px solid rgba(140,29,24,.12);margin-bottom:8px}'
       + '#ni-pq-card .pq-ask{font-size:13.5px;line-height:1.6;margin:4px 0 6px}'
       + '#ni-pq-card .pq-ask b{color:#8c1d18;font-weight:600}'
@@ -194,7 +194,7 @@
       + '#ni-pq-card button{font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;cursor:pointer;'
       + 'border:1px solid rgba(140,29,24,.28);background:rgba(255,255,255,.6);color:#8c1d18}'
       + '#ni-pq-card button:hover{background:rgba(140,29,24,.08)}'
-      + '#ni-pq-card .pq-close{position:absolute;right:7px;top:5px;border:0;background:none;font-size:16px;line-height:1;color:#a3937c;padding:4px 6px}'
+      + '#ni-pq-card .pq-close{position:absolute;right:7px;top:5px;border:0;background:none;font-size:16px;line-height:1;color:#7a6d5c;padding:4px 6px}'
       + '#ni-pq-card .pq-row{margin-top:2px}'
       + 'body.ni-pq-on #atlas-svg{cursor:crosshair}'
       + '@media (max-width:820px){#ni-pq-card{left:10px;right:10px;width:auto;top:auto;bottom:96px}}';
@@ -205,11 +205,16 @@
     css();
     card = document.createElement('aside');
     card.id = 'ni-pq-card';
-    card.setAttribute('role', 'dialog');
-    card.innerHTML = '<button type="button" class="pq-close" aria-label="close">×</button>'
-      + '<h4 class="pq-title"></h4>'
+    /* aside 上放 role="dialog" 是 ARIA 里不允许的组合（axe: aria-allowed-role），
+       而且 dialog 必须有无障碍名（axe: aria-dialog-name）。这张卡本来就不是模态对话：
+       不锁焦点、不遮罩、和地图同时可点。所以保留 aside 自带的 complementary，
+       只把标题用 aria-labelledby 挂上去；标题层级也用 h2——原先写 h4，从 h1 直接跳到 h4，
+       手机端卡片一弹就给 axe 记一条 heading-order。视觉由 .pq-title 控制，改标签不影响排版。 */
+    card.setAttribute('aria-labelledby', 'ni-pq-title');
+    card.innerHTML = '<button type="button" class="pq-close" aria-label="Close">×</button>'
+      + '<h2 class="pq-title" id="ni-pq-title"></h2>'
       + '<div class="pq-meta"><span class="pq-n"></span><span class="pq-s"></span></div>'
-      + '<div class="pq-ask"></div><div class="pq-hint"></div><div class="pq-fb"></div>'
+      + '<div class="pq-ask"></div><div class="pq-hint"></div><div class="pq-fb" aria-live="polite"></div>'
       + '<div class="pq-row"><button type="button" class="pq-skip"></button>'
       + '<button type="button" class="pq-again" style="display:none"></button></div>';
     document.body.appendChild(card);
@@ -226,6 +231,8 @@
     var c = cardEl(), L10 = L();
     c.style.display = '';
     c.querySelector('.pq-title').textContent = L10.title;
+    var xb = c.querySelector('.pq-close');
+    if (xb) { xb.setAttribute('aria-label', L10.close); xb.setAttribute('title', L10.close); }
     if (!state) return;
     c.querySelector('.pq-n').textContent = fmt(L10.q, { n: Math.min(state.idx + 1, state.total), t: state.total });
     c.querySelector('.pq-s').textContent = fmt(L10.score, { s: state.score });
