@@ -359,7 +359,7 @@
   <!-- v252：人物略传行被渲染成 <li role="button">（ARIA 不合法，axe 22 处），
        而且它念起来是按钮、回车却按不动。这里摘掉 li 的 role、保留 tabindex 与焦点环，
        另补 Enter / Space 触发该行点击；主包重建列表时重扫。 -->
-  <script defer src="js/nihon_bio_a11y.js?v=ba1"></script>
+  <script defer src="js/nihon_bio_a11y.js?v=ba2"></script>
   <!-- v253：v250 的属性补扫有时间窗——主包重建 #bio-list 时是新节点、旧观察目标作废，
        新写入的 title 是简体，要等下一拍补扫才转。线上按 40ms 采样，zh-tw 每 140 次有 35 次
        读到简体/半繁半简。这里 MutationObserver 就地转（微任务内、早于绘制）+ 每 5 帧查节点
@@ -370,7 +370,7 @@
        对应的「随芭蕉行脚」「试读年号」。这里补第三条「古地名小试」：给一个当时的地名，让读者
        直接在舆图上点位置，按球面偏差计分。题库直接取当前帧已渲染的城郭标记（带 data-ancient /
        lng / lat / remark），不新增数据；模块 16 KB、无网络请求，卡片在点击入口时才建。 -->
-  <script defer src="js/nihon_placequiz.js?v=pq4"></script>
+  <script defer src="js/nihon_placequiz.js?v=pq5"></script>
   <!-- v207：图例里每颗政权条目都写着「点击查看该政权档案」，但真用鼠标点（先悬停、再点击）时，
        右栏一直停在时代总览——openPolity 设好 activePolity 之后又被悬停重绘盖回时代面板；
        点「← 返回…全景」也回不到时代名。这里补一层守护：点完按 activePolity 重画一次、
