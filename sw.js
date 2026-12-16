@@ -57,6 +57,7 @@ const PRECACHE = [
   'js/nihon_hant_jp.js?v=hj2',
   'js/nihon_layer_lang.js?v=ll1',
   'js/nihon_ja_simp_fix.js?v=jsf1',
+  'js/nihon_attr_l10n.js?v=al1',
   'js/nihon_pass_ja.js?v=pj2',
   'js/nihon_search_ja.js?v=sj2',
   'js/nihon_legend_delta.js?v=ld9',
@@ -172,6 +173,7 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_milestone_note.js?v=nt5"></' + 'script>'
             + '<' + 'script defer src="js/nihon_note_click.js?v=nck1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_hant.js?v=ht3"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_attr_l10n.js?v=al1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_placequiz.js?v=pq4"></' + 'script>'
             + '<' + 'script defer src="js/nihon_polity_card.js?v=pc1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_polity_events.js?v=pe8"></' + 'script>'
