@@ -73,6 +73,7 @@ const PRECACHE = [
   'js/nihon_band_names.js?v=bn1',
   'js/nihon_scrub_eras.js?v=se1',
   'js/nihon_head_sync.js?v=hs1',
+  'js/nihon_desc_ja.js?v=dj1',
   'js/nihon_topics_i18n.js?v=ti2',
   'js/topic_lang.js?v=tl1',
   'js/nihon_topic_search.js?v=ts4',
@@ -188,6 +189,7 @@ self.addEventListener('fetch', function (e) {
             + '<' + 'script defer src="js/nihon_search_keys.js?v=sk3"></' + 'script>'
             + '<' + 'script defer src="js/nihon_scrub_eras.js?v=se1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_head_sync.js?v=hs1"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_desc_ja.js?v=dj1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_polity_card.js?v=pc1"></' + 'script>'
             + '<' + 'script defer src="js/nihon_polity_events.js?v=pe8"></' + 'script>'
             + '<' + 'script defer src="js/nihon_event_theater.js?v=et12"></' + 'script>'
