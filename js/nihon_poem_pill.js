@@ -132,7 +132,7 @@
   if (document.getElementById('nihon-cnlink-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-cnlink-loader';
-  s.src = 'js/nihon_cn_link.js?v=nl1';
+  s.src = 'js/nihon_cn_link.js?v=nl2';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
