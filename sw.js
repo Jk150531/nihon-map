@@ -68,6 +68,7 @@ const PRECACHE = [
   'js/nihon_band_names.js?v=bn1',
   'js/nihon_topics_i18n.js?v=ti2',
   'js/topic_lang.js?v=tl1',
+  'js/nihon_topic_search.js?v=ts3',
   'js/nihon_mobile_hdr.js?v=mh4',
   'js/nihon_seat_chip.js?v=sc1',
   'js/nihon_events_gap.js?v=eg5',
@@ -142,6 +143,11 @@ self.addEventListener('fetch', function (e) {
         const c = await caches.open(CORE);
         return (await c.match('./')) || (await c.match('index.html')) || Response.error();
       }
+      /* 专题页是静态文章，自带 topic_lang.js，不吃站点级补丁：
+         下面的注入是按站点根目录写的相对路径（js/…），在 /topics/ 下会全部 404；
+         注入的首帧语言对齐还会拿浏览器语言改写地址栏 lang=，把「繁中进来」改回 zh、
+         把英文浏览器顶到 lang=en。这里原样放行。 */
+      if (/\/topics\//.test(url.pathname)) return res;
       /* 注入两件事：
          ① 首帧语言对齐：静态页是 <html lang="ja">，带 ?lang=zh / ?lang=en 进来时，
             日语层会在应用启动前按 lang 判成日语、把日文写进史志数据本体。
