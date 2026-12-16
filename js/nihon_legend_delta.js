@@ -69,6 +69,7 @@
   /* 预生成：每张 snapshot → 与上一张的差异 */
   var CACHE = null;
   var STAGE = {};
+  var DIFF = {};   /* 每帧差集留一份，补量时不必重算 */
   function build(app) {
     if (CACHE) return CACHE;
     var S = (app && app.snapshots) || {};
@@ -163,6 +164,7 @@
     var table = build(app);
     var d = table && table[k];
     if (!d) return;
+    DIFF[k] = d;
 
     var old = document.getElementById('ni-ld');
     if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -231,26 +233,65 @@
     el.innerHTML = '<span class="ni-ld-tag">' + L.tag + '</span>' +
       '<span class="ni-ld-body"' + (parts.length ? ' title="' + esc(L.tag + ' · ' + flat) + '"' : '') + (countsOnly ? ' style="display:none"' : '') + '>' + body + '</span>' +
       '<span class="ni-ld-sum"' + (countsOnly ? ' style="display:block"' : '') + '>' + (sum.length ? sum.join(SEG) : L.same) + '</span>';
+    /* 只留计数时名字藏在悬停提示里，鼠标停一下还能看全 */
+    if (countsOnly && flat) el.title = L.tag + ' · ' + flat;
     key.appendChild(el);
 
     /* 图例这一下变高了：史事播报卡是按「图例底边」落位的，若它已经开着，
        会把新露出来的这行压住，把它顺下去。 */
     try { nudgeTheater(key); } catch (e) {}
 
-    /* 两行装不下就降一级重画（rAF，等样式与换行算完再量；每帧最多降一级，不会来回抖） */
+    /* 两行装不下就降一级重画。量的时机很要紧：线上字体与主包样式往往在首帧之后才到，
+       只量一次 rAF 会漏判（v247 线上 en 1868 就是这样漏掉的），所以 rAF 之后再补两次定时量。 */
+    ctx.app = app; ctx.snap = snap; ctx.key = k;
     if (stage < 3) {
-      var check = function () {
-        var now = document.getElementById('ni-ld');
-        if (!now) return;
-        var bd = now.querySelector('.ni-ld-body');
-        if (!bd || bd.offsetParent === null) return;
-        if (bd.scrollHeight <= bd.clientHeight + 1) return;
-        if (!((d.add && d.add.length > 1) || (d.gone && d.gone.length > 1))) return;
-        STAGE[k] = stage + 1;
-        render(app, snap);
-      };
+      var check = function () { maybeDegrade(); };
       try { requestAnimationFrame(function () { requestAnimationFrame(check); }); } catch (e) { setTimeout(check, 30); }
+      setTimeout(check, 400);
+      setTimeout(check, 1600);
     }
+  }
+
+  /* 当前这一帧的上下文：降级与语言切换后的重画都要用它 */
+  var ctx = { app: null, snap: null, key: null };
+
+  function maybeDegrade() {
+    if (!ctx.app || !ctx.key) return;
+    var k = ctx.key, stage = STAGE[k] || 0;
+    if (stage >= 3) return;
+    var now = document.getElementById('ni-ld');
+    if (!now) return;
+    var bd = now.querySelector('.ni-ld-body');
+    if (!bd || bd.offsetParent === null) return;
+    if (bd.scrollHeight <= bd.clientHeight + 1) return;
+    var d = DIFF[k];
+    if (!d) return;
+    if (!((d.add && d.add.length > 1) || (d.gone && d.gone.length > 1) || (d.ren && d.ren.length))) return;
+    STAGE[k] = stage + 1;
+    render(ctx.app, ctx.snap);
+  }
+
+  /* 语种是后面才落定的（首帧常先按静态 lang 画一遍），落定后这一行也得跟着换 */
+  function watchLocale() {
+    if (window.__niLdLocaleWatch) return;
+    window.__niLdLocaleWatch = 1;
+    try {
+      var mo = new MutationObserver(function () {
+        if (ctx.app && ctx.snap) { try { render(ctx.app, ctx.snap); } catch (e) {} }
+      });
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'data-locale'] });
+    } catch (e) {}
+  }
+
+  /* 视口变窄会把已经装下的行重新挤爆，缩放后补量一次 */
+  function watchResize() {
+    if (window.__niLdResizeWatch) return;
+    window.__niLdResizeWatch = 1;
+    var t = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(t);
+      t = setTimeout(function () { maybeDegrade(); }, 260);
+    });
   }
 
   function nudgeTheater(key) {
@@ -282,6 +323,7 @@
     var app = window.atlasApp;
     if (!app) { if (tries > 0) setTimeout(function () { kick(tries - 1); }, 400); return; }
     css();
+    watchLocale(); watchResize();
     if (!wrap(app)) { if (tries > 0) setTimeout(function () { kick(tries - 1); }, 400); return; }
     /* 首帧通常在本脚本之前已经画过，强制重画一次把这一行补进去 */
     try {
