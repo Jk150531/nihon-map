@@ -96,48 +96,108 @@
     return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
   }
 
+  /* 单帧着色：数据落库、绘制之前就能单独调用（Proxy set 陷阱里用的就是它） */
+  function colorSnap(k, s) {
+    if (!s || !s.polities) return 0;
+    var uni = UNIFIED[k], hit = 0;
+    s.polities.forEach(function (p) {
+      if (uni) {
+        if (p.tint === uni) return;
+        p.tint = uni;
+        p.stroke = darker(uni, 0.55);
+        hit++;
+        return;
+      }
+      var c = C[p.title];
+      if (!c || p.tint === c) return;
+      p.tint = c;
+      p.stroke = darker(c, 0.55);
+      hit++;
+    });
+    return hit;
+  }
+
+  function colorMeiji(s) {
+    if (!s || !s.p) return 0;
+    var hit = 0;
+    s.p.forEach(function (p) {
+      if (p.category === "prefecture") return;
+      if (p.tint === MEIJI) return;
+      p.tint = MEIJI;
+      p.stroke = darker(MEIJI, 0.55);
+      hit++;
+    });
+    return hit;
+  }
+
   function apply() {
     var S = window.ATLAS_SNAPSHOTS || {};
     var snapHit = 0, hit = 0;
     Object.keys(S).forEach(function (k) {
-      var s = S[k];
-      if (!s || !s.polities) return;
-      var uni = UNIFIED[k];
-      s.polities.forEach(function (p) {
-        if (uni) {
-          if (p.tint === uni) return;
-          p.tint = uni;
-          p.stroke = darker(uni, 0.55);
-          hit++; snapHit++;
-          return;
-        }
-        var c = C[p.title];
-        if (!c) return;
-        p.tint = c;
-        p.stroke = darker(c, 0.55);
-        hit++; snapHit++;
-      });
+      var h = colorSnap(k, S[k]);
+      hit += h; snapHit += h;
     });
 
     var M = window.ATLAS_MEIJI47 || {};
     Object.keys(M).forEach(function (k) {
-      var s = M[k];
-      if (!s || !s.p) return;
-      s.p.forEach(function (p) {
-        if (p.category === "prefecture") return;
-        if (p.tint === MEIJI) return;
-        p.tint = MEIJI;
-        p.stroke = darker(MEIJI, 0.55);
-        hit++;
-      });
+      hit += colorMeiji(M[k]);
     });
 
+    window.__NIHON_PALETTE_APPLY__ = apply;
+    window.__NIHON_PALETTE_COLOR_SNAP__ = colorSnap;
     window.__NIHON_CLAN_PALETTE__ = hit;
     window.__NIHON_CLAN_PALETTE_SNAP__ = snapHit;
     window.__NIHON_CLAN_PALETTE__TABLE = C;
     window.__NIHON_CLAN_PALETTE__UNIFIED = UNIFIED;
     return snapHit;
   }
+
+  /* ── 数据落库即着色（消除"先画多色再覆盖"）──
+     快照是 `window.ATLAS_SNAPSHOTS = window.ATLAS_SNAPSHOTS || {}` 之后逐键塞进去的
+     （snapg_nihon.js: ATLAS_SNAPSHOTS[k] = {...}），所以给存储挂 Proxy：set 陷阱里先把
+     这帧的 polities 染好再放手，第一次绘制拿到的就是统一/势力色，不存在闪彩。 */
+  function proxyStore(key, colorOne) {
+    var cur = window[key];
+    if (cur && cur.__nihonPaletteStore) return;
+    var base = cur || {};
+    var store;
+    try {
+      store = new Proxy(base, {
+        set: function (t, k, v) {
+          t[k] = v;
+          try { if (v && typeof v === 'object') colorOne(k, v); } catch (e) {}
+          return true;
+        },
+        /* 只嗅 set 不够：快照常常是先塞一个空壳对象、polities 之后再 push 进去，
+           那一刻 set 看到的是空数据。读的时候再补一次（幂等，同色不计）。 */
+        get: function (t, k) {
+          var v = t[k];
+          try { if (v && typeof v === 'object') colorOne(k, v); } catch (e) {}
+          return v;
+        }
+      });
+    } catch (e) {
+      return;
+    }
+    try { Object.defineProperty(store, '__nihonPaletteStore', { value: 1 }); } catch (e) {}
+    try {
+      Object.defineProperty(window, key, {
+        configurable: true,
+        get: function () { return store; },
+        set: function (v) {
+          if (v === store) return;
+          if (!v || typeof v !== 'object') return;
+          Object.keys(v).forEach(function (k2) { try { colorOne(k2, v[k2]); } catch (e) {} });
+          for (var k2 in v) if (Object.prototype.hasOwnProperty.call(v, k2)) store[k2] = v[k2];
+        }
+      });
+      if (cur && typeof cur === 'object') {
+        Object.keys(cur).forEach(function (k2) { try { colorOne(k2, store[k2]); } catch (e) {} });
+      }
+    } catch (e) {}
+  }
+  proxyStore('ATLAS_SNAPSHOTS', colorSnap);
+  proxyStore('ATLAS_MEIJI47', function (k, v) { return colorMeiji(v); });
 
   function repaint() {
     try {
@@ -164,4 +224,117 @@
   window.addEventListener("atlas:frame", function () {
     setTimeout(function () { if (apply()) repaint(); }, 60);
   });
+})();
+
+/* ──────────────────────────────────────────────────────────────
+   首帧前置（preempt）：把配色在"画之前"套上，而不是画完再覆盖。
+   为什么：原来的做法是数据就绪后 apply() + repaint()，也就是**先按原始家紋色画出多色版、
+   再整帧重绘成单色**。首访或 SW 换桶后要重拉十来个文件，这个窗口能拖到十几秒，
+   看起来就是"1700 帧先闪一下彩色"。
+   做法：包住 app 的绘帧入口 `_renderPolitiesAndPrefectures`（以及 `render` / `_renderPolities`），
+   调用原函数之前先 apply() 一次（幂等、同色不计），首帧出来就是统一的势力色。
+   `window.atlasApp` 是启动时赋值的，用 setter 接住赋值立刻包；另有 60ms 轮询兜底前 6 秒。
+   ────────────────────────────────────────────────────────────── */
+(function () {
+  'use strict';
+  if (window.__NIHON_PALETTE_PREEMPT__) return;
+  var ap = window.__NIHON_PALETTE_APPLY__;
+  var cs = window.__NIHON_PALETTE_COLOR_SNAP__;
+  if (typeof ap !== 'function' || typeof cs !== 'function') return;
+  window.__NIHON_PALETTE_PREEMPT__ = 1;
+
+  var HOOKS = ['_renderPolitiesAndPrefectures', 'render', '_renderPolities'];
+
+  function patch(app) {
+    if (!app || app.__nihonPalettePatched) return false;
+    var any = false;
+    HOOKS.forEach(function (k) {
+      var f = app[k];
+      if (typeof f !== 'function' || f.__nihonWrapped) return;
+      var w = function (snapKey, data) {
+        /* 直接给"这一帧"着色：绘帧入口收到的 (snapKey, data) 就是要画的快照，
+           不依赖全局存储怎么塞进来的，首帧就是统一/势力色。 */
+        try {
+          if (typeof snapKey === 'string' && data) cs(snapKey, data);
+          ap();
+        } catch (e) {}
+        return f.apply(app, arguments);
+      };
+      w.__nihonWrapped = 1;
+      try { app[k] = w; any = true; } catch (e) {}
+    });
+    if (any) {
+      app.__nihonPalettePatched = 1;
+      window.__NIHON_PALETTE_PREEMPT_OK__ = 1;
+    }
+    return any;
+  }
+
+  patch(window.atlasApp);
+  try {
+    var cur = window.atlasApp;
+    Object.defineProperty(window, 'atlasApp', {
+      configurable: true,
+      get: function () { return cur; },
+      set: function (v) { cur = v; patch(v); }
+    });
+  } catch (e) {}
+
+  var n = 0, iv = setInterval(function () {
+    if (patch(window.atlasApp) || ++n > 100) clearInterval(iv);
+  }, 60);
+  window.addEventListener('atlas:frame', function () { patch(window.atlasApp); });
+
+  /* ── DOM 兜底：谁画的都管得着 ──
+     有时候首帧不是走上面任何一个入口画出来的（app 构造期自己画一遍，
+     或从自己的 snapshots 副本画），钩子挂不上。MutationObserver 的回调在
+     **下一次绘制之前**执行，所以在这里把 fill 改对，用户根本看不到中间色。
+     做法：拿 DOM 上 path 的 data-polity-title 去匹配"已染好色的快照"，
+     命中就按快照的 tint/stroke 写回；标题集合最匹配的那一帧即当前帧。 */
+  var fixing = false;
+  function fixFills() {
+    if (fixing) return 0;
+    var S = window.ATLAS_SNAPSHOTS || {};
+    var ps = document.querySelectorAll('#grp-polities path.polity-shape');
+    if (!ps.length) return 0;
+    var keys = Object.keys(S), best = null, bestScore = -1;
+    keys.forEach(function (k) {
+      var s = S[k];              /* 读经代理，取到的已是染好色的 */
+      if (!s || !s.polities || !s.polities.length) return;
+      var m = {};
+      for (var i = 0; i < s.polities.length; i++) m[s.polities[i].title] = s.polities[i];
+      var sc = 0;
+      for (var j = 0; j < ps.length; j++) if (m[ps[j].getAttribute('data-polity-title')]) sc++;
+      if (sc > bestScore) { bestScore = sc; best = m; }
+    });
+    if (!best || bestScore <= 0) return 0;
+    fixing = true;
+    var hit = 0;
+    for (var j2 = 0; j2 < ps.length; j2++) {
+      var el = ps[j2], p = best[el.getAttribute('data-polity-title')];
+      if (!p || !p.tint) continue;
+      if (el.getAttribute('fill') !== p.tint) { el.setAttribute('fill', p.tint); hit++; }
+      if (p.stroke && el.getAttribute('stroke') !== p.stroke) el.setAttribute('stroke', p.stroke);
+    }
+    fixing = false;
+    return hit;
+  }
+  function watchPolities() {
+    var g = document.getElementById('grp-polities');
+    if (!g) return false;
+    if (g.__nihonPaletteMO) return true;
+    try {
+      var mo = new MutationObserver(function () {
+        try { if (fixFills()) window.__NIHON_PALETTE_DOMFIX__ = (window.__NIHON_PALETTE_DOMFIX__ || 0) + 1; } catch (e) {}
+      });
+      mo.observe(g, { childList: true, subtree: true, attributes: true, attributeFilter: ['fill'] });
+      g.__nihonPaletteMO = mo;
+    } catch (e) { return false; }
+    try { fixFills(); } catch (e) {}
+    return true;
+  }
+  if (!watchPolities()) {
+    var w0 = 0, wv = setInterval(function () { if (watchPolities() || ++w0 > 120) clearInterval(wv); }, 50);
+    setTimeout(function () { clearInterval(wv); }, 12000);
+  }
 })();

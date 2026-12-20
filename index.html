@@ -294,6 +294,11 @@
   <link rel="preload" as="script" href="js/n29_app.gz.js?v=n29l" />
   <link rel="preload" as="script" href="js/n29_glue.js?v=n29h" />
   <script defer src="js/nihon_neighbor_era.js?v=e2"></script>
+  <!-- 势力配色必须早于任何绘帧：这是同步加载（唯一一个），在 <head> 里最先执行。
+       原来它是 defer、排在 app 启动之后，首帧会先按原始家紋色画出多色版再被覆盖，
+       首访/SW 换桶后这个窗口能拖到十几秒。前置后挂上 ATLAS_SNAPSHOTS 存储代理，
+       快照落库那一刻就染好色，没有"先彩后单色"的中间帧。 -->
+  <script src="js/nihon_heian_phase_fix.js?v=h3"></script>
 </head>
 <body>
 <!-- 首屏骨架屏：纯 CSS，不加载任何脚本/图片；即使主脚本失败也会在 9 秒后自动淡出 -->
@@ -327,7 +332,6 @@
 <script defer src="js/nihon_ports.js?v=p15"></script>
 <script defer src="js/nihon_url_guard.js?v=ug3"></script>
   <script defer src="js/nihon_more.js?v=m7"></script>
-  <script defer src="js/nihon_heian_phase_fix.js?v=h2"></script>
   <script defer src="js/nihon_en_notes.js?v=en1"></script>
   <script defer src="js/nihon_sameyear_fix.js?v=sy1"></script>
   <script defer src="js/nihon_site_fix.js?v=sf1"></script>
