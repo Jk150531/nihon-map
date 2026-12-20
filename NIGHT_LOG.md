@@ -66,3 +66,13 @@
   · 47 县不在 `p`，而在同级 `pref` 字段、均带 `category:"prefecture"`——所以县永远不会被主色盖住；
   · 跑完配色后 main 三帧全部 `#2F5A78`，prefecture 零命中 → 口径达成（PASS×2）。
 - 待办：以后如需在 `p` 内兼容县，把判定改 `role!=="main"` 跳过（当前 `p` 内无县，不改也安全）。
+
+### 2026-12-20 13:2x · 缓存换桶（第 2 项收尾）
+- 问题：RUNTIME 缓存是 cache-first、按完整 URL 命中，带 `?v=h1` 的旧文件会一直被老访客复用；
+  换了配色也到不了他们眼里。
+- 改动：`sw.js` VER `v186 → v187`（新桶 install 时重新取，`./` 以 reload 重取 index.html）；
+  `index.html` 里 `js/nihon_heian_phase_fix.js?v=h1 → h2`；`js/nihon_clan_palette.js` 头部加废弃说明。
+- 手段改进：云端 `gh` 已登录，改成 clone → 本地 sed/python 改 → `git push`，
+  69KB 的 index.html 不用整份塞进接口，以后改大文件都走这条。
+- 实测：线上 `?year=1700&lang=en`，dump 里脚本参数已是 `v=h2`，`fill="#1E4433"` 26 处，无其它 polity 填色。
+- commit：9a37439
