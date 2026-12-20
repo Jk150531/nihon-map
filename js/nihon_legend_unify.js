@@ -30,7 +30,9 @@
     '#ni-uni-badge .ni-uni-dot{width:9px;height:9px;border-radius:2px;flex:0 0 auto}',
     '#ni-uni-badge .ni-uni-act{margin-left:auto;padding:0 5px;border-radius:999px;',
     'background:rgba(124,45,23,.10);color:#7c2d17;font-weight:700}',
-    '#map-key .key-polities-grid .ni-uni-hidden{display:none!important}'
+    '#map-key .key-polities-grid .ni-uni-hidden{display:none!important}',
+    '@media (max-width:760px){#map-key .key-polities-grid{max-height:52vh;overflow:auto;',
+    '-webkit-overflow-scrolling:touch}}'
   ].join('');
 
   function css() {
@@ -71,50 +73,67 @@
     return c.replace(/\s+/g, '');
   }
 
+  /* 三态：unified（整列同色，可收敛）/ multi（明确多色，须还原）/ unknown（行或色块暂时缺失）
+     unknown 一律不动 DOM —— 主包重渲染、切帧瞬间都会短暂出现这种状态，
+     以前把它和 multi 一起当"非统一"处理，会在展开时把用户刚点开的列表瞬间收回。 */
   function unifyState(g) {
     var rs = rows(g);
-    if (rs.length < 3) return null;
+    if (!rs.length) return { kind: 'unknown' };
+    if (rs.length < 3) return { kind: 'multi' };
     var seen = {}, n = 0, color = null;
     for (var k = 0; k < rs.length; k++) {
       var c = swatchColor(rs[k]);
-      if (!c) return null;            // 有色块缺失就不动，宁可原样
+      if (!c) return { kind: 'unknown' };
       if (!seen[c]) { seen[c] = 1; n++; color = color || c; }
     }
-    if (n !== 1) return null;
-    return { total: rs.length, color: color };
+    if (n !== 1) return { kind: 'multi' };
+    return { kind: 'unified', total: rs.length, color: color };
   }
 
   function clearBadge() {
     var b = document.getElementById(BADGE_ID);
     if (b && b.parentNode) b.parentNode.removeChild(b);
+    badgeEl = null;
   }
 
   function restoreAll(g) {
     rows(g).forEach(function (r) { r.classList.remove(HIDDEN_CLS); });
   }
 
-  function paintBadge(g, st) {
-    clearBadge();
-    var b = document.createElement('div');
-    b.id = BADGE_ID;
-    b.setAttribute('role', 'button');
-    b.tabIndex = 0;
-    var dot = '<span class="ni-uni-dot" style="background:' + st.color + '"></span>';
-    var label = expanded
+  var badgeEl = null, toggleBound = false;
+
+  function toggle() {
+    expanded = !expanded;
+    apply();
+  }
+
+  function ensureBadge(g) {
+    if (badgeEl && badgeEl.parentNode) return badgeEl;
+    badgeEl = document.createElement('div');
+    badgeEl.id = BADGE_ID;
+    badgeEl.setAttribute('role', 'button');
+    badgeEl.tabIndex = 0;
+    badgeEl.innerHTML = '<span class="ni-uni-dot"></span><span class="ni-uni-label"></span><span class="ni-uni-act"></span>';
+    if (!toggleBound) {
+      badgeEl.addEventListener('click', toggle);
+      badgeEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
+      toggleBound = true;
+    }
+    g.parentNode.insertBefore(badgeEl, g);
+    return badgeEl;
+  }
+
+  function updateBadge(g, st) {
+    var b = ensureBadge(g);
+    b.querySelector('.ni-uni-dot').style.background = st.color;
+    b.querySelector('.ni-uni-label').textContent = expanded
       ? L('\u7d71\u4e00\u8272', '\u7d71\u4e00\u8272', 'Unified')
       : L('\u7d71\u4e00\u8272 \u00b7 ' + st.total + ' \u52e2\u529b', '\u7d71\u4e00\u8272 \u00b7 ' + st.total + ' \u52e2\u529b', 'Unified \u00b7 ' + st.total + ' regimes');
-    var act = expanded ? L('\u6536\u8d77', '\u305f\u305f\u3080', 'collapse') : L('\u5c55\u5f00', '\u5c55\u958b', 'expand');
-    b.innerHTML = dot + '<span class="ni-uni-label">' + label + '</span><span class="ni-uni-act">' + act + '</span>';
-    g.parentNode.insertBefore(b, g);
-
-    function toggle() {
-      expanded = !expanded;
-      apply();
-    }
-    b.addEventListener('click', toggle);
-    b.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-    });
+    b.querySelector('.ni-uni-act').textContent = expanded
+      ? L('\u6536\u8d77', '\u305f\u305f\u3080', 'collapse')
+      : L('\u5c55\u5f00', '\u5c55\u958b', 'expand');
   }
 
   function apply() {
@@ -122,13 +141,14 @@
     var g = grid();
     if (!g) return;
     var st = unifyState(g);
-    if (!st) {                       // 非统一色帧：还原
+    if (st.kind === 'unknown') return;          // 瞬时缺数据，保留当前状态不动
+    if (st.kind === 'multi') {                  // 明确多色：还原
       expanded = false;
       clearBadge();
       restoreAll(g);
       return;
     }
-    paintBadge(g, st);
+    updateBadge(g, st);
     var rs = rows(g);
     for (var k = 0; k < rs.length; k++) {
       if (expanded) rs[k].classList.remove(HIDDEN_CLS);

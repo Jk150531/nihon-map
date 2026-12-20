@@ -113,3 +113,20 @@
   · 1603 / 1700：图例收成「Unified · 26 regimes + expand」两行，列岛仍统一 #1E4433；
   · 1867 幕末：徽标不出现，14+ 行藩名原样全列，多色藩领不变 → 判据不会误伤割据帧。
 - 已知边界：徽标只在桌面 `#map-key` 生效；移动端折叠面板另由 `nihon_legend_mobile.js` 管，本轮未动。
+
+### 2026-12-20 17:2x · 图例收敛稳态保护（队列第 7 项）
+- 起因：对照手机 390×844 实测图例收敛时发现，单色帧正常、但 `expanded` 会被**瞬时状态冲掉**——
+  旧 `unifyState()` 只有"统一色 / 非统一色"两态，主包重渲染或切帧那一下「行数不足 / 色块还没写」也返回非统一色，
+  于是刚被用户点开的 26 行会被立刻收回，并清掉徽标。
+- 改动 `js/nihon_legend_unify.js`（v=u2 → u3）：
+  ① `unifyState()` 改三态——`unified` / `multi`（明确多色）/ `unknown`（行或 swatch 暂时缺失）；
+     `unknown` 时 `apply()` 直接返回，不动 DOM、不清徽标、不重置展开态；仅 `multi` 才还原。
+  ② 徽标从"每次 tick 重建"改为只建一次（`ensureBadge`）+ 每次只更新色块与文案（`updateBadge`），
+     避免每秒重建导致焦点丢失、点击打在刚被替换掉的节点上。
+  ③ 窄屏（≤760px）给 `#map-key .key-polities-grid` 加 `max-height:52vh; overflow:auto`，
+     展开 26 行时卡片不超过半屏、内部可滚。
+- 实测（本地 8099，`--screenshot`）：
+  · `?year=1700&lang=en` 1600×1000：徽标「Unified · 26 regimes + expand」一行，列岛仍统一 #1E4433，0 pageerror；
+  · `?year=1867&lang=en`：17 行藩名原样全列、无徽标，割据帧未误伤；
+  · 390×844：单色帧收成一行，徽标与阶段名不挤压、无叠字 —— 移动端覆盖此项补上（上轮标注的空白）。
+- 版本：`index.html` `nihon_legend_unify.js?v=u3`；`sw.js` VER `v188 → v189`。

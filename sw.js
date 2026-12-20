@@ -1,4 +1,4 @@
-const VER='v188';
+const VER='v189';
 /* 页面内联的版本哨兵会拿 data-build 与 version.json 的 build 比对，不一致就整页重载一次。
    静态页里那个值是手工写的（nihon35），SW 装好之前的那一次导航拿到的就是它，
    于是每个新访客都要白跑一次 70KB 的整页加载（线上实测 document 级两跳）。
