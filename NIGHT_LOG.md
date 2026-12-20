@@ -52,10 +52,17 @@
 - 口径落地：
   · 江户四帧（s_nihon_1603/1700/1780/1840）整帧幕府单色 `#1E4433`；
   · 幕末 1868 及战国/南北朝沿用家紋色表（按藩、按大名领、按势力）；
-  · 明治 `ATLAS_MEIJI47` 主政权单色 `#2F5A78`，`category:prefecture` 的 47 县不染（守令制国底）；
+  · 明治 `ATLAS_MEIJI47` 主政权单色 `#2F5A78`，县图层不染（守令制国底）；
   · 描边一律 `darken(tint,0.55)`，无新增边界线、无叠色区。
-  幂等 + 25 次×250ms 轮询等快照就绪，切时代后 `atlas:frame` 再跑一次。
+  幂等 + 80 次×250ms 轮询等快照就绪，切时代后 `atlas:frame` 再跑一次。
 - 实测：`?year=1700&lang=en` headless dump，`fill="#1E4433"` 26 处、无其它 polity 填色 → 生效。
-  明治帧（1869）线上仍是空画布（meiji47 2.4MB 懒加载在 headless virtual-time 下未触发），本轮未能取证，
-  留作下一轮用真实浏览器复核。
 - commit：8fa39c3（`js/nihon_heian_phase_fix.js` 1983B → 8038B，`node --check` 通过）
+
+### 2026-12-20 12:2x · 明治帧结构核查（第 2 项补验）
+- 线上 headless 拿不到明治帧画面：`ATLAS_MEIJI47` 挂在 2.4MB 的 `js/snapg_meiji47.js`，
+  chromium `--dump-dom` 在 virtual-time 下跑完也没把它拉全，SVG 只有底色、无 polity 面。
+- 改为离线结构验证（node 加载 snapg_meiji47.js + 配色段）：
+  · 三帧 `s_meiji_1869 / 1871 / 1889`，每帧 `p` 里只 1 个 `role:"main"` 的「明治政府（府藩県三治）」；
+  · 47 县不在 `p`，而在同级 `pref` 字段、均带 `category:"prefecture"`——所以县永远不会被主色盖住；
+  · 跑完配色后 main 三帧全部 `#2F5A78`，prefecture 零命中 → 口径达成（PASS×2）。
+- 待办：以后如需在 `p` 内兼容县，把判定改 `role!=="main"` 跳过（当前 `p` 内无县，不改也安全）。
