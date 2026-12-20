@@ -65,7 +65,7 @@
     if (document.getElementById('nihon-polish-loader')) return;
     var s = document.createElement('script');
     s.id = 'nihon-polish-loader';
-    s.src = 'js/nihon_polish.js?v=po4';
+    s.src = 'js/nihon_polish.js?v=po6';
     s.async = false;
     (document.head || document.documentElement).appendChild(s);
   })();

@@ -328,7 +328,7 @@ try {
   if (document.getElementById('nihon-perf-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-perf-loader';
-  s.src = 'js/nihon_gest.js?v=g3';
+  s.src = 'js/nihon_gest.js?v=g4';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();
@@ -462,7 +462,7 @@ if (/[?&]diag=1/.test(location.search) && !document.getElementById('nihon-diag-l
   if (document.getElementById('nihon-poem-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-poem-loader';
-  s.src = 'js/nihon_poem_pill.js?v=pp4';
+  s.src = 'js/nihon_poem_pill.js?v=pp5';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();

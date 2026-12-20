@@ -58,7 +58,7 @@
   if (document.getElementById('nihon-enpol-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-enpol-loader';
-  s.src = 'js/nihon_en_polity_names.js?v=epn1';
+  s.src = 'js/nihon_en_polity_names.js?v=epn2';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();

@@ -134,3 +134,10 @@ python -m http.server 8080
 - 默认测线上 `?year=1700&lang=en`；`--url=` 可换本地 `http://127.0.0.1:8099/?year=1700&lang=en`，`--port` 换调试端口，`--keep` 不杀进程。
 - 覆盖面：折叠态 → 点徽标展开（**这条是 12-20 那个"点了没反应"bug 的回归点**）→ 插入无 swatch 的行模拟瞬时缺数据（展开态必须保持）→ 移除后仍展开 → 首行改红造多色（徽标须移除、全部行还原）→ 回到统一色重新收敛；全程统计 `Runtime.exceptionThrown` 与 console error。
 - 实现要点：node 内置 `WebSocket` 直连 Chrome DevTools Protocol，没装 puppeteer；`--user-data-dir` 启动时命令行 URL 不加载，须连上后 `Page.navigate`；service worker 是 cache-first，脚本先 `unregister()` + 清 `caches` 再导航，否则测的是上一版 js。
+
+## 体检脚本：注入链版本号对账（2026-12-20）
+
+- `node scripts/loader-chain-check.js`：把整棵 script 注入树（`index.html` → `sw.js` PRECACHE → 逐层 `js/*.js` 里的字面量注入）抓出来逐环对账，输出树形结构 + 判定，退出码 0/1。
+- 报四类：`DRIFT` 同一文件出现两个版本号（cache-first 下必有一方拿旧代码，正是 12-20 年表带"改了没变化"的根因类）、`MISSING` 引用了不存在的文件、`WARN` 版本号为变量拼接无法静态核对、`INFO` `js/` 下无字面量引用的文件（死文件或动态拼接，备查）。
+- `--live` 再加线上比对：`sw.js` 的 `VER`、线上 `index.html` 每条 script 的版本号与本地是否一致，并逐个链节点抓线上文件确认子引用是否真的换了桶；`--json` 出机读结果。
+- 本脚本首跑就抓出 5 处历史漂移（`po4→po6`、`mh4→mh5`、`f1→f2`、`sb2→sb3`、`epn1→epn2`），已按"统一到最新版本号、并沿链上溯换桶"修掉。

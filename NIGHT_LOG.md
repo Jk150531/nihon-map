@@ -180,3 +180,20 @@
   代价：760×480 极窄时 Kamakura 格仅 39px、缩到下限仍放不下，按既有策略隐去（"绝不留半截字母"），标签数 4→3。
 - 版本：`sw.js` VER `v190 → v191`、`index.html` `nihon_more.js?v=m6`、`nihon_poem_pill.js?v=pp4`、
   `nihon_legend_mobile.js?v=lgm2`、`nihon_band_labels.js?v=bl2`。
+
+### 2026-12-20 21:2x · 注入链体检脚本入库 + 修掉 5 处历史版本漂移（队列第 10 项）
+- 新增 `scripts/loader-chain-check.js`（无依赖，node 内置）：从 `index.html` 的 script/link 与 `sw.js` 的 PRECACHE 出发，
+  沿 `js/*.js` 里的字面量注入点 BFS，抓出整棵注入树，逐环对账版本号。`--live` 追加线上比对（sw VER +
+  线上 index 的每条 script + 逐节点抓子引用），`--json` 出机读结果，退出码 0/1。
+- **首跑即抓到 5 处真漂移**（就是上一轮那条"链式换桶"坑的同族问题，一个文件被两个上游用不同版本号引用，
+  cache-first 下先到先得，另一路永远拿旧代码）：
+  `nihon_polish.js` po4(index? 否, lang_default) vs po6(index+sw)；
+  `nihon_mobile_hdr.js` mh4(first_visit) vs mh5(sw)；
+  `nihon_fullmap.js` f1(gest) vs f2(sw)；
+  `nihon_search_boost.js` sb2(first_visit) vs sb3(sw)；
+  `nihon_en_polity_names.js` epn1(legend_mobile) vs epn2(milestone_en)。
+- 修法：统一到最新版本号，并**沿链上溯换桶**（改了子引用，引它的文件内容就变了，它自己的 URL 也必须换）：
+  `lang_default ld9→ld10`、`first_visit fv21→fv22`、`gest g3→g4`、`legend_mobile lgm2→lgm3`，
+  再往上 `ports p14→p15`、`more m6→m7`、`poem_pill pp4→pp5`，`sw.js` VER `v191 → v192`。
+- 复核：脚本本地 `[PASS] 注入链无版本漂移、无缺失文件`；`legend-cdp-test` 本地 7/7；本地 900×560 截图底部年表带仍完整、
+  图例仍折叠为一行、0 pageerror。

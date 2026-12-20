@@ -259,7 +259,7 @@
     if (document.getElementById('nihon-fullmap-loader')) return;
     var f = document.createElement('script');
     f.id = 'nihon-fullmap-loader';
-    f.src = 'js/nihon_fullmap.js?v=f1';
+    f.src = 'js/nihon_fullmap.js?v=f2';
     f.async = false;
     (document.head || document.documentElement).appendChild(f);
   })();

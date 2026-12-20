@@ -1,4 +1,4 @@
-const VER='v191';
+const VER='v192';
 /* 页面内联的版本哨兵会拿 data-build 与 version.json 的 build 比对，不一致就整页重载一次。
    静态页里那个值是手工写的（nihon35），SW 装好之前的那一次导航拿到的就是它，
    于是每个新访客都要白跑一次 70KB 的整页加载（线上实测 document 级两跳）。
@@ -52,16 +52,16 @@ const PRECACHE = [
   'css/china_link.css?v=cn1',
   'css/tiktok_link.css?v=tt4',
   'js/n29_glue.js?v=n29h',
-  'js/nihon_ports.js?v=p14',
+  'js/nihon_ports.js?v=p15',
   'js/nihon_url_guard.js?v=ug3',
-  'js/nihon_more.js?v=m6',
-  'js/nihon_lang_default.js?v=ld9',
+  'js/nihon_more.js?v=m7',
+  'js/nihon_lang_default.js?v=ld10',
   'js/nihon_polish.js?v=po6',
   'js/nihon_locale_nav.js?v=ln3',
-  'js/nihon_gest.js?v=g3',
+  'js/nihon_gest.js?v=g4',
   'js/nihon_load.js?v=l3',
   'js/nihon_lang_align.js?v=la2',
-  'js/nihon_first_visit.js?v=fv21',
+  'js/nihon_first_visit.js?v=fv22',
   'js/nihon_event_theater.js?v=et12',
   'js/nihon_trace_touch.js?v=tt1',
   'js/nihon_rail_year.js?v=ry1',
@@ -186,7 +186,7 @@ self.addEventListener('fetch', function (e) {
         if (res.ok && ct0.indexOf('text/html') >= 0) {
           const html = await res.text();
           const tag = '<' + 'script>' + ERA_FIX + INLINE_FIX + AZUCHI_FIX + '</' + 'script>'
-            + '<' + 'script defer src="js/nihon_lang_default.js?v=ld9"></' + 'script>'
+            + '<' + 'script defer src="js/nihon_lang_default.js?v=ld10"></' + 'script>'
             + '<' + 'script defer src="js/nihon_lang_align.js?v=la2"></' + 'script>'
             + '<' + 'script defer src="js/nihon_focus.js?v=f6"></' + 'script>'
             + '<' + 'script defer src="js/nihon_search_boost.js?v=sb3"></' + 'script>'
