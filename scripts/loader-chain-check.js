@@ -16,6 +16,9 @@
  *   3) DYNAMIC  版本号是变量拼接（无法静态核对，列为告知项）
  *   4) ORPHAN   js/ 目录里没被任何脚本引用的文件（多数是死文件或动态拼出来的，列出来备查）
  *   5) --live   与线上比对：sw.js 的 VER、index.html 里每条 script 的版本号是否与本地一致
+ *   6) ORDER    配色脚本（PALETTE_FILE）必须同步、且排在所有其它 js 之前
+ *               它负责在数据落库/首绘之前把势力色染好；一旦挪回 defer 或排到 app 之后，
+ *               首访就会先画原始家紋色再被覆盖（"多色闪"）。这条是防回退闸。
  *
  * 用法：
  *   node scripts/loader-chain-check.js              # 静态自查
@@ -76,6 +79,29 @@ if (indexHtml == null) {
   process.exit(2);
 }
 
+// index.html 里按文档顺序的 script 标签（带完整标签串，用来判 defer/async 与先后）
+const SCRIPT_TAG = /<script\b([^>]*)>/gi;
+function scriptTags(html) {
+  const out = [];
+  let m;
+  while ((m = SCRIPT_TAG.exec(html))) {
+    const attrs = m[1] || '';
+    const src = (attrs.match(/src\s*=\s*["']([^"']+)["']/i) || [])[1] || null;
+    out.push({
+      index: out.length,
+      src,
+      attrs,
+      defer: /\bdefer\b/i.test(attrs),
+      async: /\basync\b/i.test(attrs),
+      module: /type\s*=\s*["']module["']/i.test(attrs),
+    });
+  }
+  return out;
+}
+
+const PALETTE_FILE = 'js/nihon_heian_phase_fix.js';
+let orderFails = [];
+
 for (const m of indexHtml.matchAll(TAG)) {
   const url = m[1];
   if (!TRACK.test(url.split('?')[0])) continue;
@@ -87,6 +113,46 @@ for (const m of indexHtml.matchAll(TAG)) {
   note(q[1], q[2], 'index.html');
   if (q[1].endsWith('.js')) queue.push(q[1]);
 }
+
+// ---------- ORDER：配色脚本必须同步且排在最前 ----------
+(function checkPaletteOrder() {
+  const tags = scriptTags(indexHtml).filter(t => t.src && /^js\//.test(t.src));
+  const pal = tags.find(t => t.src.split('?')[0] === PALETTE_FILE);
+  if (!pal) {
+    orderFails.push({
+      kind: 'ORDER',
+      file: PALETTE_FILE,
+      detail: '配色脚本没在 index.html 里引用 —— 势力分色完全失效',
+    });
+    return;
+  }
+  if (pal.defer || pal.async || pal.module) {
+    const how = [pal.defer && 'defer', pal.async && 'async', pal.module && 'type=module'].filter(Boolean).join('+');
+    orderFails.push({
+      kind: 'ORDER',
+      file: PALETTE_FILE,
+      detail: `配色脚本被标了 ${how}，会在 app 构造之后才执行 → 首访必然先画原始多色再覆盖（"多色闪"）`,
+    });
+  }
+  // 只有"同步"脚本会按文档顺序立刻执行；defer/async/module 都在解析结束后才跑，
+  // 排在它前面不影响时序（neighbor_era.js 就是 defer，不算）。
+  const earlier = tags.filter(t => t.index < pal.index && !t.defer && !t.async && !t.module);
+  if (earlier.length) {
+    orderFails.push({
+      kind: 'ORDER',
+      file: PALETTE_FILE,
+      detail: `配色脚本前面还有 ${earlier.length} 个 js 脚本先加载（${earlier.slice(0, 3).map(t => t.src.split('?')[0]).join(', ')}${earlier.length > 3 ? ' …' : ''}），必须排在最前`,
+    });
+  }
+  const palSrc = readLocal(PALETTE_FILE) || '';
+  if (!/__NIHON_CLAN_PALETTE_V3__|__NIHON_PALETTE_PREEMPT__/.test(palSrc)) {
+    orderFails.push({
+      kind: 'ORDER',
+      file: PALETTE_FILE,
+      detail: '文件里找不到 __NIHON_CLAN_PALETTE_V3__ / __NIHON_PALETTE_PREEMPT__ 标记，可能被换成了别的实现',
+    });
+  }
+})();
 
 const swSrc = readLocal('sw.js') || '';
 for (const m of swSrc.matchAll(LIT)) {
@@ -150,6 +216,7 @@ for (const [file, vers] of known) {
   }
 }
 for (const m of missing) fails.push({ kind: 'MISSING', ...m });
+for (const f of orderFails) fails.push(f);
 
 // 孤儿：js/ 下存在但完全没被引用
 const jsDir = path.join(ROOT, 'js');
@@ -189,6 +256,15 @@ async function live() {
     for (const m of html.matchAll(TAG)) {
       const q = m[1].match(/^([^?]+)\?v=(.+)$/);
       if (q) liveV.set(q[1], q[2]);
+    }
+    // 线上 index 的配色脚本是否仍同步且排在最前
+    const ltags = scriptTags(html).filter(t => t.src && /^js\//.test(t.src));
+    const lpal = ltags.find(t => t.src.split('?')[0] === PALETTE_FILE);
+    if (!lpal) {
+      out.drift.push({ file: PALETTE_FILE, local: 'index.html 引用', live: '未引用', detail: '线上 index 没有配色脚本（Pages 未构建完成？）' });
+    } else if (lpal.defer || lpal.async || lpal.module ||
+               ltags.some(t => t.index < lpal.index && !t.defer && !t.async && !t.module)) {
+      out.drift.push({ file: PALETTE_FILE, local: '同步·最前', live: (lpal.defer ? 'defer' : lpal.async ? 'async' : '非最前'), detail: '线上配色脚本位置回退，首访会闪多色' });
     }
     for (const [file, vers] of known) {
       if (file === 'css/style.css' || !liveV.has(file)) continue;

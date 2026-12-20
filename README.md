@@ -141,3 +141,4 @@ python -m http.server 8080
 - 报四类：`DRIFT` 同一文件出现两个版本号（cache-first 下必有一方拿旧代码，正是 12-20 年表带"改了没变化"的根因类）、`MISSING` 引用了不存在的文件、`WARN` 版本号为变量拼接无法静态核对、`INFO` `js/` 下无字面量引用的文件（死文件或动态拼接，备查）。
 - `--live` 再加线上比对：`sw.js` 的 `VER`、线上 `index.html` 每条 script 的版本号与本地是否一致，并逐个链节点抓线上文件确认子引用是否真的换了桶；`--json` 出机读结果。
 - 本脚本首跑就抓出 5 处历史漂移（`po4→po6`、`mh4→mh5`、`f1→f2`、`sb2→sb3`、`epn1→epn2`），已按"统一到最新版本号、并沿链上溯换桶"修掉。
+- 第五类判定 `ORDER`（2026-12-20 加）：配色脚本 `js/nihon_heian_phase_fix.js` 必须**同步加载**（不带 `defer`/`async`/`type=module`）且**排在所有其它同步 js 之前**，文件里还得有 `__NIHON_CLAN_PALETTE_V3__` / `__NIHON_PALETTE_PREEMPT__` 标记。这条是防回退闸：它一旦挪回 `defer`，首访就会先按原始家紋色画出 26 色再被覆盖，"多色闪"立刻回来。判据只算同步脚本 —— `defer`/`async`/`module` 都在解析结束后才执行，排在它前面不影响时序（`nihon_neighbor_era.js` 就是 `defer`，不算违规）。`--live` 会同步核线上的脚本位置，被改回去当场报 FAIL。已用"临时把标签改成 `defer` → 报 ORDER FAIL → 还原"做过负向验证。

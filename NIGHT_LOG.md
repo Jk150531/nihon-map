@@ -223,3 +223,17 @@
 - 顺手记一个既有测试局限：`legend-cdp-test` 打 1867 只 2/7，**改之前线上 v192 同样 2/7**，是这套断言按"统一色帧"写的，
   不适用幕末多色帧，不是本轮引入。
 - 版本：`index.html` 里 `heian_phase_fix.js?v=h3`（从 defer 移到 head 同步），`sw.js` VER `v192 → v193`。
+
+### 2026-12-20 23:2x · 注入链体检加 ORDER 闸：配色脚本必须在最前且同步（队列第 12 项）
+- 上轮把配色脚本前移到 `<head>` 同步、根治了首访多色闪，但那是**手工摆位**，没有守卫。谁哪天图省事写回
+  `<script defer src="js/nihon_heian_phase_fix.js?v=h3">`，多色闪会无声复活，而测试脚本只会报"图例 7/7 通过"。
+- `scripts/loader-chain-check.js` 加第五类判定 `ORDER`，三条一起判：
+  ① 配色脚本必须在 `index.html` 里被引用（没引用 = 分色彻底失效）；
+  ② 不能带 `defer` / `async` / `type=module`（带了就在 app 构造之后才跑，首帧必先彩后单色）；
+  ③ 不能有**同步** js 排在它前面；另核对文件里 `__NIHON_CLAN_PALETTE_V3__` / `__NIHON_PALETTE_PREEMPT__` 标记还在。
+- 判据踩了一个自己挖的坑：第一版把"前面有 js"一律算违规，结果首跑就红 —— 前面那个是
+  `js/nihon_neighbor_era.js?v=e2`，**defer**，解析结束才执行，根本不抢时序。改成只比同步脚本后 PASS。
+  这类"顺序检查"最容易写成按文档位置一刀切，实际该按**执行时机**分：同步的立刻跑，defer/async/module 排队到解析后。
+- `--live` 同步核对线上脚本位置，被改回 `defer` 或非最前当场报 DRIFT（本地=同步·最前 / 线上=defer）。
+- 负向验证：把标签临时改成 `defer` → 报 `ORDER … 被标了 defer`、退出码 1；还原后退出码 0。
+- 本轮只动脚本与文档，线上资源未变，`sw.js` 保持 `v193`。
