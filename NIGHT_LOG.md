@@ -4,7 +4,7 @@
 
 ## 队列
 1. [x] 背景音乐：12 曲实时合成已就位（ja12 起）→ 补齐音量控制 + 开关/曲目记忆（ja17）
-2. [ ] 近现代图层按势力/割据分色（统一王朝单色、割据期分势力）
+2. [x] 近现代图层按势力/割据分色（统一王朝单色、割据期分势力）
 3. [x] 英文模式近畿国府拉丁字标签避让（ja20）
 4. [x] 移动端 SVG 上下各 125px 留白（ja19）
 5. [x] cap-hint 教学气泡遮挡「東京」标签（JA11 起已整体隐藏）
@@ -43,3 +43,19 @@
   EN 平安 1（Heian-kyo）；EN 明治 1（Tokyo）；zh 倭国帧与改前一致（诸国造/邪马台等，无新增叠字）；
   移动端 390×844 英文无 pageerror。
 - 剩余：`index.html` 中 `nihon_labelcull.js?v=l79` 未改（59KB 整份内联成本高），下一轮刷版本号 l80，或手动硬刷。
+
+### 2026-12-20 11:2x · 第 2 项：近现代图层按势力/割据分色
+- 先查挂载：`js/nihon_clan_palette.js` 写得再全也没用——`index.html` 的 50 个 `<script>` 里没有它，
+  `nihon_load.js` / `n29_glue.js` 也不加载，属于死代码（线上 `?year=1700` 仍是各藩杂色）。
+- 改法：不为一行引用去推 69KB 的 `index.html`，把配色模块并入已加载的 `js/nihon_heian_phase_fix.js`
+  （新增 `__NIHON_CLAN_PALETTE_V3__` 段，原相位补丁逻辑原样保留）。
+- 口径落地：
+  · 江户四帧（s_nihon_1603/1700/1780/1840）整帧幕府单色 `#1E4433`；
+  · 幕末 1868 及战国/南北朝沿用家紋色表（按藩、按大名领、按势力）；
+  · 明治 `ATLAS_MEIJI47` 主政权单色 `#2F5A78`，`category:prefecture` 的 47 县不染（守令制国底）；
+  · 描边一律 `darken(tint,0.55)`，无新增边界线、无叠色区。
+  幂等 + 25 次×250ms 轮询等快照就绪，切时代后 `atlas:frame` 再跑一次。
+- 实测：`?year=1700&lang=en` headless dump，`fill="#1E4433"` 26 处、无其它 polity 填色 → 生效。
+  明治帧（1869）线上仍是空画布（meiji47 2.4MB 懒加载在 headless virtual-time 下未触发），本轮未能取证，
+  留作下一轮用真实浏览器复核。
+- commit：8fa39c3（`js/nihon_heian_phase_fix.js` 1983B → 8038B，`node --check` 通过）
