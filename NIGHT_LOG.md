@@ -76,3 +76,14 @@
   69KB 的 index.html 不用整份塞进接口，以后改大文件都走这条。
 - 实测：线上 `?year=1700&lang=en`，dump 里脚本参数已是 `v=h2`，`fill="#1E4433"` 26 处，无其它 polity 填色。
 - commit：9a37439
+
+### 2026-12-20 14:3x · 第 2 项线上实测补验（江户 / 明治两帧）
+- 手段：云端 chromium `--headless=new --dump-dom`，`--virtual-time-budget` 分别 40s（1603）与 22–25s（1700/1889）。
+- 结果：
+  · `?year=1603&lang=en` 298 path，`fill="#1E4433"` **26 处**，无其它 polity 色 → 江户首帧整帧幕府单色 PASS；
+  · `?year=1700&lang=en` 300 path，`#1E4433` 26 处 → 与上轮一致，回归未破；
+  · `?year=1889&lang=en` 237 path，`fill="#2F5A78"` 1 处 → 明治帧在真实浏览器里确实渲染出主政权单色，不再是「只有底色」；
+  · `?year=1868`（幕末）244 path 但 polity 面无有效填色（`fill` 统计只剩描边/图标），判为 `snapg_*` 大快照在该 virtual-time 下没装配完，**未取到按藩分色的线上证据**，留待下一轮。
+- 顺带核实：`js/nihon_labelcull.js`（16K）在 `index.html`、`sw.js`、`nihon_load.js` 里都没有引用，
+  只被 NIGHT_LOG/README 提到，属死文件；老日志里「`?v=l79` 待刷 l80」这条追的是不存在的外链，
+  本轮结案为**无需刷新**，不再重复。
