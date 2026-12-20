@@ -150,7 +150,7 @@
   if (document.getElementById('nihon-legm-loader')) return;
   var s = document.createElement('script');
   s.id = 'nihon-legm-loader';
-  s.src = 'js/nihon_legend_mobile.js?v=lgm1';
+  s.src = 'js/nihon_legend_mobile.js?v=lgm2';
   s.async = false;
   (document.head || document.documentElement).appendChild(s);
 })();

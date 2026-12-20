@@ -159,3 +159,24 @@
 - 实测两轮：本地 `http://127.0.0.1:8099/?year=1700&lang=en` 7/7 通过；
   线上默认 URL（自动起 chromium 那条路径）同样 7/7 通过。
 - 本次只加脚本与 README/NIGHT_LOG，不动任何线上资源 → `sw.js` VER 保持 `v190`，无需换桶。
+
+### 2026-12-20 20:2x · 底部年表带"半截字母"根治（队列第 9 项）
+- 取证：CDP 读每个 `.band-label` 的格宽 / 几何宽 / scrollWidth / 字号 / dataset，五档视口全量比对。
+  结论：**跨格重叠 0 处**，真正的问题是"字被格子裁掉一截"——760 的 Kamakura、820 的 N. & S. Courts、
+  900 的 Sengoku 都带着 `scrollWidth > 几何宽`，显示成半截字母。
+- 三个真因，逐个修 `js/nihon_band_labels.js`：
+  ① `clipped()` 原来比 `scrollWidth` 与 `clientWidth`。label 是 flex item，格子不够时会被压缩，
+     clientWidth 跟着内容一起缩，判据永远"刚好放得下"。改成比几何宽（getBoundingClientRect().width）。
+  ② `shrinkToFit()` 的目标宽度传的是 `el.clientWidth - 1` —— 同样是自身宽度，缩字号时一起缩，循环永远差 1px 达不到。
+     改成格子可用宽度 `pw - 2`。
+  ③ 缓存键 `niBandKey` 只该用来省重算，不能当"已处理好"：主包在字体就绪/帧切换后会再排一次版，
+     同格同文案也可能重新被裁。改成 `key 相同 && 未 clipped` 才跳过 —— 这一条一改，残留的半截字母全消失。
+- **链式换桶的坑（值得记住）**：这份脚本是四层动态注入的
+  `index.html → nihon_more.js?v=m6 → nihon_poem_pill.js?v=pp4 → nihon_legend_mobile.js?v=lgm2 → nihon_band_labels.js?v=bl2`。
+  SW 是 cache-first、按完整 URL 命中，只换最内层 `?v=bl2` 没用 —— 外层仍从缓存拿到旧脚本，旧脚本里写死了旧 URL。
+  必须每一环都换版本号，改完页面才真的跑新代码。本轮前两次实测"改了没变化"就是这个原因。
+- 实测（760/820/900/1180/1600 五档，CDP 读 DOM）：CLIP 全部归零、跨格重叠 0；900 宽下
+  `N. & S. Courts` 已被短名 `Nanboku` 顶替，`Sengoku` 缩到 9.6px 放下不再被裁；1600 桌面完全不变（10 个标签全 10.8px）。
+  代价：760×480 极窄时 Kamakura 格仅 39px、缩到下限仍放不下，按既有策略隐去（"绝不留半截字母"），标签数 4→3。
+- 版本：`sw.js` VER `v190 → v191`、`index.html` `nihon_more.js?v=m6`、`nihon_poem_pill.js?v=pp4`、
+  `nihon_legend_mobile.js?v=lgm2`、`nihon_band_labels.js?v=bl2`。

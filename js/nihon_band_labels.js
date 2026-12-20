@@ -29,7 +29,9 @@
   var MIN_RESTORE_CELL = 34;  /* 太窄的格子宁可不写，免得字贴到边上 */
   var MIN_FS = 8;
 
-  function clipped(el) { return el.scrollWidth > el.clientWidth + 1; }
+  /* 用几何宽而不是 clientWidth：label 是 flex item，格子不够时会被压缩，
+     clientWidth 跟着内容一起变，用它当判据永远"刚好放得下"，字就被裁成半截。 */
+  function clipped(el) { return el.scrollWidth > Math.round(el.getBoundingClientRect().width) + 0.5; }
 
   function clearOwn(el) {
     if (el.dataset.niBandFs) { el.style.removeProperty('font-size'); delete el.dataset.niBandFs; }
@@ -84,7 +86,9 @@
 
       var orig = el.dataset.niBandOrig || el.textContent.trim();
       var key = Math.round(pw) + '|' + orig;
-      if (el.dataset.niBandKey === key) continue;
+      /* 缓存键只是"跳过不必要的重算"，不能当成"已经处理好"：主包在帧切换/字体就绪后会再排一次版，
+         同一格同一文案也可能重新被裁。所以键相同仍要复核 clipped，真放下了才跳过。 */
+      if (el.dataset.niBandKey === key && !clipped(el)) continue;
 
       clearOwn(el);                       /* 先回到主包给的原状再判断 */
       var hidden = el.clientWidth <= 0;
@@ -99,7 +103,9 @@
           el.textContent = alt;
           if (!clipped(el)) continue;
         }
-        if (!shrinkToFit(el, el.clientWidth - 1)) {
+        /* 目标宽度必须取格子宽度：以前传 el.clientWidth - 1，而 clientWidth 会随字号一起缩，
+           循环永远差 1px 达不到，结果停在 9.x px 的半截状态（820/900 宽下 Sengoku 就是这样）。 */
+        if (!shrinkToFit(el, pw - 2)) {
           el.style.removeProperty('font-size');
           delete el.dataset.niBandFs;
           el.style.setProperty('opacity', '0', 'important');
