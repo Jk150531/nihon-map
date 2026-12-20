@@ -101,3 +101,15 @@
   · `?year=1868`（Meiji Stage 1）：单色 `#7A6A52` 覆盖列岛，26 藩并入明治政府 → 维新首帧单色 PASS。
 - 观察项（未改）：单色帧左侧图例仍逐条列出 26 个藩名，颜色一致但名字不同，读者可能误以为有差别；
   是否在单色帧把图例折叠为一行「幕府領 / 諸藩（統一色）」，留待下一轮决定。
+
+### 2026-12-20 16:2x · 单色帧图例收敛（第 2 项观感收尾）
+- 问题：江户四帧与明治首帧整帧单色，图例仍逐条列 26 个势力（Edo Shogunate / Gosanke / Maeda · Kaga …），
+  色块相同、名字不同，读者会误以为各自有区分。
+- 新增 `js/nihon_legend_unify.js`（只读 DOM，不碰主包渲染）：轮询 `#map-key .key-polities-grid` 各行
+  `i.swatch` 的 color，行数 ≥3 且颜色去重仅 1 种 → 判为统一色帧，保留首行、其余行 `display:none`，
+  网格上方插徽标「統一色 · 26 勢力 / Unified · 26 regimes」，点徽标可展开/收起；帧切到多色或颜色不再统一即自动还原。
+- 接入：`index.html` 在 `nihon_legend_delta.js` 后加一行 `nihon_legend_unify.js?v=u2`；`sw.js` VER `v187 → v188`。
+- 本地实测（`http://127.0.0.1:8099`，`--screenshot` 1600×1000）：
+  · 1603 / 1700：图例收成「Unified · 26 regimes + expand」两行，列岛仍统一 #1E4433；
+  · 1867 幕末：徽标不出现，14+ 行藩名原样全列，多色藩领不变 → 判据不会误伤割据帧。
+- 已知边界：徽标只在桌面 `#map-key` 生效；移动端折叠面板另由 `nihon_legend_mobile.js` 管，本轮未动。
