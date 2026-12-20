@@ -9,7 +9,12 @@
  *   node scripts/legend-cdp-test.js                       # 默认测线上 ?year=1700&lang=en
  *   node scripts/legend-cdp-test.js --url=...             # 换 URL（可指本地 8099）
  *   node scripts/legend-cdp-test.js --port=9222 --keep    # 复用已开的调试实例、不杀进程
- * 退出码 0 = 五段全绿且无 pageerror；1 = 有失败项。
+ * 退出码 0 = 全绿且无 pageerror；1 = 有失败项。
+ *
+ * 帧类型自适应（2026-12-21 加）：先数一遍图例里的色号数。统一色帧（江户/明治）跑 t0–t5，
+ * 断言"收敛成 1 行 + 徽标、点得开、瞬时缺数据不收、多色还原"；割据多色帧（幕末按藩、战国按大名领）
+ * 跑 m0–m4，断言"不收敛、静置不误收、转单色能收敛、展开可用、回切多色能撤干净"。
+ * 以前一套断言按统一帧写死，打 ?year=1867 只 2/7 是假红，会把真回归埋掉。
  *
  * 前置：本机有 chromium / chromium-browser / google-chrome 任一。脚本自带启动与清理。
  */
@@ -105,9 +110,13 @@ async function probeWs() {
     if (!g) return { err: 'no-grid' };
     const rows = [...g.querySelectorAll(':scope > .key-entry')];
     const b = document.getElementById('ni-uni-badge');
+    const cols = rows.map(r => { const i = r.querySelector('i.swatch'); return i ? getComputedStyle(i).color : null; })
+      .filter(Boolean);
     return {
       total: rows.length,
       visible: rows.filter(r => getComputedStyle(r).display !== 'none').length,
+      colors: [...new Set(cols)].length,
+      colorList: [...new Set(cols)].slice(0, 4),
       badge: !!b,
       label: b ? b.querySelector('.ni-uni-label').textContent : null,
       act: b ? b.querySelector('.ni-uni-act').textContent : null
@@ -118,6 +127,15 @@ async function probeWs() {
   const results = [];
   const check = (name, ok, info) => { results.push({ name, ok: !!ok, info }); };
 
+  // 先判这一帧是"统一色帧"还是"割据多色帧"。断言必须按帧类型选：
+  // 统一帧（江户/明治）该收敛成 1 行 + 徽标；割据帧（幕末按藩、战国按大名领）该原样全列、不出徽标。
+  // 以前一套断言按统一帧写死，打 ?year=1867 只 2/7 —— 是假红，会把真回归掩盖掉。
+  const pre = await ev(PROBE);
+  const colorN = pre && !pre.err ? pre.colors : 0;
+  const MODE = colorN > 1 ? 'multi' : 'unified';
+  check(`帧类型识别：${MODE}（${pre && pre.total} 行 / ${colorN} 种色）`, pre && !pre.err && pre.total > 0 && colorN > 0, pre);
+
+  if (MODE === 'unified') {
   // t0 折叠态
   const t0 = await ev(PROBE);
   check('t0 折叠：只留 1 行 + 徽标', t0 && !t0.err && t0.badge && t0.visible === 1 && t0.act === 'expand', t0);
@@ -157,6 +175,46 @@ async function probeWs() {
   await sleep(2200);
   const t5 = await ev(PROBE);
   check('t5 回到统一色：重新收敛为 1 行', t5 && t5.badge && t5.visible === 1 && t5.act === 'expand', t5);
+
+  } else {
+  // ---- 割据多色帧（幕末按藩 / 战国按大名领 / 南北朝按势力）----
+  // m0 首见即不收敛：徽标不该存在，行该全部可见
+  const m0 = await ev(PROBE);
+  check('m0 多色帧不收敛：无徽标、全部行可见', m0 && !m0.badge && m0.visible === m0.total && m0.colors > 1, m0);
+
+  // m1 静置：防"过了几秒才误收"——曾经的状态机就可能被瞬时单色骗到
+  await sleep(6000);
+  const m1 = await ev(PROBE);
+  check('m1 静置 6s 后仍未收敛', m1 && !m1.badge && m1.visible === m1.total && m1.colors > 1, m1);
+
+  // m2 把除首行外全部改成首行色（模拟"这一帧其实统一了"）→ 应立刻收敛
+  const same = await ev(`(() => { const g = ${GRID}; if (!g) return 0;
+    const rows = [...g.querySelectorAll(':scope > .key-entry')];
+    const first = rows[0] && rows[0].querySelector('i.swatch');
+    if (!first) return 0;
+    const c = getComputedStyle(first).color;
+    rows.forEach((r, k) => { if (k === 0) return; const i = r.querySelector('i.swatch'); if (!i) return;
+      if (!i.dataset.bak) i.dataset.bak = i.style.color; i.style.setProperty('color', c, 'important'); });
+    return rows.length; })()`);
+  await sleep(2600);
+  const m2 = await ev(PROBE);
+  check('m2 多色帧转为单色后收敛（1 行 + 徽标）', m2 && m2.badge && m2.visible === 1 && m2.colors === 1, m2);
+
+  // m3 展开：全行可见（同一套点击路径在割据帧上也要通）
+  await ev(`(() => { const b = document.getElementById('ni-uni-badge'); if (b) b.click(); return !!b; })()`);
+  await sleep(1600);
+  const m3 = await ev(PROBE);
+  check('m3 展开：全部行可见、文案转 collapse', m3 && m3.badge && m3.visible === m3.total && m3.act === 'collapse', m3);
+
+  // m4 还原多色 → 徽标必须撤掉、行全部还原（割据帧回切不能留折叠残留）
+  await ev(`(() => { const g = ${GRID}; if (!g) return 0;
+    const rows = [...g.querySelectorAll(':scope > .key-entry')];
+    rows.forEach(r => { const i = r.querySelector('i.swatch'); if (i && i.dataset.bak) { i.style.setProperty('color', i.dataset.bak); delete i.dataset.bak; } });
+    return rows.length; })()`);
+  await sleep(2600);
+  const m4 = await ev(PROBE);
+  check('m4 回切多色：徽标撤掉、行全部还原', m4 && !m4.badge && m4.visible === m4.total && m4.colors > 1, m4);
+  }
 
   check('无 pageerror / exception', errs.length === 0, errs.slice(0, 5));
 
