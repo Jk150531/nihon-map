@@ -149,3 +149,13 @@
   · t5 恢复统一色 → 重新收敛回 1 行。
   · 展开态截图：卡片限高 52vh、纵向滚动条出现，26 行不溢出、无叠字。
 - 版本：`index.html` `?v=u4`；`sw.js` VER `v189 → v190`。
+
+### 2026-12-20 19:2x · 交互回归脚本入库（队列第 8 项）
+- 上轮手搓的 CDP 测试固化为 `scripts/legend-cdp-test.js`：node 内置 WebSocket 直连 DevTools Protocol，
+  不依赖 puppeteer；脚本自己找 chromium（chromium / chromium-browser / google-chrome）、
+  自建临时 `--user-data-dir`、跑完自动 kill，也可 `--keep` 复用已开实例。
+- 判定改成 PASS/FAIL 六项 + 退出码：t0 折叠 / t1 点徽标展开（12-20 bug 的回归点）/ t2 插入无 swatch 行时展开态必须保持 /
+  t3 移除后仍展开 / t4 首行改红造多色须还原全部行 / t5 回统一色重新收敛；外加 pageerror 计数为零。
+- 实测两轮：本地 `http://127.0.0.1:8099/?year=1700&lang=en` 7/7 通过；
+  线上默认 URL（自动起 chromium 那条路径）同样 7/7 通过。
+- 本次只加脚本与 README/NIGHT_LOG，不动任何线上资源 → `sw.js` VER 保持 `v190`，无需换桶。

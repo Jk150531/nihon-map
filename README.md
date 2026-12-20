@@ -127,3 +127,10 @@ python -m http.server 8080
 - **真实河川**：js/nihon_hydro.js 由 _tools/build_hydro_data.py 生成，18 条主河（利根/信濃/石狩/最上/北上/阿武隈/木曽/天竜/淀/筑後/荒川/大井/富士/天塩/十勝/釧路/球磨/雄物）中线取 OpenStreetMap，26 个湖沼岸线按名称精确提取，缺者沿用旧示意并降为次级线；湖沼按名称精确取自身岸线（避免 bbox 把邻湖并进来）。
 - **样式**：湖面矢量叠加调淡至 0.30 透明（底图已烙水色），湖岸描边保留；河川分 trunk/major/med/minor 四级，带米色 casing，ector-effect: non-scaling-stroke 保证任意缩放线宽稳定。
 
+
+## 回归脚本：图例收敛的交互测试（2026-12-20）
+
+- `node scripts/legend-cdp-test.js`：一条命令跑完 `js/nihon_legend_unify.js` 的六段交互回归，退出码 0/1 可直接进 CI。
+- 默认测线上 `?year=1700&lang=en`；`--url=` 可换本地 `http://127.0.0.1:8099/?year=1700&lang=en`，`--port` 换调试端口，`--keep` 不杀进程。
+- 覆盖面：折叠态 → 点徽标展开（**这条是 12-20 那个"点了没反应"bug 的回归点**）→ 插入无 swatch 的行模拟瞬时缺数据（展开态必须保持）→ 移除后仍展开 → 首行改红造多色（徽标须移除、全部行还原）→ 回到统一色重新收敛；全程统计 `Runtime.exceptionThrown` 与 console error。
+- 实现要点：node 内置 `WebSocket` 直连 Chrome DevTools Protocol，没装 puppeteer；`--user-data-dir` 启动时命令行 URL 不加载，须连上后 `Page.navigate`；service worker 是 cache-first，脚本先 `unregister()` + 清 `caches` 再导航，否则测的是上一版 js。
