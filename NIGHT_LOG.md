@@ -87,3 +87,17 @@
 - 顺带核实：`js/nihon_labelcull.js`（16K）在 `index.html`、`sw.js`、`nihon_load.js` 里都没有引用，
   只被 NIGHT_LOG/README 提到，属死文件；老日志里「`?v=l79` 待刷 l80」这条追的是不存在的外链，
   本轮结案为**无需刷新**，不再重复。
+
+### 2026-12-20 15:2x · 幕末/明治帧线上截图取证（纠正上一轮误判）
+- 纠正：上一轮把 `?year=1868` 判成「幕末帧渲染缺面」是错的——该 URL 落在**明治纪元 Stage 1（1868–1870）**，
+  帧内 26 藩已并为 1 个 "Meiji Government" 面（卡片写明 "1 new: 26 absorbed"），所以 DOM 里只有 1 个 polity 面，
+  是数据正确、不是 bug。要看幕末按藩分色必须退一年到 `?year=1867`（Edo Stage 5/5）。
+- headless 改用 `--screenshot`（`--window-size=1600,1000 --virtual-time-budget=60000`）代替 `--dump-dom`，
+  面与配色能整体落图，比数 path 稳。
+- 三帧实测：
+  · `?year=1700`（Edo Stage 2）：整列岛统一深绿 `#1E4433`，26 面同色 → 统一王朝单色 PASS；
+  · `?year=1867`（Edo Stage 5 幕末）：近畿/西国一片红蓝紫绿多色藩领，图例列出 Former Shogunate Domains /
+    会津 / 御三家 / 前田加贺 / 岛津萨摩 / 毛利长州 → 幕末按藩分色 PASS；
+  · `?year=1868`（Meiji Stage 1）：单色 `#7A6A52` 覆盖列岛，26 藩并入明治政府 → 维新首帧单色 PASS。
+- 观察项（未改）：单色帧左侧图例仍逐条列出 26 个藩名，颜色一致但名字不同，读者可能误以为有差别；
+  是否在单色帧把图例折叠为一行「幕府領 / 諸藩（統一色）」，留待下一轮决定。
