@@ -130,3 +130,22 @@
   · `?year=1867&lang=en`：17 行藩名原样全列、无徽标，割据帧未误伤；
   · 390×844：单色帧收成一行，徽标与阶段名不挤压、无叠字 —— 移动端覆盖此项补上（上轮标注的空白）。
 - 版本：`index.html` `nihon_legend_unify.js?v=u3`；`sw.js` VER `v188 → v189`。
+
+### 2026-12-20 18:2x · 徽标点击失效修复（CDP 实测抓到的真 bug）
+- 手段升级：headless 静态截图证明不了交互，改用 `chromium --remote-debugging-port=9222` + node 内置 `WebSocket`
+  写 CDP 客户端（`/tmp/cdp_legend_test.js`），真点徽标、真读 DOM、真收 `Runtime.exceptionThrown`。
+  踩坑：带 `--user-data-dir` 启动时命令行 URL 不加载，target 停在 about:blank —— 必须连上后 `Page.navigate`。
+  另：SW cache-first 会把旧 js 一直喂给页面，脚本先 `unregister()` + 清 `caches` 再导航。
+- **抓到的 bug**：徽标点了完全没反应（act 一直 `expand`、26 行不收也不展）。
+  根因：`ensureBadge()` 用全局一次性 `toggleBound` 标志决定是否绑 click —— 而徽标在多色/瞬时态会被
+  `clearBadge()` 删掉重建，新节点就不再有 listener。上轮为了"避免每秒重建"改成只建一次，
+  顺手把这个"重建即失联"的坑留在了里面。
+- 修法：去掉 `toggleBound`，click / keydown 每次都绑在新元素上（同一元素不会重复绑定）。
+- CDP 实测（本地 8099，`?year=1700&lang=en`，u4）五段全绿、0 exception：
+  · t0 折叠 1/26 可见、徽标「Unified · 26 regimes / expand」；
+  · t1 点徽标 → 26/26 可见、文案变「Unified / collapse」；
+  · t2 插入一条无 swatch 的 `.key-entry`（主包重渲染瞬间的真实形态）→ 展开态保持、徽标不消失、不还原（unknown 分支正确）；
+  · t4 首行 swatch 改红（multi）→ 26 行全部还原、徽标移除；
+  · t5 恢复统一色 → 重新收敛回 1 行。
+  · 展开态截图：卡片限高 52vh、纵向滚动条出现，26 行不溢出、无叠字。
+- 版本：`index.html` `?v=u4`；`sw.js` VER `v189 → v190`。

@@ -100,7 +100,7 @@
     rows(g).forEach(function (r) { r.classList.remove(HIDDEN_CLS); });
   }
 
-  var badgeEl = null, toggleBound = false;
+  var badgeEl = null;
 
   function toggle() {
     expanded = !expanded;
@@ -114,13 +114,12 @@
     badgeEl.setAttribute('role', 'button');
     badgeEl.tabIndex = 0;
     badgeEl.innerHTML = '<span class="ni-uni-dot"></span><span class="ni-uni-label"></span><span class="ni-uni-act"></span>';
-    if (!toggleBound) {
-      badgeEl.addEventListener('click', toggle);
-      badgeEl.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-      });
-      toggleBound = true;
-    }
+    /* 绑定必须跟着元素走：徽标在多色/瞬时态会被 clearBadge 删除，之后重建的是新节点。
+       曾用一次性 toggleBound 标志，导致重建后的徽标没有 click 监听——点了完全没反应。 */
+    badgeEl.addEventListener('click', toggle);
+    badgeEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
     g.parentNode.insertBefore(badgeEl, g);
     return badgeEl;
   }
